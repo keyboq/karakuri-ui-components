@@ -163,12 +163,15 @@ function painter(c, images, material) {
 }
 
 /* @part tales */
-// Four miniature puppet theatres. Actors are rigid individual cut-outs. The strip
+// Miniature puppet theatres. Actors are rigid individual cut-outs. The strip
 // of world below the top of the switch case is a concealed lift, never a fade.
-const fables = {
+// Inline exports can be pasted in any order. The first registered stage
+// must also be able to draw a theatre supplied in a later snippet.
+const fables = registry.theatres ??= Object.create(null)
+Object.assign(fables, {
   riding: littleRed, bamboo: (d,t) => hingedBox(d,t,true),
   peach: (d,t) => hingedBox(d,t,false), coach: midnight
-}
+})
 function taleFiles(scene,theme) {
   const result={ sky:'backdrop-'+scene, screw:theme==='gold'?'screw':theme+'-screw' }
   for(let i=0;i<4;i++) result['part'+i]='tale-'+scene+i
@@ -335,6 +338,455 @@ function midnight(d,t) {
   c.restore()
 }
 
+// A seven-wheel train fixed to the lifting board. The top tangent of each
+// 18-tooth wheel advances by 'travel', in logical pixels. Small gears idle.
+const railScale=.62, axleY=199, wheelR=pitchRadius(18)*railScale
+const railY=axleY-wheelR, firstAxle=340-3*78.75*railScale
+function windTrain(d,travel){
+  return gearBed(d,firstAxle,axleY,[18,12,18,12,18,12,18],railScale,travel/wheelR)
+}
+function runner(d,x,half=24){
+  const {bar,pin}=d
+  bar(155,railY-3,525,railY-3,6)
+  bar(x-half,railY-8,x+half,railY-8,11)
+  for(const sign of [-1,1])pin(x+sign*(half-5),railY-8,3.5)
+}
+// The sliding end of a rod of fixed length. Its other end rides an eccentric
+// pin. The runner can move only on this vertical guide.
+function driveRod(d,x,phase,r,len,width=7){
+  const [u,v]=crank(x,axleY,r,phase)
+  const top=sliderHeight(u,v,x,len)
+  d.bar(u,v,x,top,width)
+  d.pin(u,v,4.8,phase)
+  d.pin(x,top,4.5)
+  return top
+}
+function trap(d,bottom,draw){
+  const {c}=d
+  c.save()
+  c.beginPath()
+  c.rect(103,0,474,bottom)
+  c.clip()
+  draw()
+  c.restore()
+}
+
+/* @part folk */
+// Japanese folktales. All puppets, including their return journeys, are
+// functions of the live switch position. No timers or secondary animations.
+Object.assign(fables,{turtle:seaPalace,bear:sumo,bloom:blossoms,kettle:teaKettle})
+
+function seaPalace(d,t){
+  const {c,bar,sprite,pin,halo}=d
+  const dx=134*sweep(t,.18,1), x=194+dx, a=dx/wheelR
+  liftStage(d,t,.33)
+  // The coral is a front shutter. Two parallel carriages cross behind it.
+  const gate=168+159*(1-sweep(t,.23,.70))
+  bar(460,gate-30,460,217,12)
+  sprite('part1',458,gate,149,153,0,.5,1)
+  halo(456,gate-76,50,.32*sweep(t,.65,1))
+  const fishX=432-1.68*dx, fishY=74-16*Math.sin(a)
+  bar(fishX,fishY,fishX,202,4)
+  sprite('part3',fishX,fishY,68,54,-.13*Math.cos(a))
+  windTrain(d,dx)
+  runner(d,x,40)
+  // A pin on the trolley wheel drives the post under the turtle.
+  const [u,v]=crank(x,railY-9,9,-dx/13)
+  const shaft=sliderHeight(u,v,x,29)
+  bar(u,v,x,shaft,5)
+  pin(x,shaft,4,a)
+  pin(u,v,4,a)
+  sprite('part0',x,shaft+22,158,144,.058*Math.cos(dx/13),.5,1)
+  sprite('part2',156,210,99,99,-.18,.5,1)
+  sprite('part2',514,210,73,73,.15,.5,1)
+  c.restore()
+}
+
+function sumo(d,t){
+  const {c,bar,sprite,pin}=d
+  liftStage(d,t,.31)
+  const lock=sweep(t,.20,.54)
+  const angle=Math.PI*2.65*sweep(t,.20,1)
+  const push=18*Math.cos(angle)
+  const left=340+push-36*(1-lock),right=340+push+36*(1-lock)
+  // Hands are registered to their common contact line, even on reversal.
+  for(const x of [179,505])sprite('part2',x,187,126,131,(x-340)*.001,.5,1)
+  const fan=85-52*sweep(t,.33,.96)
+  bar(340,fan+44,340,174,6)
+  sprite('part3',340,fan+26,38,55,push/45,.5,1)
+  windTrain(d,angle*wheelR)
+  bar(159,railY-3,521,railY-3,8)
+  for(const [x,side] of [[left,-1],[right,1]]){
+    const axis=x+side*69
+    bar(axis-41,railY-9,axis+41,railY-9,10)
+    for(const q of [-31,31])pin(axis+q,railY-9,4)
+    const px=side<0?firstAxle:firstAxle+6*78.75*railScale
+    const [u,v]=crank(px,axleY,18,angle)
+    // The pin slides inside the yoke's vertical slot.
+    bar(u,166,u,217,8)
+    bar(u,166,axis,railY-9,6)
+    pin(u,166,4)
+    pin(u,v,5,angle)
+  }
+  sprite('part1',right-1,78,118,135,0,.015,.38)
+  sprite('part0',left+1,78,124,134,0,.988,.375)
+  c.restore()
+}
+
+function blossoms(d,t){
+  const {c,bar,sprite,pin,halo}=d
+  const turn=5.7*sweep(t,.21,1)
+  liftStage(d,t,.31)
+  // Each twig swivels out from behind the trunk. A small stop on each
+  // successive shaft delays the next spray of flowers.
+  sprite('part1',408,181,188,181,0,.5,1)
+  for(const [i,[x,y,side]] of [[355,86,-1],[475,86,1],[382,54,-1],[443,54,1],[413,42,1]].entries()){
+    const u=sweep(t,.35+.091*i,.62+.094*i)
+    const pivotY=y+28, angle=side*2.68*(1-u)
+    // Leaves are seen edge-on in their folded position.
+    c.save()
+    c.translate(x,pivotY)
+    c.rotate(angle)
+    c.scale(Math.max(.002,Math.sin(u*Math.PI/2)),1)
+    sprite('part2',0,0,86,65,0,.53,1)
+    c.restore()
+    if(i<2)pin(x,pivotY,3.4,angle)
+  }
+  halo(416,67,104,.14*sweep(t,.48,.95),'255,163,130')
+  windTrain(d,turn*wheelR)
+  bar(158,railY-3,521,railY-3,7)
+  const rise=driveRod(d,firstAxle+157.5*railScale,turn,18,43)
+  const tilt=(rise-156)*.009-.074
+  sprite('part0',242,169,111,144,tilt,.53,1)
+  sprite('part3',512,184,69,82,.058*Math.sin(turn),.5,1)
+  for(let i=0;i<9;i++){
+    const v=sweep(t,.21+i*.029,.58+i*.025)
+    if(v>0&&v<1){
+      const x=287+75*v+i*7,y=52+25*v-(24+i)*Math.sin(v*Math.PI)
+      d.dot(x,y,2.5*Math.sin(v*Math.PI),'#ffeac3')
+    }
+  }
+  c.restore()
+}
+
+function teaKettle(d,t){
+  const {c,bar,sprite,pin,halo}=d
+  const dx=168*sweep(t,.20,1), x=219+dx
+  const beat=dx/wheelR, step=dx/12
+  liftStage(d,t,.32)
+  for(const side of [-1,1]){
+    const post=340+side*168, hook=post+side*17
+    bar(post,28,post,215,8)
+    bar(post-side*7,35,hook,35,7)
+    pin(post,35,5)
+    const sway=side*.12*Math.sin(step/2)
+    sprite('part3',hook,34,42,84,sway,.5,0)
+    halo(hook,72,38,.26)
+  }
+  windTrain(d,dx)
+  bar(165,153,515,153,3)
+  // Eccentric drum beater and tightrope trolley run off the same train.
+  const [u,v]=crank(firstAxle+6*78.75*railScale,axleY,17,beat)
+  // The guide must be within one rod length even at the outer dead point.
+  const guide=454, top=sliderHeight(u,v,guide,63)
+  bar(u,v,guide,top,6)
+  pin(u,v,5,beat)
+  sprite('part2',474,151,74,74)
+  bar(guide,top,470,top-1,5)
+  pin(470,top-1,6)
+  const lean=.059*Math.cos(step)
+  c.save()
+  c.translate(x,153)
+  c.rotate(lean)
+  bar(0,0,0,22,6)
+  pin(0,0,4,step)
+  sprite('part0',0,0,103,101,0,.5,1)
+  sprite('part1',45,-30,120,117,-.12-.23*Math.sin(step*.5),.5,1)
+  pin(45,-30,3.6)
+  c.restore()
+  c.restore()
+}
+
+/* @part world */
+// Four European tales. The switch is the master shaft, including when motion
+// reverses in the middle of a story or the user changes the travel duration.
+Object.assign(fables,{race:finishLine,bremen:musicians,bean:beanstalk,frog:goldenBall})
+
+function finishLine(d,t){
+  const {c,bar,pin,sprite}=d
+  const dx=224*sweep(t,.18,1), x=204+dx
+  const flag=124*(1-sweep(t,.58,.93))
+  liftStage(d,t,.32)
+  sprite('part2',230,167,173,171,0,.5,1)
+  bar(158,165,521,165,9)
+  sprite('part1',261,151,90,109,.032*Math.sin(dx/wheelR),.5,1)
+  trap(d,165,()=>sprite('part3',490,169+flag,111,147,0,.9,1))
+  windTrain(d,dx)
+  bar(490,155,490,190,7)
+  pin(490,158,5)
+  runner(d,x,37)
+  // Wheels roll on the upper rail. Off-centre pins carry the shell on a
+  // short parallel link, just high enough to pass in front of the hare.
+  const angle=dx/10
+  for(const side of [-1,1]){
+    const u=x+side*26
+    pin(u,railY-14,10,angle)
+    const [a,b]=crank(u,railY-14,2.75,angle)
+    bar(a,b,a,b-7,4)
+    pin(a,b,2)
+  }
+  sprite('part0',x+2.75*Math.cos(angle),railY-19+2.75*Math.sin(angle),116,79,0,.5,1)
+  c.restore()
+}
+
+function musicians(d,t){
+  const {c,bar,pin,sprite}=d
+  liftStage(d,t,.35)
+  const travel=179*sweep(t,.15,1)
+  // The organ pipes are pistons. Opposed cranks open and close the two
+  // bellows, alternating as each extra member joins the chorus.
+  for(const side of [-1,1]){
+    for(let i=0;i<5;i++){
+      const x=340+side*(91+19*i)
+      const y=188-(58+i*20)*sweep(t,.14+.05*i,.61+.05*i)
+      bar(x,y,x,202,14)
+      bar(x-6,y,x+6,y,6)
+      bar(x-3,y+11,x+3,y+11,4,['#2f1b12','#20140c'])
+    }
+  }
+  const a=travel/wheelR,beat=Math.sin(a)
+  const rise=touch=>sweep(t,touch,touch+.33)
+  // Each successive puppet is masked by the one in front until its lift
+  // clears the top of the stack. Their feet stop at the carved saddles.
+  const dog=174-54*rise(.16), cat=dog-44*rise(.35)
+  const levels=[174,dog,cat,cat-32*rise(.62)]
+  const actors=[[353,94,98],[338,75,71],[328,55,58],[320,38,40]]
+  trap(d,177,()=>{
+    for(let i=3;i>=0;i--){
+      const [x,w,h]=actors[i]
+      const y=levels[i]+(i?90*(1-rise(.09+i*.15)):0)
+      bar(x,y-19,x,202,6)
+      sprite('part'+i,x,y,w,h,.032*beat*(i%2?1:-1),.5,1)
+    }
+  })
+  windTrain(d,travel)
+  bar(275,175,403,175,10)
+  for(const side of [-1,1]){
+    const x=340+side*(340-firstAxle)
+    const y=driveRod(d,x,a+(side<0?0:Math.PI),18,72)
+    bar(x-17,y,x+17,y,8)
+    pin(x,y,5)
+  }
+  c.restore()
+}
+
+function beanstalk(d,t){
+  const {c,bar,sprite,pin,halo}=d
+  const rise=154*sweep(t,.11,.70)
+  const hand=111*sweep(t,.39,1)
+  const travel=rise+hand*.5
+  liftStage(d,t,.29)
+  // A guide runs up the reverse of the stem. The crown and the counter-
+  // weight clear their guides before the climber reaches the top.
+  const top=181-rise
+  bar(332,top,332,197,11)
+  bar(323,top,347,top,7)
+  pin(332,top,9,-hand/9)
+  const cloud=115+139*(1-sweep(t,.17,.76))
+  bar(453,cloud-16,453,194,8)
+  sprite('part2',454,cloud,129,118,0,.5,1)
+  halo(462,cloud-43,45,.3*sweep(t,.48,.88))
+  trap(d,185,()=>{
+    sprite('part1',332,top-21,146,185,0,.5,0)
+    const bob=hand/5
+    const y=187-hand
+    sprite('part0',328,y,73,102,-.053*Math.sin(bob),.93,.31)
+    sprite('part3',432,186+88*(1-sweep(t,.63,.95)),59,83,.028*Math.sin(bob),.5,1)
+  })
+  windTrain(d,travel)
+  bar(157,178,522,178,6)
+  const x=firstAxle
+  // A narrow return cable runs over a winding drum beside the boy.
+  const pulley=16, hub=top+18
+  const load=212-hand, counter=hub+23+hand
+  bar(x,hub,x,199,6)
+  trap(d,183,()=>{
+    bar(x-pulley,hub,x-pulley,counter,3)
+    bar(x+pulley,hub,x+pulley,load,3)
+    bar(x+pulley,load,282,load,5)
+    pin(x-pulley,counter,9)
+    pin(x,hub,pulley,-hand/pulley)
+  })
+  c.restore()
+}
+
+function goldenBall(d,t){
+  const {c,bar,sprite,pin,halo}=d
+  const travel=155*sweep(t,.17,1)
+  const lift=sweep(t,.23,.68), jump=sweep(t,.52,.96)
+  liftStage(d,t,.29)
+  const x=293+81*jump, y=172-103*lift-38*Math.sin(jump*Math.PI)
+  const a=travel/wheelR
+  windTrain(d,travel)
+  bar(158,175,521,175,8)
+  sprite('part1',365,174,133,154,0,0,1)
+  // The ball comes up behind the front lip. A curved throw carries it
+  // into the open hand and retraces the same arc when switched off.
+  const frogX=202+75*lift, frogY=175-79*lift-44*Math.sin(lift*Math.PI)
+  bar(frogX,frogY,frogX,178,7)
+  sprite('part0',frogX,frogY,79,89,-.24*Math.sin(lift*Math.PI),.5,1)
+  sprite('part3',x,y,36,36,3*jump)
+  halo(x,y,30,.34*lift)
+  sprite('part2',294,183,154,91,0,.5,1)
+  driveRod(d,firstAxle,a,18,44)
+  c.restore()
+}
+
+/* @part myths */
+// Ancient motifs reinterpreted as small clockwork stages.
+Object.assign(fables,{cave:stoneDoor,bridge:starBridge,pegasus:horseSpring,solar:sunBoat})
+
+function stoneDoor(d,t){
+  const {c,sprite,bar,pin,halo}=d
+  liftStage(d,t,.32)
+  const dx=142*sweep(t,.24,.94), rise=sweep(t,.38,1)
+  const sun=151-86*rise
+  // A mirror rises on its own shaft, behind the figure and the sliding rock.
+  bar(340,sun,340,188,8)
+  halo(340,sun,202,.84*rise)
+  sprite('part2',340,sun,138,138,dx/159)
+  sprite('part3',205,173,122,139,.085,.5,1)
+  trap(d,169,()=>sprite('part0',340,279-109*rise,87,159,0,.5,1))
+  windTrain(d,dx)
+  runner(d,340+dx,40)
+  sprite('part1',340+dx,165,144,163,0,.5,1)
+  // Opposite cranks of a parallelogram keep the rod a fixed length.
+  // The upper crank sits on the mirror shaft in front of the rail.
+  const x=firstAxle+157.5*railScale, turn=dx/wheelR
+  const [u,v]=crank(x,axleY,16,turn)
+  const [h,k]=crank(340,172,16,turn)
+  bar(340,172,h,k,7)
+  bar(u,v,h,k,6)
+  pin(u,v,5,turn)
+  pin(h,k,4,turn)
+  pin(340,172,5,turn)
+  c.restore()
+}
+
+function starBridge(d,t){
+  const {c,bar,pin,sprite,halo}=d
+  const s=.62, teeth=[18,12,18,18,12,18]
+  const span=(4*78.75+94.5)*s, half=span/2
+  const angle=-1.13*(1-sweep(t,.19,.67)), meet=sweep(t,.56,1)
+  const y=146
+  liftStage(d,t,.30)
+  // The even wheel count reverses the last shaft. Its matching crank
+  // folds the opposite leaf in mirror image. Both stops meet dead centre.
+  const {centres,angles}=gearBed(d,340-half,axleY,teeth,s,angle)
+  for(const side of [-1,1]){
+    const i=side<0?0:5, a=-angle*side,x=centres[i]
+    bar(x,y,x,axleY,9)
+    bar(x,y,x+side*54,y,9)
+    bar(x+side*47,y,x+side*47,201,7)
+    bar(x+side*47,201,x,201,8)
+    const [u,v]=crank(x,axleY,18,a)
+    const [r,h]=crank(x,y,18,a)
+    bar(u,v,r,h,7)
+    pin(u,v,5,angles[i])
+    bar(x,y,r,h,6)
+    pin(r,h,4,a)
+  }
+  // Their hands touch only once the bridge is level.
+  const gap=89*(1-meet)
+  sprite('part0',341-gap,137,104,125,0,1,1)
+  sprite('part1',339+gap,133,100,124,0,0,1)
+  for(const side of [-1,1]){
+    const x=340+side*half
+    c.save()
+    c.translate(x,y)
+    c.rotate(-angle*side)
+    c.beginPath()
+    c.rect(side<0?-.4:-half-.4,-76,half+.8,98)
+    c.clip()
+    sprite('part2',-side*half,3,span,56,0,.5,1)
+    c.restore()
+    pin(x,y,6,-angle*side)
+  }
+  // One magpie draws an arc between the banks.
+  const flight=sweep(t,.18,.92)
+  sprite('part3',181+318*flight,93-51*Math.sin(flight*Math.PI),93,86,
+    -.46*Math.cos(flight*Math.PI))
+  halo(340,45,37,.62*sweep(t,.84,1))
+  c.restore()
+}
+
+function horseSpring(d,t){
+  const {c,bar,sprite,pin,halo}=d
+  liftStage(d,t,.29)
+  const stride=sweep(t,.13,.76), spray=sweep(t,.72,1)
+  const angle=stride*5.6, x=239+89*stride
+  const y=102-20*Math.sin(stride*Math.PI)
+  const wing=-.52+.48*Math.cos(angle*2)
+  windTrain(d,stride*164)
+  bar(164,174,522,174,8)
+  // Lift the glass jet behind the ledge as the front hoof arrives.
+  trap(d,153,()=>{
+    const tip=169-148*spray
+    bar(451,tip+65,451,171,7)
+    halo(451,tip+45,82,.39*spray,'92,227,255')
+    sprite('part2',451,tip,130,138,0,.5,0)
+  })
+  sprite('part3',440,207,184,70,0,.5,1)
+  bar(x-34,y,x-34,175,8)
+  pin(x-34,174,5,angle)
+  // The front wing turns about the rivet at the shoulder. The whole horse
+  // pitches on the moving post. The wing and shoulder stay concentric.
+  c.save()
+  c.translate(x,y)
+  c.rotate(-.22+.33*stride)
+  sprite('part0',0,0,176,162,0,.69,.52)
+  sprite('part1',0,0,115,103,wing,.922,.89)
+  pin(0,0,6,wing)
+  c.restore()
+  c.restore()
+}
+
+function sunBoat(d,t){
+  const {c,bar,sprite,pin,halo}=d
+  liftStage(d,t,.29)
+  const travel=124*sweep(t,.18,1), a=travel/wheelR
+  const angle=-2.95+.89*sweep(t,.16,1)
+  const [sunX,sunY]=crank(304,189,149,angle)
+  bar(304,189,sunX,sunY,6)
+  halo(sunX,sunY,125,.69,'255,135,34')
+  sprite('part2',sunX,sunY,86,86,angle)
+  windTrain(d,travel)
+  const x=251+travel
+  runner(d,x,75)
+  const offset=crank(0,0,9,a)
+  // Two cranks of equal throw put the hull through a wave without
+  // rotating the deck. The falcon and staff share the frame of the boat.
+  for(const side of [-1,1]){
+    const axis=x+side*59
+    const [u,v]=crank(axis,155,9,a)
+    pin(axis,155,11,a)
+    bar(u,v,u,v-13,6)
+    pin(u,v,3,a)
+  }
+  c.save()
+  c.translate(x+offset[0],155+offset[1])
+  sprite('part1',-7,-44,47,104,0,.5,1)
+  sprite('part0',0,5,219,100,0,.5,1)
+  c.restore()
+  for(const side of [-1,1]){
+    const raise=sweep(t,side<0?.56:.23,side<0?.99:.62)
+    const post=340+side*157
+    trap(d,215,()=>sprite('part3',post,212+84*(1-raise),78,65,side*.15,.5,1))
+    pin(post,211,4,-a)
+  }
+  c.restore()
+}
+
 /* @part switch */
 function switchFiles(type,theme) {
   const rack=type==='rack'
@@ -393,7 +845,7 @@ class KarakuriSwitch extends HTMLElement {
     const custom = Number(this.getAttribute('duration'))
     if (Number.isFinite(custom) && custom > 0) return Math.min(10000,Math.max(100,Math.round(custom)))
     const scene = this.closest('karakuri-stage')?.getAttribute('scene')
-    if (['peach','riding','bamboo','coach'].includes(scene)) return 1180
+    if (Object.hasOwn(registry.theatres || {}, scene)) return 1180
     return scene === 'town' ? 1060 : scene ? 820 : this.getAttribute('type') === 'rack' ? 640 : 500
   }
   set duration(ms) { this.setAttribute('duration', String(ms)) }
@@ -490,7 +942,7 @@ const storyArt = {
   garden: [247, 790, 1007, 349], fair: [0, 0, 1254, 1150], sky: [0, 30, 1254, 1146],
   mill: [0, 0, 1254, 569], wind: [0, 565, 1254, 689],
   train: [0, 0, 1254, 608], cuckoo: [0, 575, 1254, 668],
-  riding: [], bamboo: [], peach: [], coach: []
+  ...Object.fromEntries(Object.keys(fables).map(id => [id, []]))
 };
 function storyFiles(mode, theme) {
   if (Object.hasOwn(fables, mode)) return taleFiles(mode, theme);

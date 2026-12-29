@@ -55,7 +55,7 @@ class KarakuriSwitch extends HTMLElement {
     const custom = Number(this.getAttribute('duration'))
     if (Number.isFinite(custom) && custom > 0) return Math.min(10000,Math.max(100,Math.round(custom)))
     const scene = this.closest('karakuri-stage')?.getAttribute('scene')
-    if (['peach','riding','bamboo','coach'].includes(scene)) return 1180
+    if (Object.hasOwn(registry.theatres || {}, scene)) return 1180
     return scene === 'town' ? 1060 : scene ? 820 : this.getAttribute('type') === 'rack' ? 640 : 500
   }
   set duration(ms) { this.setAttribute('duration', String(ms)) }

@@ -20,7 +20,8 @@ window.KarakuriCatalogue = function catalogue(tr) {
     ['disclosure','開閉パネル','Disclosures','アコーディオン 折りたたみ 詳細 faq accordion collapse disclosure details']
   ]
   const styles = [
-    ['all','すべて','All'],['simple','シンプル','Simple'],['story','物語','Stories'],['tale','童話','Fairy tales']
+    ['all','すべて','All'],['simple','シンプル','Simple'],['story','物語','Stories'],['tale','童話・昔話','Fairy tales'],
+    ['myth','神話・伝説','Myths & legends']
   ]
   const switches = [
     ['slide','トグル','Slide toggle','左右 スライド トグルスイッチ toggle sliding'],
@@ -38,12 +39,25 @@ window.KarakuriCatalogue = function catalogue(tr) {
     bank:['ボタンで速度を選ぶ','Speed buttons'],selector:['つまみで速度を選ぶ','Speed selector'],fader:['明るさ','Brightness'],dial:['音量','Volume'],
     drum:['個数','Quantity'],vernier:['枚数','Copies'],lock:['仕組みを見る','How it works'],hinge:['使い方を見る','Instructions']
   }
-  const tales=['riding','bamboo','peach','coach']
+  const tales=['riding','bamboo','peach','coach','turtle','bear','bloom','kettle','race','bremen','bean','frog']
+  const myths=['cave','bridge','pegasus','solar']
   const entries=[
     ['switch','riding','赤ずきん','Little Red Riding Hood','かごを手に森を進むと、木の陰からオオカミが顔を出します。','A hidden wolf peeks out as Red walks through the woods.'],
     ['switch','bamboo','かぐや姫','The Bamboo Princess','歯車が左右の竹を開き、月明かりの下に小さな姫が現れます。','The gears part two bamboo stems, revealing a tiny princess in the moonlight.'],
     ['switch','peach','桃太郎','Momotaro','桃がぱかっと割れると、桃太郎と旅のお供が現れます。','A peach splits open to reveal Momotaro and his companions.'],
     ['switch','coach','かぼちゃの馬車','The Pumpkin Coach','時計の針が進み、かぼちゃが車輪のついた馬車に変わります。','As the clock turns, a pumpkin gives way to a rolling coach.'],
+    ['switch','turtle','浦島太郎','Urashima Taro','亀に乗って魚とすれ違うと、海の底から竜宮城が現れます。','Taro rides past a reef fish as the sea palace rises into view.'],
+    ['switch','bear','金太郎と熊','Kintaro and the Bear','金太郎と熊が手を合わせ、行司の軍配が左右に振れます。','Kintaro locks paws with a bear as the referee’s fan sways.'],
+    ['switch','bloom','花咲かじいさん','The Blossom Maker','おじいさんが灰をまくと、枝の先から順に桜が開きます。','A scatter of ashes wakes the cherry blossoms, branch by branch.'],
+    ['switch','kettle','分福茶釜','The Dancing Tea Kettle','たぬきの茶釜が、赤い傘でバランスを取りながら綱を渡ります。','A dancing tanuki balances a red parasol on a tightrope walk.'],
+    ['switch','race','ウサギとカメ','The Tortoise and the Hare','木陰で眠るウサギを追い越すと、ゴールの旗が上がります。','The tortoise passes a sleeping hare and the finish flag lifts.'],
+    ['switch','bremen','ブレーメンの音楽隊','The Bremen Town Musicians','ロバの背に犬、猫、雄鶏が重なり、両脇からパイプが伸びます。','A dog, a cat and a rooster climb onto a donkey between two banks of organ pipes.'],
+    ['switch','bean','ジャックと豆の木','Jack and the Beanstalk','つるを登ったジャックの前に、雲の上のお城と金のガチョウが現れます。','Jack climbs towards a castle in the clouds and a golden goose.'],
+    ['switch','frog','かえるの王さま','The Frog Prince','かえるが井戸の縁へ跳び上がり、金のまりをお姫さまに返します。','The frog leaps onto the well and returns the golden ball to the princess.'],
+    ['switch','cave','天岩戸','The Sun Behind the Rock','岩戸が横に滑り、天照大御神の後ろから金色の光が広がります。','A stone door slides aside and light returns behind the sun goddess.'],
+    ['switch','bridge','七夕の橋','The Star Festival','かささぎが天の川を渡ると、橋がつながり、織姫と彦星の手が触れます。','A magpie crosses the sky. A bridge lowers so the two lovers can meet.'],
+    ['switch','pegasus','ペガサスの泉','The Spring of Pegasus','翼を広げたペガサスが岩にひづめを下ろすと、青い泉が湧き出します。','Pegasus touches the rock and a glass-blue spring bursts into view.'],
+    ['switch','solar','太陽神の舟','The Solar Barque','太陽が弧を描いて昇ると、ラーを乗せた舟が青いハスの間を進みます。','The sun rises in an arc as Ra sails between blue lotus flowers.'],
     ['switch','','信号灯','Signal Lamp','つまみが溝を渡ると、小さなガラスのランプが赤から緑に変わります。','A jewel lens changes from red to green as it slides along the housing.','signal'],
     ['switch','','ひねり錠','Twist Lock','つまみが横へ滑り、終点に近づくと印が右を向きます。','The knurled dial turns as it slides into its new position.','turn'],
     ['tabs','rail','歯車でめくるタブ','Geared Tabs','見出しを選ぶと、小さな歯車が選んだ位置まで転がります。','A pinion rolls beneath the active tab.'],
@@ -89,20 +103,32 @@ window.KarakuriCatalogue = function catalogue(tr) {
     ['button','camera','小さな暗箱','Pocket Camera','押すとレンズの絞りが閉じ、光がひとすじ差し込みます。','Press to close the iris, then catch a glint of light as it opens.'],
     ['button','letter','封蝋のポスト','The Letterpress','封をした手紙がローラーに吸い込まれ、次の一通が届きます。','The rollers draw in a sealed envelope and a new one slides into place.']
   ]
-  const order='riding town bamboo garden rack walnut lever rocker rotary pull signal turn spring factory windup press peach coach port train wind mill cuckoo fair air sky railway watch mesh gauge letter camera flag bolt bank selector dial fader drum vernier rail keybank roller folio wheels gems lock hinge'.split(' ')
+  const order='riding town bamboo bridge rack walnut lever rocker rotary pull signal turn garden pegasus spring factory bear turtle windup press peach coach bloom kettle bremen race cave solar frog bean port train wind mill cuckoo fair air sky railway watch mesh gauge letter camera flag bolt bank selector dial fader drum vernier rail keybank roller folio wheels gems lock hinge'.split(' ')
   const items=entries.map(([kind,scene,ja,en,detailJa,detailEn,type])=>{
     const id=scene||type
     const category=kind==='contact'?'switch':kind
     const subtype=kind==='contact'?id:kind==='switch'?'slide':''
-    const style=tales.includes(id)?'tale':
+    const style=tales.includes(id)?'tale':myths.includes(id)?'myth':
       (kind==='switch'&&scene)||['spring','factory','watch','railway','camera','letter'].includes(id)?'story':'simple'
     const family=kinds.find(row=>row[0]===category)
     const sub=switches.find(row=>row[0]===subtype)
     const group=styles.find(row=>row[0]===style)
     const extra={
       riding:'赤頭巾 狼 あかずきん オオカミ グリム 世界 wolf grimms',
-      bamboo:'竹取物語 かぐやひめ 日本 kaguya japan',
-      peach:'ももたろう キジ きじ 犬 日本 japan',coach:'シンデレラ 南瓜 世界 cinderella',
+      bamboo:'竹取物語 かぐやひめ 日本 昔話 kaguya japan',
+      peach:'ももたろう キジ きじ 犬 日本 昔話 japan',coach:'シンデレラ 南瓜 世界 cinderella',
+      turtle:'うらしまたろう カメ りゅうぐう 日本 昔話 japan sea turtle ryugu',
+      bear:'きんたろう くま 相撲 日本 昔話 japan sumo',
+      bloom:'花咲か爺さん はなさかじいさん 花咲爺 桜 さくら 犬 日本 昔話 sakura japan cherry',
+      kettle:'ぶんぶくちゃがま ぶんぷくちゃがま タヌキ 狸 お茶 傘 日本 昔話 tanuki japan bunbuku',
+      race:'うさぎとかめ 兎 亀 イソップ 世界 寓話 aesop rabbit turtle',
+      bremen:'ぶれーめん 音楽 ねこ いぬ ロバ グリム 世界 grimms donkey dog cat rooster',
+      bean:'まめのき 豆の木 ジャックとまめの木 イギリス 世界 english goose castle',
+      frog:'蛙 カエルの王様 かえるの王子様 グリム 世界 grimms princess well',
+      cave:'天の岩戸 天岩屋戸 あまのいわと アマテラス 岩戸開き 日本 古事記 神話 japan sun goddess amaterasu',
+      bridge:'たなばた 織姫 おりひめ 彦星 ひこぼし 天の川 中国 日本 伝説 星 tanabata qixi magpie japan milky way',
+      pegasus:'天馬 ペガソス ヒッポクレネ ギリシャ ギリシア 神話 greek horse hippocrene',
+      solar:'太陽の船 太陽の舟 ラー エジプト ハス 蓮 古代 神話 egyptian sun boat ra lotus',
       garden:'庭 蜂 はち bee',rack:'ピニオン 真鍮 歯車 gear brass',walnut:'木製 ウッド wood'
     }
     return {

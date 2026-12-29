@@ -5,7 +5,7 @@ const storyArt = {
   garden: [247, 790, 1007, 349], fair: [0, 0, 1254, 1150], sky: [0, 30, 1254, 1146],
   mill: [0, 0, 1254, 569], wind: [0, 565, 1254, 689],
   train: [0, 0, 1254, 608], cuckoo: [0, 575, 1254, 668],
-  riding: [], bamboo: [], peach: [], coach: []
+  ...Object.fromEntries(Object.keys(fables).map(id => [id, []]))
 };
 function storyFiles(mode, theme) {
   if (Object.hasOwn(fables, mode)) return taleFiles(mode, theme);

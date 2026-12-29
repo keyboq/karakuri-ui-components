@@ -1,11 +1,11 @@
 {
   "name": "karakuri-ui-components",
   "description": "Animated mechanical Web Components with an English and Japanese gallery",
-  "version": "0.2.0-rc.1",
+  "version": "0.2.0",
   "private": true,
   "license": "MIT",
   "author": "KEYBOQ",
-  "homepage": "https://github.com/keyboq/karakuri-ui-components",
+  "homepage": "https://keyboq.com/products/karakuri-ui/",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/keyboq/karakuri-ui-components.git"

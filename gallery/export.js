@@ -127,7 +127,7 @@ window.KarakuriExport = (() => {
     if(groups.length<3 || groups.at(-2)!=='end')return code
     const needs = {
       loader:['mechanics','loaders','progress'],
-      switch:entry.scene?['mechanics','tales','switch','stage']:['switch'],
+      switch:entry.scene?['mechanics','tales','folk','world','myths','switch','stage']:['switch'],
       button:['mechanics','button'],
       contact:['mechanics','instrument','contact'],
       check:['mechanics','instrument','choose'],

@@ -2,15 +2,21 @@
 
 **A collection of tiny working machines for the web, made in Japan by [KEYBOQ](https://keyboq.com/).**
 
-[日本語](README.ja.md) · [API and examples](docs/reference.md) · [Contributing](CONTRIBUTING.md) · [MIT license](LICENSE)
+**[Try all 60 components](https://keyboq.com/products/karakuri-ui/?lang=en)** · **[Play the puppet theatre](https://keyboq.com/products/karakuri-ui/examples/theatre.html?lang=en&scene=bridge)** · [日本語](README.ja.md) · [API and examples](docs/reference.md) · [Contributing](CONTRIBUTING.md) · [MIT license](LICENSE)
 
 ![Four working switches. Red walks past the wolf, bamboo opens, Momotaro emerges from a peach and a coach rolls past a clock.](docs/stories.gif)
 
 Roll a gear across a switch to open a miniature theatre. Reverse the switch halfway through and the characters retrace their steps. The switch and its scenery share one position, so the last wheel stops when the thumb arrives.
 
-**48 designs · 11 categories · 5 finishes.** The gallery has 28 simple controls, 16 story scenes and 4 fairy tales. Every design uses HTML custom elements. The runtime has no framework, tracking, external image service or build dependency.
+**60 designs · 11 categories · 5 finishes.** Browse 28 simple controls, 16 mechanical scenes such as Gear Town, 12 fairy tales and 4 myths and legends. Every design uses HTML custom elements. The runtime has no framework, tracking, external image service or build dependency.
 
-## Try it
+## A collection of mechanical tales
+
+[![A tanuki on a tightrope, Pegasus opening a spring, a tree bursting into bloom and the bridge of the Star Festival.](docs/legends.gif)](https://keyboq.com/products/karakuri-ui/examples/theatre.html?lang=en&scene=kettle)
+
+Try a [fairy tale](https://keyboq.com/products/karakuri-ui/?lang=en&style=tale) or a [myth](https://keyboq.com/products/karakuri-ui/?lang=en&style=myth). Open **Theatre** to choose the cast, change the finish, slow the action and inspect the mechanism. **Use this switch** takes those settings back to the gallery. [View all sixteen stories and sources](docs/sources.md).
+
+## Try it locally
 
 1. Download the repository ZIP and extract it, or clone this repository.
 2. In its root, run `node tools/serve.mjs` with Node 20 or later. Open the local URL it prints and choose **English**. This works without `npm install`.
@@ -47,7 +53,7 @@ Omit the stage for a compact switch. Choose `gold`, `silver`, `copper`, `maple` 
 
 | Interaction | Designs | Elements |
 | --- | ---: | --- |
-| Switch a setting | 22 | `karakuri-switch` with an optional `karakuri-stage`, or `karakuri-contact` for a lever, rocker, rotary switch or pull chain |
+| Switch a setting | 34 | `karakuri-switch` with an optional `karakuri-stage`, or `karakuri-contact` for a lever, rocker, rotary switch or pull chain |
 | Trigger an action | 4 | `karakuri-button` |
 | Show progress | 6 | `karakuri-loader` |
 | Check an option | 2 | `karakuri-check` |

@@ -33,7 +33,7 @@ test('Distribution contains the current source and MIT notice and is safe in a s
 const catalogue=runInNewContext(read('gallery/catalog.js')+';window.KarakuriCatalogue',{window:{}})
 const {items,kinds,finishes}=catalogue(ja=>ja)
 test('Catalogue is bilingual, with distinct IDs and declared interactions for each style',()=>{
-  assert.equal(items.length,48)
+  assert.equal(items.length,60)
   assert.equal(new Set(items.map(e=>e.id)).size,items.length)
   assert.equal(kinds.length-1,11)
   assert.deepEqual(Array.from(finishes,row=>row[0]),Array.from(kernel.themes))
@@ -51,12 +51,15 @@ test('Catalogue is bilingual, with distinct IDs and declared interactions for ea
     if(item.kind==='switch'&&item.scene)assert(Object.hasOwn(kernel.storyArt,item.scene))
     if(kernel.instrumentScenes[item.kind])assert(kernel.instrumentScenes[item.kind].includes(item.scene))
   }
-  assert.equal(items.filter(e=>e.style==='tale').length,4)
+  assert.equal(items.filter(e=>e.style==='tale').length,12)
+  assert.equal(items.filter(e=>e.style==='myth').length,4)
+  assert.equal(items.filter(e=>e.subtype==='slide').length,30)
+  assert.deepEqual(items.filter(e=>e.style==='tale'||e.style==='myth').map(e=>e.id).sort().join(),Object.keys(kernel.fables).sort().join())
   assert.equal(items.filter(e=>e.style==='simple').length,28)
   assert.equal(items.filter(e=>e.style==='story').length,16)
   assert.equal(new Set(items.filter(e=>e.category==='switch').map(e=>e.subtype)).size,5)
 })
-test('All 48 components have five complete material sets with no unused WebPs',()=>{
+test('All 60 components have five complete material sets with no unused WebPs',()=>{
   const used=new Set()
   let count=0
   for(const theme of kernel.themes)for(const {kind,scene,type} of items){
@@ -72,7 +75,7 @@ test('All 48 components have five complete material sets with no unused WebPs',(
     }
     count++
   }
-  assert.equal(count,240)
+  assert.equal(count,300)
   assert.deepEqual([...used].sort(),fs.readdirSync(path.join(root,'assets')).filter(f=>f.endsWith('.webp')).sort())
 })
 test('Involute pitch circles are tangent. Tooth-to-gap phase is constant even on a moving carrier',()=>{
@@ -151,7 +154,7 @@ test('Progress values clamp, missing/invalid values are indeterminate, invalid m
   host.paused=false
   assert(!host.paused)
 })
-test('All four fairy tales stay coupled throughout their travel',()=>{
+test('All sixteen puppet theatres stay coupled throughout their travel',()=>{
   // Record what the real scene functions send to the painter, so an
   // accidentally detached shaft fails this test even if the helpers pass.
   const {fables,pitchRadius}=kernel
@@ -164,10 +167,12 @@ test('All four fairy tales stay coupled throughout their travel',()=>{
       beginPath:noop,fillRect:noop,scale:noop,rotate:a=>turns.push(a),
       translate:(x,y)=>translations.push([x,y])}
     fables[id]({c,gear:(...g)=>gears.push(g),bar:(...b)=>rods.push(b),
-      sprite:(...s)=>sprites.push(s),halo:noop,pin:noop,metal:noop,colors:['#8090a0']},t)
+      sprite:(...s)=>sprites.push(s),dot:noop,halo:noop,pin:noop,metal:noop,colors:['#8090a0']},t)
     assert.equal(depth,0)
     for(const list of [gears,rods,sprites,translations]){
-      assert(list.flat().filter(n=>typeof n==='number').every(Number.isFinite))
+      for(const row of list){
+        assert(row.filter(n=>typeof n==='number').every(Number.isFinite),id+' at '+t+' → '+row.join(','))
+      }
     }
     gears.sort((a,b)=>a[1]-b[1])
     for(let i=1;i<gears.length;i++){
@@ -180,6 +185,20 @@ test('All four fairy tales stay coupled throughout their travel',()=>{
     return {gears,rods,sprites,translations,turns}
   }
   for(const p of frames){
+    for(const id of Object.keys(fables).filter(id=>!['riding','bamboo','peach','coach'].includes(id))){
+      const {gears,sprites,rods}=record(id,p)
+      assert.equal(gears.length,id==='bridge'?6:7,id)
+      assert.equal(new Set(sprites.map(s=>s[0])).size,4,id)
+      if(id==='kettle'){
+        const [u,v,x,y]=rods.find(r=>r[4]===6 && r[2]===454)
+        near(Math.hypot(u-x,v-y),63)
+      }
+      if(id==='bridge'){
+        near(gears.at(-1)[3]-record(id,0).gears.at(-1)[3],
+          record(id,0).gears[0][3]-gears[0][3])
+      }
+      if(id==='bear'&&p>=.54)near(sprites.find(s=>s[0]==='part0')[1]-sprites.find(s=>s[0]==='part1')[1],2)
+    }
     const red=record('riding',p)
     const [n,,,angle,scale]=red.gears[0]
     const x=red.sprites.find(s=>s[0]==='part0')[1]
@@ -205,6 +224,10 @@ test('Switch travel duration follows scene defaults and bounded author settings'
   assert.equal(el.duration,500)
   el.setAttribute('type','rack')
   assert.equal(el.duration,640)
+  for(const id of Object.keys(kernel.fables)){
+    el.closest=()=>({getAttribute:()=>id})
+    assert.equal(el.duration,1180,id)
+  }
   el.closest=()=>({getAttribute:()=> 'riding'})
   assert.equal(el.duration,1180)
   for(const [raw,expected] of [[2750,2750],[1,100],[12000,10000],[0,1180],[Infinity,1180]]){

@@ -4,7 +4,9 @@ export type SwitchType = 'rack' | 'walnut' | 'signal' | 'turn'
 export type ContactScene = 'lever' | 'rocker' | 'rotary' | 'pull'
 export type LoaderScene = 'factory' | 'spring' | 'railway' | 'watch' | 'mesh' | 'gauge'
 export type StageScene = 'town' | 'train' | 'mill' | 'cuckoo' | 'wind' | 'port' | 'air' |
-  'garden' | 'fair' | 'sky' | 'riding' | 'bamboo' | 'peach' | 'coach'
+  'garden' | 'fair' | 'sky' | 'riding' | 'bamboo' | 'peach' | 'coach' |
+  'turtle' | 'bear' | 'bloom' | 'kettle' | 'race' | 'bremen' | 'bean' | 'frog' |
+  'cave' | 'bridge' | 'pegasus' | 'solar'
 export type ButtonScene = 'camera' | 'letter' | 'press' | 'windup'
 export type CheckScene = 'bolt' | 'flag'
 export type ChoiceScene = 'bank' | 'selector'

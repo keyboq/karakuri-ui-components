@@ -78,7 +78,7 @@ aside {position:sticky;top:20px}
 #toolbar,#styles,#finishes,#materials,#switchTypes,.results {display:flex;align-items:center}
 #toolbar {justify-content:space-between;gap:14px;flex-wrap:wrap;scroll-margin-top:20px}
 #styles {gap:3px}
-#styles button {padding:0 clamp(10px,1.22vw,20px);min-height:41px;border-radius:40px;color:var(--muted);font-size:14px}
+#styles button {padding:0 clamp(9px,1vw,15px);min-height:41px;border-radius:40px;color:var(--muted);font-size:14px}
 #styles [aria-pressed=true] {color:#663919;background:#ebdeca}
 #materials {gap:10px}
 #finishName {font-size:13px;color:var(--muted)}
@@ -126,7 +126,13 @@ h2,.solo h1 {font-size:clamp(19px,5.5cqw,24px);letter-spacing:-.018em;line-heigh
 h2:lang(en) {letter-spacing:-.035em;font-weight:700}
 .eyebrow,.kicker {font-size:12px;line-height:1.5;color:var(--brass);letter-spacing:.06em}
 .eyebrow {font-family:var(--mono)}
-.kicker {display:block}
+.kicker {display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:3px 7px}
+.storyLink {display:inline-flex;align-items:center;min-height:32px;margin-block:-5px;text-underline-offset:3px;letter-spacing:0}
+.storyLink:hover,.repoLink:hover {color:var(--ink)}
+.repoLink {font:700 14px/1.2 system-ui,sans-serif;display:inline-flex;gap:6px;align-items:center;min-height:42px;text-decoration:none}
+.repoLink svg {width:18px;fill:none;stroke:currentColor;stroke-width:1.7}
+@media(max-width:510px){.repoLink {font-size:12px}.repoLink svg{display:none}}
+@media(max-width:374px){.masthead .rule{display:none}.masthead .brand{font-size:17px}}
 article p {color:var(--muted);font-size:14px;line-height:1.8;margin:4px 0 0;text-wrap:pretty}
 .copyLink,.outlined,.primary,.tryLink {padding:0 16px;min-height:43px;border:1px solid var(--line);border-radius:26px;
   font-size:14px;flex-shrink:0}

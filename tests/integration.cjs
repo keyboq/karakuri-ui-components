@@ -166,6 +166,27 @@ async function theatre(browser,width){
     await page.waitForFunction(()=>document.querySelector('karakuri-switch').progress===1)
     assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))
   }
+  const menu=page.locator('#repertoire')
+  assert.equal(await menu.locator('option').count(),16)
+  for(const scene of ['turtle','bear','bloom','kettle','race','bremen','bean','frog','cave','bridge','pegasus','solar']){
+    await menu.selectOption(scene)
+    await page.locator('karakuri-stage[scene='+scene+'][data-ready]').waitFor()
+    assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))
+    assert.equal(new URL(await page.locator('#use').getAttribute('href'),'https://example.org').hash.split('&')[0],'#demo='+scene)
+    await page.waitForFunction(()=>document.querySelector('karakuri-switch').progress===1)
+    await press(page.getByRole('switch'))
+    await page.waitForFunction(()=>document.querySelector('karakuri-switch').progress===0)
+    await press(page.getByRole('switch'))
+    await page.waitForFunction(()=>document.querySelector('karakuri-switch').progress===1)
+  }
+  await page.reload()
+  await page.locator('karakuri-stage[scene=solar][data-ready]').waitFor()
+  assert.equal(await menu.inputValue(),'solar')
+  assert.equal(await page.locator('#page').evaluate(p=>p.value),16)
+  assert.equal(await page.locator('#page').locator('[part=next]').isDisabled(),true)
+  assert.equal(await page.locator('#use').getAttribute('href').then(s=>s.includes('duration=600')),true)
+  await menu.selectOption('coach')
+  await page.locator('karakuri-stage[scene=coach][data-ready]').waitFor()
   await press(page.locator('#use'))
   await page.waitForSelector('karakuri-stage[data-ready]')
   assert.equal(await page.locator('article').count(),1)
@@ -181,7 +202,7 @@ async function theatre(browser,width){
   assert(await page.locator('#export').evaluate(el=>el.scrollWidth<=el.clientWidth))
   if(process.env.KARAKURI_TEST_ROOT)await page.screenshot({path:path.join(process.env.KARAKURI_TEST_ROOT,'timing-'+width+'.png')})
   await page.close()
-  console.log('Theatre:',width,'four stories, timing, material, demo URL and matching HTML OK')
+  console.log('Theatre:',width,'sixteen stories, timing, material, demo URL and matching HTML OK')
 }
 async function fallback(browser){
   const page=await browser.newPage({viewport:{width:320,height:640},reducedMotion:'reduce'})

@@ -45,8 +45,8 @@ async function geometry(page){
 }
 async function switchChecks(page,width){
   const switches=page.getByRole('switch')
-  await hydrate(page,18)
-  assert.equal(await switches.count(),22)
+  await hydrate(page,30)
+  assert.equal(await switches.count(),34)
   await page.evaluate(()=>{
     for(const el of document.querySelectorAll('karakuri-switch')){
       el.changes=0
@@ -74,7 +74,7 @@ async function switchChecks(page,width){
   await page.emulateMedia({reducedMotion:'reduce'})
   for(const theme of themes){
     await page.locator('[data-metal="'+theme+'"]').click()
-    await ready(page,18)
+    await ready(page,30)
     await page.waitForFunction(()=>[...document.querySelectorAll('karakuri-switch')].every(el=>
       [el.thumb,el.base].every(i=>i.complete&&i.naturalWidth)))
     assert.equal(await page.evaluate(()=>{
@@ -99,7 +99,7 @@ async function desktopAndTouch(browser,width){
     deviceScaleFactor:mobile?2:1})
   watch(page)
   await page.goto(file)
-  assert.equal(await page.locator('article').count(),48)
+  assert.equal(await page.locator('article').count(),60)
   assert.equal(await page.getByRole('switch').count()<20,true)
   await chooseCategory(page,'loader')
   await hydrate(page,6)
@@ -166,7 +166,7 @@ async function payloads(context,page){
   const downloads=new Set()
   for(const group of ['switch','button','loader','check','choice','slider','stepper','tabs','pager','rating','disclosure']){
     await chooseCategory(page,group)
-    await hydrate(page,group==='loader'?6:group==='button'?4:group==='switch'?18:2)
+    await hydrate(page,group==='loader'?6:group==='button'?4:group==='switch'?30:2)
     for(const [idx,card] of (await page.locator('article').all()).entries()){
       await page.locator('[data-metal="'+themes[idx%5]+'"]').evaluate(el=>el.click())
       const name=await card.getAttribute('data-id')
@@ -213,7 +213,7 @@ async function payloads(context,page){
     }
   }
   assert.equal(downloads.size,12)
-  assert.equal(results.length,48)
+  assert.equal(results.length,60)
   const combined=path.join(folder,'combined.html')
   fs.writeFileSync(combined,'<!doctype html><meta charset="utf-8"><main style="width:350px">'+
     ['rack','town','factory','letter','spring','camera','town','bamboo','lever','flag','selector','vernier','dial','hinge'].map(id=>examples[id]).join('\n')+'</main>')
@@ -224,7 +224,7 @@ async function payloads(context,page){
   assert.equal(await check.getByRole('button').count(),5)
   assert.deepEqual(touched,[])
   await check.close()
-  console.log('48 portable snippets in KiB',JSON.stringify(results))
+  console.log('60 portable snippets in KiB',JSON.stringify(results))
   console.log('14 combined snippets, no subrequests OK')
 }
 async function exportCheck(browser){
@@ -288,7 +288,7 @@ async function httpCheck(browser){
     assert.equal(await tab.locator('article').count(),1)
     await geometry(tab)
     await tab.click('#back')
-    await tab.waitForFunction(()=>document.querySelectorAll('article').length===48)
+    await tab.waitForFunction(()=>document.querySelectorAll('article').length===60)
     await tab.close()
     await geometry(page)
     await page.keyboard.press('Escape')
@@ -313,7 +313,7 @@ async function httpCheck(browser){
     await page.keyboard.press('Escape')
     await page.click('#clear')
     await page.selectOption('#styleSelect','tale')
-    assert.equal(await page.locator('article').count(),4)
+    assert.equal(await page.locator('article').count(),12)
     await page.fill('#search','ｱｶｽﾞｷﾝ')
     assert.equal(await page.locator('article').getAttribute('data-id'),'riding')
     await page.fill('#search','_____')

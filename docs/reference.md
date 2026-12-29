@@ -78,6 +78,9 @@ For a story, put exactly one `karakuri-switch` directly inside a `karakuri-stage
 | `karakuri-stage` scene | Suggested switch type |
 | --- | --- |
 | `riding`, `bamboo`, `peach`, `coach` | `rack` |
+| `turtle`, `bear`, `bloom`, `kettle` | `rack` |
+| `race`, `bremen`, `bean`, `frog` | `rack` |
+| `cave`, `bridge`, `pegasus`, `solar` | `rack` |
 | `town`, `train`, `mill`, `cuckoo`, `wind`, `port`, `fair` | `rack` |
 | `air`, `garden`, `sky` | `walnut` |
 
@@ -91,7 +94,7 @@ For a story, put exactly one `karakuri-switch` directly inside a `karakuri-stage
 
 Set `checked` to start on. Like other HTML Boolean attributes, `checked="false"` is still present and therefore on. Remove the attribute or set `control.checked = false` to turn it off.
 
-The horizontal switch accepts `duration` in milliseconds for a full trip. Positive values are rounded and clamped to 100–10000. Other values restore the default. Default travel times are 1180 ms for the four folk tales, 1060 for Gear Town, 820 for other stories, 640 for the bare gear and 500 for other bare switches. A mid-travel reversal starts at the current position and takes less time. A duration change applies to the next movement. Reduced motion takes priority. See the [puppet theatre](../examples/theatre.html) for a pager, fader and disclosure controlling the story.
+The horizontal switch accepts `duration` in milliseconds for a full trip. Positive values are rounded and clamped to 100–10000. Other values restore the default. Default travel times are 1180 ms for the [sixteen theatre scenes](sources.md), 1060 for Gear Town, 820 for other stories, 640 for the bare gear and 500 for other bare switches. A mid-travel reversal starts at the current position and takes less time. A duration change applies to the next movement. Reduced motion takes priority. See the [puppet theatre](../examples/theatre.html) for a pager, fader and disclosure controlling the story.
 
 ## Push buttons
 

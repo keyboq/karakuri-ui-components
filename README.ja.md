@@ -2,15 +2,21 @@
 
 **スイッチを押すと、歯車が回り、小さな物語が動き出す。[KEYBOQ](https://keyboq.com/) のWebコンポーネント集です。**
 
-[English](README.md) · [仕様と使用例](docs/reference.md) · [設計の背景](docs/research.ja.md) · [MITライセンス](LICENSE)
+**[60種類の部品を試す](https://keyboq.com/products/karakuri-ui/)** · **[からくり小劇場で遊ぶ](https://keyboq.com/products/karakuri-ui/examples/theatre.html?scene=bridge)** · [English](README.md) · [仕様と使用例](docs/reference.md) · [設計の背景](docs/research.ja.md) · [MITライセンス](LICENSE)
 
 ![赤ずきん、かぐや姫、桃太郎、かぼちゃの馬車の動作見本](docs/stories.gif)
 
 赤ずきんが森を通ると、木の陰からオオカミが顔を出します。つまみを途中で押し戻すと、人形も歯車も、その位置から引き返します。つまみが端に着くと、物語の動きも止まります。
 
-**11分類・48種類・5素材**。内訳はシンプル28種類、物語16種類、童話4種類です。HTMLで使えて、フレームワークや外部の画像サービスは必要ありません。
+**11分類・60種類・5素材**。シンプルな部品28種類、ギアタウンなどのオリジナルの物語16種類、童話・昔話12種類、神話・伝説4種類を収録しています。HTMLで使えて、フレームワークや外部の画像サービスは必要ありません。
 
-## 試してみる
+## 歯車で動く16の演目
+
+[![分福茶釜、ペガサスの泉、花咲かじいさん、七夕の橋の動作見本](docs/legends.gif)](https://keyboq.com/products/karakuri-ui/examples/theatre.html?scene=kettle)
+
+[童話・昔話](https://keyboq.com/products/karakuri-ui/?style=tale) や [神話・伝説](https://keyboq.com/products/karakuri-ui/?style=myth) で気になる部品を見つけたら「小劇場で見る」を開いてください。素材と動く時間を選び、歯車がどこにつながっているかをゆっくり見られます。「この設定で使う」から選んだ状態のままHTMLを書き出せます。[全演目と参考資料](docs/sources.md) もご覧ください。
+
+## 手元で試す
 
 1. GitHubの「Code」からZIPをダウンロードして展開します。
 2. 展開したフォルダーで `node tools/serve.mjs` を実行し、表示されたURLを開きます。Node.js 20以降を使います。`npm install` は不要です。
@@ -55,7 +61,7 @@
 
 | 種類 | 数 | 選べる部品 |
 | --- | ---: | --- |
-| スイッチ | 22 | 左右に動くトグル18種類、レバー、ロッカー、ロータリー、引き鎖 |
+| スイッチ | 34 | 左右に動くトグル30種類、レバー、ロッカー、ロータリー、引き鎖 |
 | 押しボタン | 4 | 押し込み、巻き上げ、カメラの絞り、手紙の送り込み |
 | ローディング | 6 | 歯車工場、ゼンマイの鳥、機関車、時計、二つの歯車、針のメーター |
 | チェックボックス | 2 | 留め具、旗 |

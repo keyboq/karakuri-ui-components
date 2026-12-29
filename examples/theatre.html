@@ -12,7 +12,10 @@
     *{box-sizing:border-box}
     body{margin:auto;width:min(1140px,92%)}
     a{color:inherit;text-underline-offset:5px}
-    a:focus-visible,button:focus-visible{outline:3px solid #17658a;outline-offset:4px}
+    .program{display:flex;align-items:center;gap:13px;font-size:.9rem;color:var(--brass);margin-bottom:12px}
+    select{flex:1;min-width:0;max-width:100%;border:1px solid #bda98d;background:#fffdf7;
+      color:#342719;font:inherit;font-size:1rem;border-radius:10px;padding:6px 10px;min-height:44px}
+    select:focus-visible,a:focus-visible,button:focus-visible{outline:3px solid #17658a;outline-offset:4px}
     header,footer,.materials,.swatches{display:flex;align-items:center;gap:10px;justify-content:space-between}
     header,footer{font-size:.9rem;min-height:80px}
     header{border-bottom:1px solid #ddd4c5}
@@ -56,7 +59,8 @@
       <small id="series"></small>
       <h1 aria-live="polite" id="name"></h1>
       <p id="guide"></p>
-      <karakuri-pager id="page" scene="roller" label="演目" max="4" value="1"></karakuri-pager>
+      <label class="program"><span id="choose"></span><select id="repertoire"></select></label>
+      <karakuri-pager id="page" scene="roller" label="演目" value="1"></karakuri-pager>
       <div class="materials">
         <span id="finish"></span>
         <div class="swatches" role="group" id="palette" aria-label="素材"></div>
@@ -86,7 +90,43 @@
        'Each half of the peach turns on its own gear shaft. The gears turn in opposite directions to reveal Momotaro.'],
       ['coach','かぼちゃの馬車','The Pumpkin Coach',
        '時計の長い針が一周すると、短い針は一時間分だけ進みます。馬車の車輪は、進んだ距離に合わせて回ります。',
-       'The hour hand advances one hour per turn of the minute hand. The coach wheels roll with the distance travelled.']
+       'The hour hand advances one hour per turn of the minute hand. The coach wheels roll with the distance travelled.'],
+      ['turtle','浦島太郎','Urashima Taro',
+       '足元の歯車が回ると、亀を乗せた台と魚を支える棒が逆向きに進みます。亀の下では小さなピンが円を描き、泳ぐような上下の動きを作ります。',
+       'Two slides carry the turtle and fish in opposite directions. A pin turning beneath the turtle gives the rider a gentle rise and fall.'],
+      ['bear','金太郎と熊','Kintaro and the Bear',
+       '左右の大きな歯車に注目。丸く動くピンが縦の溝を押すと、台は横にだけ動きます。二人の手が触れてからは、同じ幅で押し合います。',
+       'Watch the pins on the two outer wheels. Their vertical slots turn circular motion into a sideways push. Once the palms meet, they travel together.'],
+      ['bloom','花咲かじいさん','The Blossom Maker',
+       '歯車の中心から少しずれたピンが、棒を押し上げます。おじいさんが体を傾けると、細く畳んだ花が枝の下から順に正面を向きます。',
+       'An off-centre pin lifts the rod as the gardener tips forward. The sprays of blossom turn from edge-on to face you, starting on the lower branches.'],
+      ['kettle','分福茶釜','The Dancing Tea Kettle',
+       '綱の上の小さな車と、右の太鼓のばちが一緒に動きます。茶釜が二度揺れる間に、傘は一度ゆっくり揺れます。',
+       'The carriage and drumstick move together. The parasol rocks once for every two sways of the kettle.'],
+      ['race','ウサギとカメ','The Tortoise and the Hare',
+       '甲羅の下にある二つの車輪には、同じ向きにピンが付いています。ピンが回るたび、甲羅が水平を保ったまま小さく上下します。',
+       'The two pins beneath the shell point in the same direction. Together they lift and lower the tortoise while keeping its shell level.'],
+      ['bremen','ブレーメンの音楽隊','The Bremen Town Musicians',
+       '四匹の後ろには、別々に上がる台があります。左右の歯車に付いたピンは半回転ずれているので、片方の棒が上がると反対側は下がります。',
+       'Each animal rises on a separate lift. The two crank pins are half a turn apart, so one rod goes up as the other comes down.'],
+      ['bean','ジャックと豆の木','Jack and the Beanstalk',
+       '豆の木と一緒に滑車がせり上がります。ジャックが上がりきるころ、滑車の反対側では小さな重りが下がります。',
+       'The pulley rises with the beanstalk. Watch its hanging weight descend on the opposite side as Jack reaches the top.'],
+      ['frog','かえるの王さま','The Frog Prince',
+       '井戸の後ろで、かえると金のまりが別々の道を通ります。かえるが縁に着くと、まりは弧を描いてお姫さまの手に収まります。',
+       'Separate paths guide the frog and ball behind the rim. As the frog lands, the ball follows an arc into the princess’s hands.'],
+      ['cave','天岩戸','The Sun Behind the Rock',
+       '大きな歯車の上を滑る岩戸と、奥から上がる鏡を見比べてください。岩戸が少し開いてから、鏡と天照大御神が上がり始めます。',
+       'Follow the door along the rail, then look behind it. A second lift brings the mirror and Amaterasu into view after the door starts to move.'],
+      ['bridge','七夕の橋','The Star Festival',
+       '六つの歯車をたどると、両端は逆向きに回ります。左右の棒がそれぞれ橋を倒し、二つの先が中央でぴたりとそろいます。',
+       'Six gears turn the outer shafts in opposite directions. A rod on each bank lowers half of the bridge until the two ends meet.'],
+      ['pegasus','ペガサスの泉','The Spring of Pegasus',
+       '翼の付け根にある丸い軸は、体が傾いても肩から離れません。ひづめが岩に届くころ、岩の後ろの棒が水しぶきを押し上げます。',
+       'The wing pivots at the shoulder even while the horse tilts. When the hoof reaches the ledge, a post lifts the spray from behind the rock.'],
+      ['solar','太陽神の舟','The Solar Barque',
+       '船底の二本の腕は、長さも回る向きも同じです。二本がそろって回ると、甲板を水平に保ったまま舟を上下に揺らせます。',
+       'Two arms of equal length turn together beneath the hull. This keeps the deck level as the boat rides up and down.']
     ]
     const finishes=[
       ['gold','ゴールド','Gold'],['silver','シルバー','Silver'],['copper','コッパー','Copper'],
@@ -94,13 +134,27 @@
     ]
     const folder=location.protocol==='file:'?'../index.html':'../'
     const language=tr('ja','en')
-    const pager=$('page'),speed=$('speed')
+    const pager=$('page'),speed=$('speed'),repertoire=$('repertoire')
+    const myths=new Set(['cave','bridge','pegasus','solar'])
+    const mythGroup=document.createElement('optgroup')
+    const taleGroup=document.createElement('optgroup')
+    mythGroup.label=tr('神話・伝説','Myths & legends')
+    taleGroup.label=tr('童話・昔話','Fairy tales')
+    for(const [id,ja,english] of scenes){
+      const group=myths.has(id)?mythGroup:taleGroup
+      group.append(new Option(tr(ja,english),id))
+    }
+    repertoire.append(taleGroup,mythGroup)
+    $('choose').textContent=tr('演目','Story')
+    pager.max=scenes.length
+    pager.value=1+Math.max(0,scenes.findIndex(row=>row[0]===params.get('scene')))
+    const seconds=Number(params.get('seconds'))
+    if(seconds>=.5&&seconds<=4)speed.value=seconds
     let theme=finishes.some(([key])=>key===params.get('theme'))?params.get('theme'):'gold'
     let control
     document.documentElement.lang=language
     document.title=tr('からくり小劇場','Puppet theatre')+' · Karakuri UI'
     $('guide').textContent=tr('スイッチを押すと、物語が動きます。秒数を増やすと、歯車の動きをゆっくり見られます。','Flip the switch to play the story. Increase the duration to see the wheels turn more slowly.')
-    $('back').textContent=tr('童話一覧に戻る','All fairy tales')
     $('home').href=folder+'?lang='+language
     $('use').textContent=tr('この設定で使う ↗','Use this switch ↗')
     $('palette').setAttribute('aria-label',tr('素材','Finish'))
@@ -121,7 +175,12 @@
       const options=new URLSearchParams({demo:scenes[pager.value-1][0],duration:control.duration})
       if(control.checked)options.set('checked','1')
       const base=folder+'?lang='+language+'&theme='+theme
-      $('back').href=base+'&style=tale'
+      const myth=myths.has(repertoire.value)
+      $('back').textContent=myth?tr('神話・伝説の一覧へ','All myths & legends'):tr('童話・昔話の一覧へ','All fairy tales')
+      $('back').href=base+'&style='+(myth?'myth':'tale')
+      const current=new URL(location.href)
+      current.search=new URLSearchParams({lang:language,theme,scene:repertoire.value,seconds:speed.value})
+      try{history.replaceState(null,'',current)}catch{/* File URLs can restrict history changes. */}
       $('use').href=base+'#'+options
     }
     function setTheme(next){
@@ -138,7 +197,9 @@
     }
     function showStory(first){
       const [scene,ja,english,note,text]=scenes[pager.value-1]
+      repertoire.value=scene
       $('name').textContent=tr(ja,english)
+      document.title=tr(ja,english)+' · '+tr('からくり小劇場','Puppet theatre')+' · Karakuri UI'
       $('series').textContent=tr('からくり小劇場','PUPPET THEATRE')+'　'+pager.value+' / '+scenes.length
       $('info').textContent=tr(note,text)
       const stage=document.createElement('karakuri-stage')
@@ -155,6 +216,10 @@
       control.addEventListener('change',updateLink)
       setTheme(theme)
     }
+    repertoire.addEventListener('change',()=>{
+      pager.value=repertoire.selectedIndex+1
+      showStory(false)
+    })
     pager.addEventListener('change',()=>showStory(false))
     speed.addEventListener('input',()=>{
       control.duration=Math.round(speed.value*1000)

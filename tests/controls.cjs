@@ -76,11 +76,11 @@ async function materials(p,width){
       window.events=[]
       return {issues:result,count:window.list.length,width:document.documentElement.scrollWidth}
     })
-    assert.equal(report.count,48)
+    assert.equal(report.count,60)
     assert.deepEqual(report.issues,[],theme+' '+width+' '+JSON.stringify(report.issues))
     assert(report.width<=width)
   }
-  console.log(width,'48 designs × 5 finishes, stage sweeps, decoded artwork, host grid bounds OK')
+  console.log(width,'60 designs × 5 finishes, stage sweeps, decoded artwork, host grid bounds OK')
 }
 async function actions(p,width){
   const touch=width<500
@@ -99,7 +99,7 @@ async function actions(p,width){
     assert.equal(await sw.getAttribute('aria-checked'),'true')
     assert.equal((await field())[id],'on')
     await sw.press('Space')
-    assert.equal(await sw.getAttribute('aria-checked'),'false')
+    assert.equal(await sw.getAttribute('aria-checked'),'false',id+' after Space at '+width)
   }
   for(const id of ['bolt','flag']){
     const checkbox=p.locator('#'+id).getByRole('checkbox')

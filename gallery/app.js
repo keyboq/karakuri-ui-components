@@ -82,6 +82,8 @@
     if(solo)next.hash=url.hash
     try {history.replaceState(null,'',next)} catch { /* Local files can still open the explicit links. */ }
   }
+  const storyURL=id=>'examples/theatre.html?lang='+lang+'&theme='+theme+(id?'&scene='+id:'')
+  const inTheatre=e=>e.style==='tale'||e.style==='myth'
   function setMaterial(next){
     theme=next
     for(const b of $('finishes').children)pressed(b,b.dataset.metal===theme)
@@ -89,7 +91,8 @@
     $('finishName').textContent=tr(ja,en)
     for(const c of $('collection').querySelectorAll('[theme]'))c.setAttribute('theme',theme)
     for(const link of document.querySelectorAll('.tryLink'))link.refresh()
-    $('theatre').href='examples/theatre.html?lang='+lang+'&theme='+theme
+    $('theatre').href=storyURL($('theatre').dataset.scene)
+    for(const a of $('collection').querySelectorAll('.storyLink'))a.href=storyURL(a.dataset.scene)
     reflect()
   }
   const categoryID=entry=>entry.category
@@ -171,8 +174,10 @@
     const n=entries.length
     const prefix=kinds.find(row=>row[0]===kind)
     $('count').textContent=tr((kind==='all'?'部品':prefix[1])+'　'+n+' 件',n+' '+(n===1?'component':'components'))
-    $('theatre').hidden=style!=='tale'||!n
-    $('theatre').href='examples/theatre.html?lang='+lang+'&theme='+theme
+    const firstStory=entries.find(inTheatre)
+    $('theatre').hidden=!firstStory
+    $('theatre').dataset.scene=firstStory?.id||''
+    $('theatre').href=storyURL(firstStory?.id)
     $('theatre').textContent=tr('からくり小劇場へ →','Puppet theatre →')
     $('empty').hidden=n!==0
     $('clear').hidden=kind===style&&style==='all'&&!query.value
@@ -357,7 +362,7 @@
       const group=styles.find(row=>row[0]===entry.style)
       const kicker=document.createElement('span')
       kicker.className='kicker'
-      kicker.textContent=(entry.style==='tale'?tr(group[1],group[2])+' / ':'')+entry.sub()
+      kicker.textContent=(inTheatre(entry)?tr(group[1],group[2])+' / ':'')+entry.sub()
       const heading=document.createElement(solo?'h1':'h2')
       heading.textContent=entry.name()
       const copy=button('copyLink',svg('code')+'HTML',()=>openExport(entry))
@@ -377,6 +382,15 @@
       title.append(heading)
       if(!solo)title.append(link)
       title.append(copy)
+      if(inTheatre(entry)){
+        const story=document.createElement('a')
+        story.className='storyLink'
+        story.dataset.scene=entry.id
+        story.href=storyURL(entry.id)
+        story.textContent=tr('小劇場で見る →','Theatre →')
+        story.setAttribute('aria-label',entry.name()+tr('を小劇場で見る',' · Open in the theatre'))
+        kicker.append(story)
+      }
       caption.append(kicker,title,summary)
       article.dataset.id=entry.id
       article.dataset.kind=entry.kind
@@ -573,6 +587,7 @@
       switchTypes:['スイッチの種類','Switch type'],finishes:['素材','Material'],search:['部品を検索','Search components']}
     for(const [id,pair] of Object.entries(attrs))$(id).setAttribute('aria-label',tr(...pair))
     $('kindLabel').textContent=tr('種類で探す','Components')
+    $('sources').textContent=tr('作品の出典','Story sources')
     $('tagline').textContent=tr('Webで動く、小さなからくり。','Small mechanical wonders for the web.')
     $('usage').textContent=tr('部品を動かして、好きな素材で使えます。','Try the controls, then choose a finish for your site.')
     $('manual').textContent=tr('組み込み方を見る →','How to embed →')
@@ -593,8 +608,8 @@
     example.href='examples/connected.html?lang='+lang
     example.textContent=tr('実際の読み込みに連動する例を見る →','Try a real image-loading example →')
     const theatre=document.createElement('a')
-    theatre.href='examples/theatre.html?lang='+lang+'&theme='+theme
-    theatre.textContent=tr('からくり小劇場で、童話をゆっくり動かす →','Slow down a fairy tale in the puppet theatre →')
+    theatre.href=storyURL()
+    theatre.textContent=tr('からくり小劇場で童話や神話をゆっくり動かす →','Explore fairy tales and myths in slow motion →')
     $('guide').append(example,document.createElement('br'),theatre)
     renderOptions()
     renderCollection()

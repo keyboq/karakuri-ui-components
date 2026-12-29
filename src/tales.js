@@ -1,9 +1,12 @@
-// Four miniature puppet theatres. Actors are rigid individual cut-outs. The strip
+// Miniature puppet theatres. Actors are rigid individual cut-outs. The strip
 // of world below the top of the switch case is a concealed lift, never a fade.
-const fables = {
+// Inline exports can be pasted in any order. The first registered stage
+// must also be able to draw a theatre supplied in a later snippet.
+const fables = registry.theatres ??= Object.create(null)
+Object.assign(fables, {
   riding: littleRed, bamboo: (d,t) => hingedBox(d,t,true),
   peach: (d,t) => hingedBox(d,t,false), coach: midnight
-}
+})
 function taleFiles(scene,theme) {
   const result={ sky:'backdrop-'+scene, screw:theme==='gold'?'screw':theme+'-screw' }
   for(let i=0;i<4;i++) result['part'+i]='tale-'+scene+i
@@ -167,5 +170,38 @@ function midnight(d,t) {
     pin(a,-r,5,turn)
   }
   c.restore()
+  c.restore()
+}
+
+// A seven-wheel train fixed to the lifting board. The top tangent of each
+// 18-tooth wheel advances by 'travel', in logical pixels. Small gears idle.
+const railScale=.62, axleY=199, wheelR=pitchRadius(18)*railScale
+const railY=axleY-wheelR, firstAxle=340-3*78.75*railScale
+function windTrain(d,travel){
+  return gearBed(d,firstAxle,axleY,[18,12,18,12,18,12,18],railScale,travel/wheelR)
+}
+function runner(d,x,half=24){
+  const {bar,pin}=d
+  bar(155,railY-3,525,railY-3,6)
+  bar(x-half,railY-8,x+half,railY-8,11)
+  for(const sign of [-1,1])pin(x+sign*(half-5),railY-8,3.5)
+}
+// The sliding end of a rod of fixed length. Its other end rides an eccentric
+// pin. The runner can move only on this vertical guide.
+function driveRod(d,x,phase,r,len,width=7){
+  const [u,v]=crank(x,axleY,r,phase)
+  const top=sliderHeight(u,v,x,len)
+  d.bar(u,v,x,top,width)
+  d.pin(u,v,4.8,phase)
+  d.pin(x,top,4.5)
+  return top
+}
+function trap(d,bottom,draw){
+  const {c}=d
+  c.save()
+  c.beginPath()
+  c.rect(103,0,474,bottom)
+  c.clip()
+  draw()
   c.restore()
 }
