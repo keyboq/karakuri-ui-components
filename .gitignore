@@ -1,0 +1,7 @@
+node_modules/
+gallery/offline.js
+preview/
+*.zip
+*.log
+.DS_Store
+Thumbs.db

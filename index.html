@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <title>Karakuri UI — KEYBOQ</title>
+  <meta name="description" content="時計や歯車を組み込んだ、HTMLで使えるカラクリの部品集。ローディング、スイッチ、ボタンの動きを試せます。">
+  <link rel="icon" href="gallery/kibokun.png">
+  <link rel="stylesheet" href="gallery/style.css">
+  <script src="karakuri.js" defer></script>
+  <script src="gallery/export.js" defer></script>
+  <script src="gallery/app.js" defer></script>
+</head>
+<body>
+  <header class="masthead">
+    <a href="https://keyboq.com/" class="brand"><img src="gallery/kibokun.png" width="34" height="34" alt="">KEYBOQ</a>
+    <div class="row">
+      <button id="how" aria-haspopup="dialog">使い方</button>
+      <span class="rule"></span>
+      <button id="lang" lang="en">English</button>
+    </div>
+  </header>
+  <main>
+    <div class="intro">
+      <h1>Karakuri <i>UI</i></h1>
+      <p id="tagline">Webで動く、小さなからくり。<br>好きな素材を選んで、HTMLをコピー。</p>
+    </div>
+    <nav class="catalogue" aria-label="種類" id="categories"></nav>
+    <div id="finishes" class="finishes" role="group" aria-label="素材"></div>
+    <section id="collection" aria-label="コンポーネント"></section>
+    <noscript>JavaScriptを有効にしてお試しください。 Please enable JavaScript to try the components.</noscript>
+  </main>
+  <footer>
+    <a href="https://keyboq.com/">© 2026 KEYBOQ</a>
+    <div class="row"><a href="LICENSE">MIT License</a><a href="gallery/OFL.txt">Font license</a></div>
+  </footer>
+  <dialog id="instructions" aria-labelledby="introTitle">
+    <form method="dialog"><button class="close" aria-label="閉じる" value="close">×</button></form>
+    <h2 id="introTitle">使い方</h2>
+    <div id="guide"></div>
+  </dialog>
+  <dialog id="export" aria-labelledby="exportTitle">
+    <form method="dialog"><button class="close" aria-label="閉じる" value="close">×</button></form>
+    <div class="eyebrow" id="material"></div>
+    <h2 id="exportTitle"></h2>
+    <div role="group" class="choice" id="delivery">
+      <button id="portable" aria-pressed="true"></button>
+      <button id="hosted" aria-pressed="false"></button>
+    </div>
+    <div class="params">
+      <label><span id="labelTitle"></span><input type="text" id="customLabel" maxlength="60" dir="auto"></label>
+      <label id="preset"><span id="presetTitle"></span><input id="initialValue" type="number" min="0" max="100" step="1"></label>
+      <label id="togglePreset"><input id="startOn" type="checkbox"><span id="switchTitle"></span></label>
+    </div>
+    <p id="advice"></p>
+    <pre id="sample" tabindex="0" dir="ltr"></pre>
+    <div class="row controls"><button id="copy" class="primary"></button><button id="save" class="outlined"></button></div>
+    <p role="status" id="notice"></p>
+    <textarea id="fallback" hidden readonly spellcheck="false"></textarea>
+    <div class="note" id="hook"></div>
+  </dialog>
+</body>
+</html>

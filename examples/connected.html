@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>歯車の見本帳 · Karakuri UI</title>
+  <script src="../karakuri.js" defer></script>
+  <style>
+    @font-face{font-family:Zen;src:url(../gallery/zen-maru.woff2) format("woff2");font-display:swap}
+    *{box-sizing:border-box}
+    body{margin:0;font:700 16px/1.65 Zen,system-ui,sans-serif;background:#f8f6ef;color:#302720}
+    body.dark{background:#201c1b;color:#fcf1d7;color-scheme:dark}
+    main{width:min(92%,900px);margin:28px auto}
+    header,section{display:flex;align-items:center;justify-content:space-between;gap:16px}
+    header{margin-bottom:22px;border-bottom:1px solid #977b5a80;padding-bottom:16px}
+    a{color:inherit}
+    h1{font:500 clamp(35px,5vw,56px)/1.1 Georgia,serif;margin:0 0 14px}
+    p{margin:10px 0 18px}
+    #night{width:130px}
+    #load{width:min(100%,260px)}
+    #meter{width:min(45%,410px)}
+    #sheet{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:2px;margin-top:18px}
+    figure{margin:0;display:grid;justify-items:center;padding:8px 0;border-top:1px solid #977b5a80}
+    img{width:min(94%,130px);height:auto;display:block}
+    figcaption{font:600 13px system-ui,sans-serif;text-align:center}
+    #help{margin:20px 0;font-size:14px;opacity:.85}
+    output{font:600 16px/1.4 ui-monospace,monospace}
+    @media(max-width:650px){section{display:block}#meter{width:100%;margin-block:18px}#night{width:98px}
+      main{margin:14px auto}figcaption{font-size:clamp(10px,2.6vw,13px)}header{font-size:14px}#load{width:min(100%,220px)}}
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <a href="../index.html" id="back">← Karakuri UI</a>
+      <div><span id="name">夜間表示</span> <karakuri-switch id="night" type="rack" theme="walnut" label="夜間表示"></karakuri-switch></div>
+    </header>
+    <section>
+      <div>
+        <h1>Gear Sampler</h1>
+        <p id="intro">素材は5種類。歯の数は10、12、18枚です。</p>
+        <karakuri-button scene="camera" theme="gold" label="見本を読み込む" id="load"></karakuri-button>
+      </div>
+      <karakuri-loader scene="factory" id="meter" value="0" max="15" label="歯車の見本" complete-label="完了"></karakuri-loader>
+    </section>
+    <p id="help">画像を1枚読み込むごとに、歯車の組み立てが進みます。</p>
+    <output id="status">0 / 15</output>
+    <div id="sheet"></div>
+  </main>
+  <script>
+    // The maximum is the number of real jobs. No timer reports unearned progress.
+    const finishes = ['gold','silver','copper','maple','walnut']
+    const jobs = [10,12,18].flatMap(n => finishes.map(material => ({n,material})))
+    const night = document.querySelector('#night')
+    const load = document.querySelector('#load')
+    const meter = document.querySelector('#meter')
+    const statusText = document.querySelector('#status')
+    const sheet = document.querySelector('#sheet')
+    const en = new URL(location.href).searchParams.get('lang') === 'en'
+    if (en) {
+      document.documentElement.lang = 'en'
+      document.title = 'Gear Sampler · Karakuri UI'
+      document.querySelector('#back').href = '../index.html?lang=en'
+      document.querySelector('#name').textContent = 'Night mode'
+      document.querySelector('#intro').textContent = 'Five finishes. Wheels with 10, 12 or 18 teeth.'
+      document.querySelector('#help').textContent = 'Each decoded image advances the mechanism.'
+      night.setAttribute('label','Night mode')
+      load.setAttribute('label','Load samples')
+      meter.setAttribute('label','Gear samples')
+      meter.setAttribute('complete-label','Complete')
+    }
+    night.addEventListener('change', () => {
+      document.body.classList.toggle('dark',night.checked)
+    })
+    load.addEventListener('click',async () => {
+      if (load.disabled) return
+      load.disabled = true
+      meter.max = jobs.length
+      meter.value = 0
+      statusText.textContent = '0 / '+jobs.length
+      sheet.replaceChildren()
+      try {
+        for (const {n,material} of jobs) {
+          const tile = document.createElement('figure')
+          const img = new Image()
+          img.alt = ''
+          img.width = img.height = 252
+          img.src = '../assets/'+material+'-cog'+n+'.webp'
+          await img.decode()
+          const text = document.createElement('figcaption')
+          text.textContent = material+' · '+n
+          tile.append(img,text)
+          sheet.append(tile)
+          meter.value++
+          statusText.textContent = meter.value+' / '+meter.max
+          await new Promise(resolve => requestAnimationFrame(resolve))
+        }
+      } catch {
+        statusText.textContent = en ? 'Could not load a sample. Try again.' : '画像を読み込めませんでした。もう一度お試しください。'
+      } finally {
+        load.disabled = false
+      }
+    })
+  </script>
+</body>
+</html>

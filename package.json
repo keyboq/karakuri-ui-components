@@ -1,0 +1,22 @@
+{
+  "name": "karakuri-ui-components",
+  "description": "Mechanical loaders, switches and push buttons for the web",
+  "version": "0.1.0",
+  "private": true,
+  "license": "MIT",
+  "author": "KEYBOQ",
+  "homepage": "https://github.com/keyboq/karakuri-ui-components",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/keyboq/karakuri-ui-components.git"
+  },
+  "files": ["karakuri.js", "karakuri.d.ts", "assets", "LICENSE", "README.md"],
+  "types": "./karakuri.d.ts",
+  "scripts": {
+    "build": "node build.mjs",
+    "portable": "node build.mjs --portable",
+    "preview": "node tools/stage.mjs",
+    "test": "node --test tests/contract.test.mjs",
+    "test:browser": "node build.mjs --portable && node tests/browser.cjs"
+  }
+}
