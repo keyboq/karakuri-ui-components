@@ -8,9 +8,11 @@ Include `<script src="./karakuri.js" defer></script>` on a browser page. The cla
 
 On sites with a Content Security Policy that blocks inline JavaScript or data images, choose **Separate files**. Serve the script and assets from an allowed origin. The components use style elements in their shadow roots, which your site's style policy must allow. Hosts that strip script or custom tags cannot use the pasted widget directly. For best results, place the markup in an HTML page, not in a plain text or Markdown field.
 
+For the address bar, use **HTML → Copy preview URL**. The URL encodes the selected finish and optional initial settings. Do not include sensitive information in labels. A URL on `127.0.0.1` or a file URL is local to the current machine. To distribute a working demo, use **Save HTML**.
+
 ## Common settings
 
-- Set `theme` on the loader, switch or button. Available values are `gold` (default), `silver`, `copper`, `maple` and `walnut`. An embedded export contains one selected material and scene. For live changes, include the corresponding assets from the complete library.
+- Set `theme` on each interactive control or loader. Available values are `gold` (default), `silver`, `copper`, `maple` and `walnut`. An embedded export contains one selected material and scene. For live changes, include the corresponding assets from the complete library.
 - Use `label` to describe the action or work. A switch uses it as its accessible name. A loader or button also displays it. Keep visible labels short.
 - Control width with ordinary CSS. The stage and loaders adapt to the width of their container. Aim for 240–720 CSS pixels for a detailed scene. A compact switch or button can use less space.
 - `prefers-reduced-motion: reduce` skips automatic movement while keeping the current state. Loaders pause automatic motion when offscreen or when the document is hidden. Programmatic updates to the progress value still update its displayed state.
@@ -25,6 +27,7 @@ karakuri-loader, karakuri-stage {
 }
 karakuri-loader { --karakuri-accent: #ffe09a; }
 karakuri-button { --karakuri-ink: #fff6de; }
+karakuri-slider, karakuri-check { --karakuri-text: #302722; }
 ```
 
 ## Loading scenes
@@ -35,6 +38,8 @@ karakuri-button { --karakuri-ink: #fff6de; }
 | `spring` | The key winds the spring. A crank lifts a bird. | The wing flutters and the spring relaxes. |
 | `railway` | Track extends ahead of three coupled wheels. | The locomotive clears the signal. |
 | `watch` | The train, dial, bezel, hands and centre screw seat in order. | The minute hand makes a turn, the hour hand advances 30°. |
+| `mesh` | Two meshed gears turn at a 3:2 speed ratio. | The input gear finishes its second revolution. |
+| `gauge` | A needle sweeps from left to right. | It rests at the last graduation. |
 
 | Loader property | Default | Behaviour |
 | --- | --- | --- |
@@ -59,18 +64,99 @@ For a long operation, make a pause control available as appropriate. Use a separ
 
 ## Switches
 
-| `karakuri-stage` scene | Suggested switch `type` |
+A slide toggle uses `karakuri-switch`. It stays a two-state switch with or without a stage. The other four switch shapes use `karakuri-contact`. Each control contains a native button with `role="switch"` and responds to Space, Enter, pointer and touch.
+
+| Element | Setting | Behaviour |
+| --- | --- | --- |
+| `karakuri-switch` | `type="rack"` | A gear rolls once along teeth in the lower rim. |
+| `karakuri-switch` | `type="walnut"` | A smooth slider. Its appearance follows `theme`, including metal. |
+| `karakuri-switch` | `type="signal"` or `type="turn"` | A signal lens or a turning dial moves from left to right. |
+| `karakuri-contact` | `scene="lever"`, `rocker`, `rotary` or `pull` | Flip, rock, turn or pull a latching control. |
+
+For a story, put exactly one `karakuri-switch` directly inside a `karakuri-stage`. Apply `theme`, `label`, `checked`, `disabled`, `name` and `value` to the **switch**. Put the scene name on the **stage**.
+
+| `karakuri-stage` scene | Suggested switch type |
 | --- | --- |
+| `riding`, `bamboo`, `peach`, `coach` | `rack` |
 | `town`, `train`, `mill`, `cuckoo`, `wind`, `port`, `fair` | `rack` |
 | `air`, `garden`, `sky` | `walnut` |
 
-Put one switch directly inside the optional stage. Use `checked` to start on and `disabled` to prevent activation. Read or set the corresponding Boolean properties. Like native Boolean attributes, `checked="false"` is still present and therefore on. Remove the attribute to turn it off.
+```html
+<karakuri-stage scene="bamboo">
+  <karakuri-switch type="rack" label="Moonlight" name="light"
+    theme="maple" duration="2400"></karakuri-switch>
+</karakuri-stage>
+<karakuri-contact scene="rocker" name="sound" label="Sound"></karakuri-contact>
+```
 
-Each user activation updates the value, then emits bubbling, composed `input` and `change` events. Programmatic assignments do not emit either event. Use `change` for state. The control contains a real keyboard-operable button with `role="switch"`. It does not submit a form field on its own.
+Set `checked` to start on. Like other HTML Boolean attributes, `checked="false"` is still present and therefore on. Remove the attribute or set `control.checked = false` to turn it off.
+
+The horizontal switch accepts `duration` in milliseconds for a full trip. Positive values are rounded and clamped to 100–10000. Other values restore the default. Default travel times are 1180 ms for the four folk tales, 1060 for Gear Town, 820 for other stories, 640 for the bare gear and 500 for other bare switches. A mid-travel reversal starts at the current position and takes less time. A duration change applies to the next movement. Reduced motion takes priority. See the [puppet theatre](../examples/theatre.html) for a pager, fader and disclosure controlling the story.
 
 ## Push buttons
 
-`scene="camera"` operates an iris and `scene="letter"` feeds a letter through rollers. Both use an internal native `button type="button"`. Set `disabled` or listen for `click`. There is no automatic submission, camera request or messaging service. The host owns the result of each action.
+`karakuri-button` uses a native `button type="button"`. Set `disabled` or listen for `click`. Choose `scene="press"` for a plunger, `windup` for a pair of gears, `camera` for an iris or `letter` for envelope rollers. There is no automatic form submission, camera request or messaging service. Connect real actions and report their results in the host page.
+
+## Form fields
+
+Use distinct `name` attributes if you need form values. The following fields use `ElementInternals.setFormValue` in supporting browsers. A disabled field or one inside a disabled fieldset is omitted. A native form reset restores the initial checked state or numeric value. The fields do not implement built-in required-field validation. Apply project-specific validation to the resulting values.
+
+| Element | Available designs | Data and controls |
+| --- | --- | --- |
+| `karakuri-switch`, `karakuri-contact` | See above | A checked switch submits the supplied string `value` or `on`. Unchecked switches are omitted. |
+| `karakuri-check` | `bolt`, `flag` | Boolean `checked`. Same submission rules as a switch. Space toggles the native checkbox. |
+| `karakuri-choice` | `bank`, `selector` | Three radios. Set three short labels with `options="Low\|Mid\|High"`. Numeric `value` is 0, 1 or 2, default 0. Arrow keys change selection. |
+| `karakuri-slider` | `fader`, `dial` | Native range with numeric `min`, `max`, `step` and `value`. Use arrows, Home or End. The dial also accepts a circular drag. |
+| `karakuri-stepper` | `drum`, `vernier` | Two native buttons, one step per press. Same numeric attributes as the slider. |
+| `karakuri-rating` | `wheels`, `gems` | Five radios. Integer scores 1–5. A zero value means unrated and is omitted. |
+
+Slider and stepper default to a range of 0 to 100 with step 1 and start at the minimum. A nonpositive step becomes 1. If the maximum is missing or no greater than the minimum, the range spans 100 units. Values snap to the step grid starting at the minimum and stop at the last valid step. Use finite numbers that fit the visible counter. Prefer short labels, especially inside compact controls.
+
+```html
+<form id="settings">
+  <karakuri-contact name="light" scene="lever" label="Light" checked></karakuri-contact>
+  <karakuri-choice name="mode" scene="bank" options="Low|Mid|High"
+    label="Power" value="1"></karakuri-choice>
+  <karakuri-slider name="level" scene="dial" min="0" max="1"
+    step="0.05" value="0.4" label="Level"></karakuri-slider>
+  <button type="reset">Reset</button>
+</form>
+<script>
+  const panel = document.querySelector('#settings')
+  panel.addEventListener('change', () => {
+    console.log(Object.fromEntries(new FormData(panel)))
+  })
+</script>
+```
+
+## Navigation and details
+
+| Element | Available designs | Settings |
+| --- | --- | --- |
+| `karakuri-tabs` | `rail`, `keybank` | Three labels in `options`, three named slots. `value` is 0–2, default 0. Left and Right wrap, Home and End select the first and last tab. |
+| `karakuri-pager` | `roller`, `folio` | Current page `value` starts at 1. Set `max` for the number of pages (default 5, at most 9999). Listen for `change` to update your own content. Set `lang="ja"` on the page or an ancestor for Japanese navigation labels. |
+| `karakuri-disclosure` | `lock`, `hinge` | Boolean `open`, default closed. Put your content inside the element. The toggle button exposes `aria-expanded`. |
+
+```html
+<karakuri-tabs scene="rail" label="Instructions" options="Cut|Fit|Test">
+  <div slot="panel-0">Cut out the two wheels.</div>
+  <div slot="panel-1">Fit the wheels to their shafts.</div>
+  <div slot="panel-2">Turn one wheel by hand.</div>
+</karakuri-tabs>
+<karakuri-pager scene="roller" label="Page" max="8" value="2"></karakuri-pager>
+<karakuri-disclosure scene="lock" label="How it works">
+  The wheels turn in opposite directions.
+</karakuri-disclosure>
+```
+
+These three controls do not submit form values. A disclosure covers one independent section. Coordinate several disclosures yourself for an exclusive accordion.
+
+## Events and state
+
+- Watch `input` during a continuous adjustment and `change` when the visitor commits a value. Switches, checkboxes, choices, steppers, ratings, tabs and pagers emit both on a user change. Read `event.target.checked` for binary controls and `event.target.value` for numeric controls.
+- A disclosure emits `toggle` and exposes `event.target.open`. A push button exposes `click`. Loader values are owned by the host.
+- Custom state events bubble across the shadow boundary. Programmatic state assignments update the view without emitting input or change events.
+- For script loaded with `defer`, use `await customElements.whenDefined('karakuri-switch')` before reading initial properties in an early inline script. For keyboard users, keep focus visible and provide descriptive, stable labels.
 
 ## Motion model
 
@@ -80,8 +166,10 @@ These are illustrated kinematic models for UI feedback. Clearances, forces, wear
 
 ## Development
 
+- `node tools/serve.mjs` starts a loopback-only server on an available port. The optional first argument specifies a port.
+
 - `node build.mjs` creates the classic script from `src/` without installing dependencies.
 - `node build.mjs --portable` also creates a local asset cache for the gallery's file-based export. This generated file is never loaded on a hosted page.
 - `node tools/stage.mjs` builds a separate preview below `preview/products/karakuri-ui/`. No deployment is performed. The preview carries a noindex directive.
 - `node --test tests/contract.test.mjs` checks the distribution, material inventory, kinematics and progress inputs.
-- Browser checks use Playwright and local Chrome, supplied separately. Once available, run `npm run test:browser`, `node tools/stage.mjs` and `node tests/integration.cjs`. The browser test uses a test clipboard and an isolated local directory. An extracted-download directory can be passed to the integration test.
+- Browser checks use Playwright and local Chrome, supplied separately. Once available, run `npm run test:browser`, `node tools/stage.mjs` and `node tests/integration.cjs`. The browser test uses a test clipboard and an isolated local directory. Set `KARAKURI_PREVIEW` to the extracted project root for an independent check. To recheck the component downloads, pass the temporary directory printed by the browser suite as the first argument to `node tests/integration.cjs`.

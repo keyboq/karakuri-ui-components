@@ -4,13 +4,15 @@ const loaderArt = {
   factory: ['beam','crane','screw','cog12','cog18'],
   spring: ['disk','plinth','key','wing','songbird','screw','cog12','cog18'],
   railway: ['bridge','engine','driver','screw'],
-  watch: ['disk','dial','rim','screw','plinth','cog10','cog12','cog18']
+  watch: ['disk','dial','rim','screw','plinth','cog10','cog12','cog18'],
+  mesh: ['screw','cog12','cog18'], gauge: ['screw']
 }
 function loaderFiles(name, theme) {
   const names = ['factory','bird','train','watch']
-  const sky = 'sky-' + names[Object.keys(loaderArt).indexOf(name)]
+  const sky = names[Object.keys(loaderArt).indexOf(name)]
+  const backing=sky?{sky:'sky-'+sky}:{grain:theme+'-grain'}
   const hardware = ['screw','key','plinth','rim','driver','beam','crane']
-  return { sky, ...Object.fromEntries(loaderArt[name].map(id =>
+  return { ...backing, ...Object.fromEntries(loaderArt[name].map(id =>
     [id, id.startsWith('cog') || (theme!=='gold' && hardware.includes(id)) ? theme+'-'+id : id])) }
 }
 
@@ -255,4 +257,37 @@ function watchScene(draw, t, done, loop) {
   if(screw)pin(x,y-(1-screw)*233,15-3*screw,6*Math.PI*sweep(t,.865,1))
   if(done>0)halo(351,166,29,.46*Math.sin(Math.PI*done))
 }
-const scenes = { factory:factoryScene, spring:springScene, railway:railwayScene, watch:watchScene }
+// Two compact loading indicators for inline work in a dialog or a toolbar.
+function instrumentStrip(d,mesh,t,done,loop){
+  const {c,pin,gear,bar,metal,colors}=d
+  c.fillStyle=metal(0,0,690,270)
+  c.fillRect(0,0,720,240)
+  if(d.texture)c.drawImage(d.texture,0,0,720,240)
+  c.fillStyle='#181818'
+  c.beginPath();c.roundRect(12,12,696,216,31);c.fill()
+  if(mesh){
+    const s=1.34,y=91,x=316
+    const turn=tau*(loop==null?t*1.4+done*.6:2*loop)
+    const right=x+78.75*s
+    gear(18,x,y,turn,s)
+    gear(12,right,y,follower(turn,18,12),s)
+    pin(x,y,13,turn)
+    pin(right,y,11,follower(turn,18,12))
+    for(const sign of [-1,1]){
+      const dx=sign<0?213:505
+      for(let i=0;i<3;i++)bar(dx+sign*(i*22),74,dx+sign*(i*22),108,5)
+    }
+  }else{
+    const x=360,y=156
+    const arc = i=>Math.PI*(1.15+.7*i)
+    const pos=loop==null?t:.5-.5*Math.cos(tau*loop)
+    for(let n=0;n<=24;n++){
+      const dir=arc(n/24)
+      bar(...crank(x,y,123,dir),...crank(x,y,n%4?110:98,dir),n%4?2:6,n/24<=pos?colors:['#6e6460','#887b70'])
+    }
+    bar(x,y,...crank(x,y,94,arc(pos)),6,['#cb4b29','#ffe7c6','#c14728'])
+    pin(x,y,13,arc(pos))
+  }
+}
+const scenes = { factory:factoryScene, spring:springScene, railway:railwayScene, watch:watchScene,
+  mesh:(d,...args)=>instrumentStrip(d,true,...args),gauge:(d,...args)=>instrumentStrip(d,false,...args) }

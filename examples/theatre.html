@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="robots" content="noindex,follow">
+  <title>からくり小劇場 · Karakuri UI</title>
+  <link rel="icon" href="../gallery/kibokun.png">
+  <style>
+    @font-face{font-family:Maru;src:url(../gallery/zen-maru.woff2) format('woff2');font-weight:700;font-display:swap}
+    :root{font:700 16px/1.65 Maru,system-ui,sans-serif;background:#f8f6ef;color:#27231d;--brass:#86401c}
+    *{box-sizing:border-box}
+    body{margin:auto;width:min(1140px,92%)}
+    a{color:inherit;text-underline-offset:5px}
+    a:focus-visible,button:focus-visible{outline:3px solid #17658a;outline-offset:4px}
+    header,footer,.materials,.swatches{display:flex;align-items:center;gap:10px;justify-content:space-between}
+    header,footer{font-size:.9rem;min-height:80px}
+    header{border-bottom:1px solid #ddd4c5}
+    footer{border-top:1px solid #ddd4c5;flex-wrap:wrap}
+    .word{font:normal 30px/1.1 Georgia,serif;letter-spacing:-.06em;text-decoration:none}
+    i,small{color:var(--brass)}
+    main{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(290px,1fr);gap:clamp(22px,5vw,70px);
+      margin:clamp(25px,5vw,66px) 0;align-items:center}
+    #curtain{aspect-ratio:680/500;border-radius:21px;background:#191511;overflow:hidden}
+    small{font-size:.83rem;letter-spacing:.09em}
+    h1{font-size:clamp(29px,3.4vw,44px);margin:5px 0 10px;line-height:1.2;letter-spacing:-.032em;text-wrap:balance}
+    p{font-size:.94rem;line-height:1.7;color:#675846;margin:0 0 20px}
+    karakuri-pager,karakuri-slider,karakuri-disclosure{display:block;width:100%}
+    karakuri-slider{margin:2px 0 20px}
+    .materials{font-size:.89rem;margin:17px 0;flex-wrap:wrap}
+    .swatches{gap:0}
+    button{width:42px;height:44px;display:grid;place-items:center;cursor:pointer;background:none;border:0;padding:0;border-radius:50%;touch-action:manipulation}
+    button::before{content:'';width:32px;height:32px;border-radius:50%;background:var(--grain) center/cover;
+      box-shadow:inset 0 2px 4px #fff7,inset 0 -2px 3px #18100855,0 0 0 1px #57483620}
+    button[aria-pressed=true]::before{outline:2px solid #30291e;outline-offset:2px}
+    #use{padding:10px 17px;background:#27231d;color:white;border-radius:32px;text-decoration:none}
+    #use:hover{background:var(--brass)}
+    @media(max-width:790px){
+      body{max-width:535px}main{grid-template-columns:1fr;gap:15px;margin:21px 0 26px}
+      section{min-width:0}header{min-height:66px}.word{font-size:26px}
+      footer{padding:14px 0}p{margin-bottom:14px}
+      .materials{margin:11px 0}.swatches{margin-left:auto}
+    }
+    @media(max-width:374px){.materials{gap:3px}button{width:38px}button::before{width:27px;height:27px}}
+  </style>
+  <script src="../karakuri.js"></script>
+</head>
+<body>
+  <header>
+    <a id="home" class="word" href="../index.html">Karakuri <i>UI</i></a>
+    <a id="back" href="../index.html?style=tale">童話一覧に戻る</a>
+  </header>
+  <main>
+    <div id="curtain"></div>
+    <section>
+      <small id="series"></small>
+      <h1 aria-live="polite" id="name"></h1>
+      <p id="guide"></p>
+      <karakuri-pager id="page" scene="roller" label="演目" max="4" value="1"></karakuri-pager>
+      <div class="materials">
+        <span id="finish"></span>
+        <div class="swatches" role="group" id="palette" aria-label="素材"></div>
+      </div>
+      <karakuri-slider id="speed" scene="fader" value="2.4" min="0.5" max="4" step="0.1" label="動く時間（秒）"></karakuri-slider>
+      <karakuri-disclosure id="info" label="どこが動く？" scene="lock"></karakuri-disclosure>
+    </section>
+  </main>
+  <footer>
+    <span>© KEYBOQ</span>
+    <a id="use" href="../index.html">この設定で使う ↗</a>
+  </footer>
+  <script>
+    const params=new URLSearchParams(location.search)
+    const en=params.get('lang')==='en'
+    const tr=(ja,english)=>en?english:ja
+    const $=id=>document.getElementById(id)
+    const scenes=[
+      ['riding','赤ずきん','Little Red Riding Hood',
+       '足元の歯車が、赤ずきんを乗せた台を右に送ります。左の大きな歯車に付けたピンが回ると、木の陰のオオカミも顔を出します。',
+       'The wheels carry Red to the right. A pin on the left wheel turns, bringing the wolf out from behind the tree.'],
+      ['bamboo','かぐや姫','The Bamboo Princess',
+       '中央の二つの歯車は、同じ大きさで逆向きに回ります。竹が左右に同じだけ開くところに注目してください。',
+       'Two matching gears turn in opposite directions. Watch the bamboo open by the same amount on each side.'],
+      ['peach','桃太郎','Momotaro',
+       '桃の左右の半分は、それぞれ歯車の軸につながっています。歯車が逆向きに回ると、桃が割れて桃太郎が現れます。',
+       'Each half of the peach turns on its own gear shaft. The gears turn in opposite directions to reveal Momotaro.'],
+      ['coach','かぼちゃの馬車','The Pumpkin Coach',
+       '時計の長い針が一周すると、短い針は一時間分だけ進みます。馬車の車輪は、進んだ距離に合わせて回ります。',
+       'The hour hand advances one hour per turn of the minute hand. The coach wheels roll with the distance travelled.']
+    ]
+    const finishes=[
+      ['gold','ゴールド','Gold'],['silver','シルバー','Silver'],['copper','コッパー','Copper'],
+      ['maple','メープル','Maple'],['walnut','ウォールナット','Walnut']
+    ]
+    const folder=location.protocol==='file:'?'../index.html':'../'
+    const language=tr('ja','en')
+    const pager=$('page'),speed=$('speed')
+    let theme=finishes.some(([key])=>key===params.get('theme'))?params.get('theme'):'gold'
+    let control
+    document.documentElement.lang=language
+    document.title=tr('からくり小劇場','Puppet theatre')+' · Karakuri UI'
+    $('guide').textContent=tr('スイッチを押すと、物語が動きます。秒数を増やすと、歯車の動きをゆっくり見られます。','Flip the switch to play the story. Increase the duration to see the wheels turn more slowly.')
+    $('back').textContent=tr('童話一覧に戻る','All fairy tales')
+    $('home').href=folder+'?lang='+language
+    $('use').textContent=tr('この設定で使う ↗','Use this switch ↗')
+    $('palette').setAttribute('aria-label',tr('素材','Finish'))
+    pager.setAttribute('label',tr('演目','Story'))
+    speed.setAttribute('label',tr('動く時間（秒）','Duration in seconds'))
+    $('info').setAttribute('label',tr('どこが動く？','How does it work?'))
+    for(const [key,ja,english] of finishes){
+      const button=document.createElement('button')
+      button.type='button'
+      button.setAttribute('aria-label',tr(ja,english))
+      button.title=tr(ja,english)
+      button.dataset.theme=key
+      button.style.setProperty('--grain','url("../assets/'+key+'-grain.webp")')
+      button.addEventListener('click',()=>setTheme(key))
+      $('palette').append(button)
+    }
+    function updateLink(){
+      const options=new URLSearchParams({demo:scenes[pager.value-1][0],duration:control.duration})
+      if(control.checked)options.set('checked','1')
+      const base=folder+'?lang='+language+'&theme='+theme
+      $('back').href=base+'&style=tale'
+      $('use').href=base+'#'+options
+    }
+    function setTheme(next){
+      theme=next
+      for(const button of $('palette').children){
+        const active=button.dataset.theme===theme
+        button.setAttribute('aria-pressed',String(active))
+        if(active)$('finish').textContent=button.title
+      }
+      for(const el of [control,pager,speed,$('info')]){
+        if(el.getAttribute('theme')!==theme)el.setAttribute('theme',theme)
+      }
+      updateLink()
+    }
+    function showStory(first){
+      const [scene,ja,english,note,text]=scenes[pager.value-1]
+      $('name').textContent=tr(ja,english)
+      $('series').textContent=tr('からくり小劇場','PUPPET THEATRE')+'　'+pager.value+' / '+scenes.length
+      $('info').textContent=tr(note,text)
+      const stage=document.createElement('karakuri-stage')
+      stage.setAttribute('scene',scene)
+      control=document.createElement('karakuri-switch')
+      control.setAttribute('type','rack')
+      control.setAttribute('label',tr(ja,english))
+      control.setAttribute('theme',theme)
+      control.duration=Math.round(speed.value*1000)
+      control.checked=first
+      stage.append(control)
+      $('curtain').replaceChildren(stage)
+      if(!first)control.checked=true
+      control.addEventListener('change',updateLink)
+      setTheme(theme)
+    }
+    pager.addEventListener('change',()=>showStory(false))
+    speed.addEventListener('input',()=>{
+      control.duration=Math.round(speed.value*1000)
+      updateLink()
+    })
+    showStory(true)
+  </script>
+</body>
+</html>

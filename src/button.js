@@ -1,6 +1,8 @@
 // Momentary actions. The host application owns the actual action and its result.
 function buttonFiles(scene, theme) {
   const prefix=theme==='gold' ? '' : theme+'-'
+  if(scene==='press')return {plate:prefix+'plate',stud:theme==='gold'?'stud':theme+'-wood'}
+  if(scene==='windup')return {plate:prefix+'plate',screw:prefix+'screw',cog18:theme+'-cog18',cog12:theme+'-cog12'}
   return scene==='letter'
     ? { plate:prefix+'plate', letter:'letter', screw:prefix+'screw' }
     : { plate:prefix+'plate', lens:prefix+'lens' }
@@ -61,7 +63,7 @@ class KarakuriButton extends HTMLElement {
   constructor(){
     super()
     this.attachShadow({mode:'open'}).innerHTML=`<style>
-      :host{display:inline-block;vertical-align:middle;width:260px;max-width:100%;container-type:inline-size}
+      :host{display:inline-block;min-width:0;vertical-align:middle;width:min(260px,100%);max-width:100%;container-type:inline-size}
       :host([hidden]){display:none}
       button{position:relative;display:block;width:100%;aspect-ratio:640/140;min-height:44px;
         color:var(--karakuri-ink,#fff6db);padding:0;margin:0;border:0;background:transparent;
@@ -106,13 +108,15 @@ class KarakuriButton extends HTMLElement {
   }
   sync(){
     this.control.disabled=this.disabled
-    this.caption.textContent=this.getAttribute('label')||(this.getAttribute('scene')==='letter'?'Send':'Capture')
+    const labels={letter:'Send',press:'Confirm',windup:'Start'}
+    this.caption.textContent=this.getAttribute('label')||(Object.hasOwn(labels,this.getAttribute('scene'))?labels[this.getAttribute('scene')]:'Capture')
   }
   async prepare(){
     const version=++this.version
     cancelAnimationFrame(this.frame)
     const theme=finish(this)
-    this.scene=this.getAttribute('scene')==='letter'?'letter':'camera'
+    const name=this.getAttribute('scene')
+    this.scene=['letter','press','windup'].includes(name)?name:'camera'
     const files=buttonFiles(this.scene,theme)
     const images=Object.fromEntries(Object.entries(files).map(([k,n])=>[k,load(n)]))
     this.removeAttribute('data-error')
@@ -144,7 +148,20 @@ class KarakuriButton extends HTMLElement {
   paint(t){
     this.c.clearRect(0,0,640,140)
     this.draw.sprite('plate',320,70,640,140)
-    if(this.scene==='letter')post(this.draw,t)
+    if(this.scene==='press'){
+      const depth=Math.sin(Math.PI*sweep(t,0,.85))
+      const size=95-14*depth
+      this.draw.dot(114,70,49,'#0c0b0a')
+      this.draw.halo(114,70,76,.9*depth)
+      this.draw.sprite('stud',114,68+5*depth,size,size,0)
+    }else if(this.scene==='windup'){
+      const scale=.81, angle=tau*ease(t)
+      const {gear,pin}=this.draw, right=95+78.75*scale
+      gear(18,95,70,angle,scale)
+      gear(12,right,70,follower(angle,18,12),scale)
+      pin(95,70,8,angle)
+      pin(right,70,6,follower(angle,18,12))
+    }else if(this.scene==='letter')post(this.draw,t)
     else shutter(this.draw,t)
   }
 }

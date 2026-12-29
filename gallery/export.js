@@ -9,19 +9,33 @@ window.KarakuriExport = (() => {
   const size = text => encoder.encode(text).length
   const escape = text => text.replaceAll('&','&amp;').replaceAll('"','&quot;')
     .replaceAll('<','&lt;').replaceAll('>','&gt;')
+  function limits(kind) {
+    return {choice:[0,2],tabs:[0,2],pager:[1,5],rating:[0,5]}[kind]||[0,100]
+  }
   function markup(entry, theme, label, options={}) {
     const {kind, scene, type} = entry
     let attr = ' theme="'+theme+'" label="'+escape(label)+'"'
-    if (kind === 'loader' && Number.isFinite(options.value)) {
-      const v = Math.min(100,Math.max(0,Math.round(options.value)))
-      attr += ' value="'+v+'" complete-label="'+escape(options.done)+'"'
+    if (options.checked && ['contact','check'].includes(kind)) attr+=' checked'
+    if (kind==='disclosure' && options.open) attr+=' open'
+    if (kind==='choice'||kind==='tabs') attr+=' options="'+escape(entry.options())+'"'
+    if (['choice','slider','stepper','tabs','pager','rating'].includes(kind)) {
+      const [min,max]=limits(kind)
+      const value=Number.isFinite(options.value)?options.value:entry.value
+      attr+=' value="'+Math.max(min,Math.min(max,Math.round(value)))+'"'
+    }
+    if (kind === 'loader') {
+      if (Number.isFinite(options.value))attr+=' value="'+Math.min(100,Math.max(0,Math.round(options.value)))+'"'
+      if (options.done)attr+=' complete-label="'+escape(options.done)+'"'
     }
     if (kind === 'switch') {
       if (options.checked) attr += ' checked'
+      if (Number.isFinite(options.duration)) attr+=' duration="'+Math.max(100,Math.min(10000,Math.round(options.duration)))+'"'
       const control = '<karakuri-switch type="'+type+'"'+attr+'></karakuri-switch>'
       return scene ? '<karakuri-stage scene="'+scene+'">\n  '+control+'\n</karakuri-stage>' : control
     }
-    return '<karakuri-'+kind+' scene="'+scene+'"'+attr+'></karakuri-'+kind+'>'
+    const content=kind==='disclosure'?escape(entry.body()):kind==='tabs'?
+      entry.panels().map((text,i)=>'\n  <span slot="panel-'+i+'">'+escape(text)+'</span>').join('')+'\n':''
+    return '<karakuri-'+kind+' scene="'+scene+'"'+attr+'>'+content+'</karakuri-'+kind+'>'
   }
   function asDataURL(blob) {
     return new Promise((resolve, reject) => {
@@ -58,7 +72,12 @@ window.KarakuriExport = (() => {
     const code = await (await get('karakuri.js')).text()
     const files = await Promise.all(names.map(async name => {
       const blob = await (await get('assets/'+name+'.webp')).blob()
-      return [name,await asDataURL(blob)]
+      // Some otherwise valid static servers send WebP as octet-stream.
+      // Check the RIFF container and image signature before normalising MIME.
+      const signature=new Uint8Array(await blob.slice(0,12).arrayBuffer())
+      if (String.fromCharCode(...signature.subarray(0,4))!=='RIFF'||
+          String.fromCharCode(...signature.subarray(8,12))!=='WEBP')throw Error('image')
+      return [name,await asDataURL(blob.slice(0,blob.size,'image/webp'))]
     }))
     return {code, files:Object.fromEntries(files)}
   }
@@ -67,7 +86,7 @@ window.KarakuriExport = (() => {
       '<meta name="viewport" content="width=device-width,initial-scale=1">\n'+
       '<title>'+escape(title)+' · Karakuri UI</title>\n'+
       '<style>body{background:#f8f6ef;display:grid;place-items:center;min-height:100svh;margin:0;font:700 16px system-ui,sans-serif}'+
-      'main{width:min(94%,620px);text-align:center;border-radius:18px}</style>\n'+
+      'main{width:min(94%,620px);text-align:center;border-radius:18px}karakuri-stage{border-radius:18px}</style>\n'+
       '<body><main>\n'+content+'\n</main></body>\n</html>\n'
   }
   // Small, dependency-free ZIP writer. Entries are stored, since WebP is already compressed.
@@ -108,8 +127,17 @@ window.KarakuriExport = (() => {
     if(groups.length<3 || groups.at(-2)!=='end')return code
     const needs = {
       loader:['mechanics','loaders','progress'],
-      switch:entry.scene?['switch','stage']:['switch'],
-      button:['mechanics','button']
+      switch:entry.scene?['mechanics','tales','switch','stage']:['switch'],
+      button:['mechanics','button'],
+      contact:['mechanics','instrument','contact'],
+      check:['mechanics','instrument','choose'],
+      choice:['mechanics','instrument','choose'],
+      slider:['mechanics','instrument','adjust'],
+      stepper:['mechanics','instrument','adjust'],
+      disclosure:['mechanics','instrument','disclosure'],
+      tabs:['mechanics','instrument','navigation'],
+      pager:['mechanics','instrument','navigation'],
+      rating:['mechanics','instrument','rating']
     }
     const enabled = new Set(['core',...needs[entry.kind],'end'])
     let result=groups[0]
@@ -127,11 +155,12 @@ window.KarakuriExport = (() => {
     const blockBytes = size(block)
     const prefix = 'karakuri-'+(entry.scene||entry.type)+'-'+theme
     const license = code.slice(code.indexOf('MIT License'), code.indexOf('*/')).trim()+'\n'
-    let control, short, inline
+    let control, short, inline, title
     const widget = {
       count:names.length,
       hostedSize:size(code)+Object.values(files).reduce((sum,url)=>sum+bytes(url).length,0),
       customize(caption, options) {
+        title = caption
         control = markup(entry,theme,caption,options)
         short = scriptTag+'\n'+control
         inline = block+control
@@ -142,9 +171,9 @@ window.KarakuriExport = (() => {
       },
       download(selfHosted) {
         const blob = selfHosted ? zip([
-          ['index.html',page(short,label,lang)],['karakuri.js',code],['LICENSE',license],
+          ['index.html',page(short,title,lang)],['karakuri.js',code],['LICENSE',license],
           ...names.map(name => ['assets/'+name+'.webp',bytes(files[name])])
-        ]) : new Blob([page(inline,label,lang)],{type:'text/html;charset=utf-8'})
+        ]) : new Blob([page(inline,title,lang)],{type:'text/html;charset=utf-8'})
         const a = document.createElement('a')
         a.href = URL.createObjectURL(blob)
         a.download = prefix + (selfHosted?'.zip':'.html')
@@ -157,5 +186,5 @@ window.KarakuriExport = (() => {
     widget.customize(label)
     return widget
   }
-  return { prepare, markup, scriptTag }
+  return { prepare, markup, scriptTag, limits }
 })()

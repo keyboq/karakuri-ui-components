@@ -19,6 +19,21 @@ function watch(page){
 }
 const ready=async(page,n)=>page.waitForFunction(count=>
   document.querySelectorAll('[data-ready]').length===count&&!document.querySelector('[data-error]'),n)
+async function chooseCategory(page,id){
+  if(await page.locator('#kindSelect').isVisible())await page.selectOption('#kindSelect',id)
+  else await page.click('#categories [data-kind="'+id+'"]')
+}
+async function hydrate(page,n){
+  const cards=page.locator('article[aria-busy]')
+  for(let i=0;i<60&&await cards.count();i++){
+    const el=cards.first()
+    await el.scrollIntoViewIfNeeded({timeout:3000}).catch(()=>{})
+    await page.waitForTimeout(35)
+  }
+  assert.equal(await cards.count(),0)
+  await ready(page,n)
+  await page.evaluate(()=>window.scrollTo(0,0))
+}
 async function geometry(page){
   const state=await page.evaluate(()=>{
     const overflow=[...document.querySelectorAll('button,.title>div,pre')].filter(el=>
@@ -30,8 +45,8 @@ async function geometry(page){
 }
 async function switchChecks(page,width){
   const switches=page.getByRole('switch')
-  await ready(page,10)
-  assert.equal(await switches.count(),12)
+  await hydrate(page,18)
+  assert.equal(await switches.count(),22)
   await page.evaluate(()=>{
     for(const el of document.querySelectorAll('karakuri-switch')){
       el.changes=0
@@ -59,7 +74,7 @@ async function switchChecks(page,width){
   await page.emulateMedia({reducedMotion:'reduce'})
   for(const theme of themes){
     await page.locator('[data-metal="'+theme+'"]').click()
-    await ready(page,10)
+    await ready(page,18)
     await page.waitForFunction(()=>[...document.querySelectorAll('karakuri-switch')].every(el=>
       [el.thumb,el.base].every(i=>i.complete&&i.naturalWidth)))
     assert.equal(await page.evaluate(()=>{
@@ -84,7 +99,10 @@ async function desktopAndTouch(browser,width){
     deviceScaleFactor:mobile?2:1})
   watch(page)
   await page.goto(file)
-  await ready(page,4)
+  assert.equal(await page.locator('article').count(),48)
+  assert.equal(await page.getByRole('switch').count()<20,true)
+  await chooseCategory(page,'loader')
+  await hydrate(page,6)
   await geometry(page)
   const loader=page.locator('karakuri-loader').first()
   await page.waitForFunction(()=>document.querySelector('karakuri-loader').value>0)
@@ -107,18 +125,18 @@ async function desktopAndTouch(browser,width){
   await page.waitForFunction(()=>document.querySelector('karakuri-loader').value<100)
   for(const t of themes){
     await page.locator('[data-metal="'+t+'"]').click()
-    await ready(page,4)
+    await ready(page,6)
     assert(await page.evaluate(t=>[...document.querySelectorAll('karakuri-loader')].every(el=>
       el.getAttribute('theme')===t&&el.drawer),t))
   }
-  await page.locator('[data-kind="switch"]').click()
+  await chooseCategory(page,'switch')
   await switchChecks(page,width)
-  await page.locator('[data-kind="button"]').click()
-  await ready(page,2)
+  await chooseCategory(page,'button')
+  await hydrate(page,4)
   await page.emulateMedia({reducedMotion:'no-preference'})
   for(const t of themes){
     await page.locator('[data-metal="'+t+'"]').click()
-    await ready(page,2)
+    await ready(page,4)
     await geometry(page)
   }
   for(const button of await page.locator('karakuri-button').all()){
@@ -134,7 +152,7 @@ async function desktopAndTouch(browser,width){
   await page.keyboard.press('Escape')
   await geometry(page)
   await page.close()
-  console.log('Chrome',width,'gallery, motion, accessibility, controls, materials OK')
+  console.log(process.env.BROWSER_CHANNEL||'chrome',width,'gallery, motion, accessibility, controls, materials OK')
 }
 
 async function payloads(context,page){
@@ -145,30 +163,35 @@ async function payloads(context,page){
   check.on('request',req=>{if(req.resourceType()!=='document'&&!req.url().startsWith('data:'))touched.push(req.url())})
   const results=[]
   const examples={}
-  for(const kind of ['loader','switch','button']){
-    await page.locator('[data-kind="'+kind+'"]').click()
-    await ready(page,kind==='loader'?4:kind==='button'?2:10)
+  const downloads=new Set()
+  for(const group of ['switch','button','loader','check','choice','slider','stepper','tabs','pager','rating','disclosure']){
+    await chooseCategory(page,group)
+    await hydrate(page,group==='loader'?6:group==='button'?4:group==='switch'?18:2)
     for(const [idx,card] of (await page.locator('article').all()).entries()){
-      await page.locator('[data-metal="'+themes[idx%5]+'"]').click()
+      await page.locator('[data-metal="'+themes[idx%5]+'"]').evaluate(el=>el.click())
       const name=await card.getAttribute('data-id')
-      await card.locator('.copyLink').click()
+      const kind=await card.getAttribute('data-kind')
+      await card.locator('.copyLink').evaluate(el=>el.click())
       await page.waitForFunction(()=>!document.querySelector('#copy').disabled)
       await geometry(page)
+      if(kind==='switch'||kind==='contact')await page.locator('#startOn').uncheck()
       await copy.click()
       const text=await page.evaluate(()=>window.copied)
+      assert(text.includes('<karakuri-'+kind+' '),name)
       assert(text.includes('Copyright (c) 2026 KEYBOQ')&&text.includes('data:image/webp;base64,'))
       const html=path.join(folder,'one.html')
       fs.writeFileSync(html,'<!doctype html><meta charset="utf-8"><main style="width:360px">'+text+'</main>')
       await check.goto(pathToFileURL(html).href+'?id='+name)
-      await check.waitForFunction(()=>[...document.querySelectorAll('karakuri-stage, karakuri-loader, karakuri-button')].every(el=>el.hasAttribute('data-ready')) && [...document.querySelectorAll('karakuri-switch')].every(el=>el.thumb.naturalWidth&&el.base.naturalWidth))
-      if(kind==='switch'){
+      await check.waitForFunction(()=>[...document.querySelectorAll('karakuri-stage, karakuri-loader, karakuri-button, karakuri-contact, karakuri-check, karakuri-choice, karakuri-slider, karakuri-stepper, karakuri-disclosure, karakuri-tabs, karakuri-pager, karakuri-rating')].every(el=>el.hasAttribute('data-ready')) && [...document.querySelectorAll('karakuri-switch')].every(el=>el.thumb.naturalWidth&&el.base.naturalWidth))
+      if(kind==='switch'||kind==='contact'){
         const control=check.getByRole('switch')
         await control.click()
         assert.equal(await control.getAttribute('aria-checked'),'true')
       }
       if(kind==='button')await check.getByRole('button').click()
       if(kind==='loader')assert.equal(await check.getByRole('progressbar').getAttribute('aria-valuenow'),null)
-      if(idx===0){
+      if(!downloads.has(kind)){
+        downloads.add(kind)
         const event=page.waitForEvent('download')
         await page.locator('#save').click()
         const d=await event
@@ -178,7 +201,7 @@ async function payloads(context,page){
         await page.locator('#hosted').click()
         await copy.click()
         const small=await page.evaluate(()=>window.copied)
-        assert(small.length<350&&small.includes('src="./karakuri.js"'))
+        assert(small.length<560&&small.includes('src="./karakuri.js"'))
         const saved=page.waitForEvent('download')
         await page.locator('#save').click()
         const zip=await saved
@@ -189,18 +212,20 @@ async function payloads(context,page){
       await page.keyboard.press('Escape')
     }
   }
+  assert.equal(downloads.size,12)
+  assert.equal(results.length,48)
   const combined=path.join(folder,'combined.html')
   fs.writeFileSync(combined,'<!doctype html><meta charset="utf-8"><main style="width:350px">'+
-    ['town','factory','letter','spring','camera','town'].map(id=>examples[id]).join('\n')+'</main>')
+    ['rack','town','factory','letter','spring','camera','town','bamboo','lever','flag','selector','vernier','dial','hinge'].map(id=>examples[id]).join('\n')+'</main>')
   await check.goto(pathToFileURL(combined).href)
-  await ready(check,6)
-  assert.equal(await check.getByRole('switch').count(),2)
+  await ready(check,13)
+  assert.equal(await check.getByRole('switch').count(),5)
   assert.equal(await check.getByRole('progressbar').count(),2)
-  assert.equal(await check.getByRole('button').count(),2)
+  assert.equal(await check.getByRole('button').count(),5)
   assert.deepEqual(touched,[])
   await check.close()
-  console.log('18 portable snippets in KiB',JSON.stringify(results))
-  console.log('6 combined snippets, no subrequests OK')
+  console.log('48 portable snippets in KiB',JSON.stringify(results))
+  console.log('14 combined snippets, no subrequests OK')
 }
 async function exportCheck(browser){
   const context=await browser.newContext({viewport:{width:390,height:850},isMobile:true,reducedMotion:'reduce'})
@@ -215,7 +240,7 @@ async function exportCheck(browser){
   await context.close()
 }
 async function httpCheck(browser){
-  const types={'.html':'text/html; charset=utf-8','.js':'text/javascript','.webp':'image/webp','.css':'text/css','.png':'image/png','.woff2':'font/woff2'}
+  const types={'.html':'text/html; charset=utf-8','.js':'text/javascript','.webp':'application/octet-stream','.css':'text/css','.png':'image/png','.woff2':'font/woff2'}
   const server=http.createServer((req,res)=>{
     const url=new URL(req.url,'http://127.0.0.1')
     if(url.pathname==='/favicon.ico'){res.writeHead(204);return res.end()}
@@ -232,30 +257,72 @@ async function httpCheck(browser){
   const files=[]
   page.on('request',request=>files.push(request.url()))
   try{
-    await page.goto('http://127.0.0.1:'+server.address().port+'/products/karakuri-ui/?lang=en&theme=walnut')
-    await ready(page,4)
+    const base='http://127.0.0.1:'+server.address().port+'/products/karakuri-ui/'
+    await page.addInitScript(()=>Object.defineProperty(navigator,'clipboard',{value:{
+      writeText:async s=>{window.copied=s}
+    }}))
+    await page.goto(base+'?lang=en&theme=walnut&kind=loader')
+    await hydrate(page,6)
     await geometry(page)
     assert.equal(await page.locator('[aria-pressed=true][data-metal]').getAttribute('data-metal'),'walnut')
-    await page.locator('.copyLink').last().click()
+    await page.locator('[data-id=watch] .copyLink').click()
     await page.waitForFunction(()=>!document.querySelector('#copy').disabled)
     assert(!files.some(f=>f.includes('offline.js')||!f.startsWith('http://127.0.0.1:')))
     assert.equal(await page.evaluate(()=>document.querySelector('#exportTitle').textContent),'The Watchmaker')
-    await page.locator('#customLabel').fill('Photo & "motion" <3')
+    const label='Photo & "motion" <3 #生き物'
+    await page.locator('#customLabel').fill(label)
     await page.locator('#initialValue').fill('48')
     assert((await page.locator('#sample').textContent()).includes('value="48"'))
     assert((await page.locator('#sample').textContent()).includes('Photo &amp; &quot;motion&quot; &lt;3'))
+    await page.click('#copyURL')
+    const url=await page.evaluate(()=>window.copied)
+    assert(url.startsWith(base)&&url.includes('#demo=watch')&&!url.includes('Photo &'))
+    assert.equal(url,await page.locator('#openDemo').getAttribute('href'))
+    const tab=await browser.newPage({viewport:{width:360,height:740},reducedMotion:'reduce'})
+    watch(tab)
+    await tab.goto(url)
+    await ready(tab,1)
+    assert.equal(await tab.locator('karakuri-loader').getAttribute('label'),label)
+    assert.equal(await tab.getByRole('progressbar').getAttribute('aria-valuenow'),'48')
+    assert.equal(await tab.locator('karakuri-loader').getAttribute('theme'),'walnut')
+    assert.equal(await tab.locator('article').count(),1)
+    await geometry(tab)
+    await tab.click('#back')
+    await tab.waitForFunction(()=>document.querySelectorAll('article').length===48)
+    await tab.close()
     await geometry(page)
     await page.keyboard.press('Escape')
     await page.locator('#lang').click()
-    await page.locator('[data-kind="switch"]').click()
-    await ready(page,10)
-    await page.locator('.copyLink').first().click()
-    await page.locator('#startOn').check()
+    await chooseCategory(page,'switch')
+    await page.click('[data-variant=pull]')
+    await ready(page,1)
+    assert.equal(await page.locator('article').count(),1)
+    await page.getByRole('switch').click()
+    await page.click('[data-metal=maple]')
+    await page.locator('.copyLink').click()
     assert((await page.locator('#sample').textContent()).includes(' checked>'))
+    const next=page.waitForEvent('popup')
+    await page.click('#openDemo')
+    const popup=await next
+    watch(popup)
+    await ready(popup,1)
+    assert.equal(await popup.getByRole('switch').getAttribute('aria-checked'),'true')
+    assert.equal(await popup.locator('karakuri-contact').getAttribute('theme'),'maple')
+    await popup.close()
     await geometry(page)
     await page.keyboard.press('Escape')
+    await page.click('#clear')
+    await page.selectOption('#styleSelect','tale')
+    assert.equal(await page.locator('article').count(),4)
+    await page.fill('#search','ｱｶｽﾞｷﾝ')
+    assert.equal(await page.locator('article').getAttribute('data-id'),'riding')
+    await page.fill('#search','_____')
+    assert(await page.isVisible('#empty'))
+    await page.click('#reset')
+    await page.fill('#search','蜂')
+    assert.equal(await page.locator('article').getAttribute('data-id'),'garden')
     await geometry(page)
-    console.log('Nested HTTP gallery, EN/JA at 320, on-demand export OK')
+    console.log('Nested HTTP gallery, EN/JA at 320, copied address bar URL, real new tab and filters OK')
   }finally{await page.close();server.close()}
 }
 ;(async()=>{
@@ -265,6 +332,12 @@ async function httpCheck(browser){
     if(!process.argv.includes('--http')){
       for(const width of [1360,390])await desktopAndTouch(browser,width)
       await exportCheck(browser)
+      const integration=require('./integration.cjs')
+      for(const width of [1360,390])await integration.example(browser,width)
+      for(const width of [1360,320])await integration.theatre(browser,width)
+      await integration.checkFolder(browser,folder)
+      await integration.fallback(browser)
+      assert.deepEqual(integration.errors,[])
     }
     assert.deepEqual(errors,[])
     console.log('Passed. Files for independent ZIP tests:',folder)

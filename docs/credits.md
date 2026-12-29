@@ -10,6 +10,12 @@ The runtime, examples, artwork packaged in `assets/` and demonstrations are cove
 
 KEYBOQ used ChatGPT Image to create visual material for the scenery, wooden housings, hardware, textures and miniature objects. The components assemble these parts at runtime, with separate motion for gears, shafts, connecting rods, hands and other moving parts. No rights in third-party material are claimed. The precise copyright status of individual AI-assisted images can vary by jurisdiction.
 
+## Stories and materials
+
+The four puppet theatres interpret traditional stories of Little Red Riding Hood, the bamboo cutter, Momotaro and the pumpkin coach from Cinderella. Their miniature objects, costumes and backgrounds were made for this project. Character designs from modern film adaptations are outside this distribution. Source references in [the design survey](research.ja.md) describe interaction patterns and do not grant rights to other libraries' code or illustrations.
+
+The maple and walnut housings and grain tiles are illustrated textures. The README animations are recordings of this library's own rendering.
+
 ## Gallery
 
 - Zen Maru Gothic Bold, by the Zen Maru Gothic project authors, is distributed with the gallery under the [SIL Open Font License 1.1](../gallery/OFL.txt). Retain this notice when redistributing the font.

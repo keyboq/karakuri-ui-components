@@ -2,44 +2,39 @@
   'use strict'
   const $ = id => document.getElementById(id)
   const url = new URL(location.href)
+  const originalTitle=document.title
   let lang = url.searchParams.get('lang') === 'en' ? 'en' : 'ja'
   const tr = (ja,en) => lang === 'ja' ? ja : en
-  const items = [
-    ['loader','factory','歯車工場','Gear Foundry','歯車を一枚ずつ取り付け、最後に5枚が一緒に回ります。','Four wheels rise onto their shafts and join the first for one final spin.'],
-    ['loader','spring','ゼンマイ仕掛け','Clockwork Songbird','ゼンマイを巻くと止まり木が上がり、小鳥が羽を広げます。','Wind the spring to raise the perch. The little bird spreads its wing.'],
-    ['loader','railway','小さな機関車','Midnight Express','橋に線路が伸び、信号が変わると機関車が走り出します。','Track unfolds across the bridge. The signal lifts and the wheels roll.'],
-    ['loader','watch','時計職人','The Watchmaker','文字盤と針を順に取り付け、ねじを締めると時を刻み始めます。','Seat the dial and hands. One last turn of the screw starts the clock.'],
-    ['switch','town','ギアタウン','Gear Town','外枠から歯車がせり出し、時計塔のまわりに街が広がります。','Wheels extend from the housing and a town rises around its clock tower.'],
-    ['switch','train','月を追う汽車','Moonlit Railway','赤い動輪を棒でつないだ機関車が、月明かりの峠を越えます。','Linked red wheels carry the locomotive across a moonlit pass.'],
-    ['switch','mill','森の水車小屋','Woodland Mill','軒先の小さな歯車が、木の水車をゆっくり回します。','A little gear under the eaves sets the wooden waterwheel in motion.'],
-    ['switch','cuckoo','時を告げる青い鳥','Bluebird Clock','歯車が回ると、小窓から青い鳥が顔を出しておじぎします。','The wheels turn and a bluebird bows from the little window.'],
-    ['switch','wind','夕映えの風車','Sunset Windmill','ベルトで回転が伝わり、夕暮れの丘に四枚の羽根が広がります。','A belt drives four sails above the hills at sunset.'],
-    ['switch','port','灯台の帰り道','Homeward Light','灯台が夜の海を照らし、タグボートが波を越えて港へ。','The lighthouse sweeps the sea as the tug heads home.'],
-    ['switch','air','夕空の飛行船','Evening Airship','格納庫の屋根を越えて、飛行船が夕焼けの空へ浮かびます。','An airship lifts over the hangar and into the evening sky.','walnut'],
-    ['switch','garden','花時計の庭','Clockwork Garden','花が左から順に開き、最後の一輪に小さなハチがやってきます。','Flowers open one by one. A tiny bee visits the last bloom.','walnut'],
-    ['switch','fair','夜の遊園地','Night at the Fair','テントが立ち、ゴンドラを揺らしながら観覧車が姿を現します。','The tents rise, followed by a Ferris wheel with swinging gondolas.'],
-    ['switch','sky','星を巻く天球儀','Pocket Orrery','つまみで夜空を広げ、天球儀の軌道に惑星を並べます。','Open a night sky and set the planets into orbit.','walnut'],
-    ['switch','','ラックと歯車','Rack & Pinion','下枠の歯に沿って、丸い歯車が端から端まで一回転。','The wheel rolls exactly once along the toothed rim.','rack'],
-    ['switch','','木のつまみ','Wooden Slider','なめらかな木目と細い縁取りのシンプルなスイッチ。','A smooth wooden thumb and a fine machined rim.','walnut'],
-    ['button','camera','小さな暗箱','Pocket Camera','押すとレンズの絞りが閉じ、光がひとすじ差し込みます。','Press to close the iris, then catch a glint of light as it opens.'],
-    ['button','letter','封蝋のポスト','The Letterpress','封をした手紙がローラーに吸い込まれ、次の一通が届きます。','The rollers draw in a sealed envelope and a new one slides into place.']
-  ].map(([kind,scene,ja,en,detailJa,detailEn,type]) => ({
-    kind,scene,type:type||'rack',name:()=>tr(ja,en),detail:()=>tr(detailJa,detailEn),
-    label:()=>kind==='loader'?tr('読み込み中','Loading'):kind==='button'?
-      (scene==='camera'?tr('撮影する','Capture'):tr('送信する','Send')):tr(ja,en)
-  }))
-  const finishes = [
-    ['gold','ゴールド','Gold','金','Gold'],
-    ['silver','シルバー','Silver','銀','Silver'],
-    ['copper','コッパー','Copper','銅','Copper'],
-    ['maple','メープル','Maple','明るい木','Light wood'],
-    ['walnut','ウォールナット','Walnut','暗い木','Dark wood']
-  ]
-  const kinds=[['loader','ローディング','Loaders'],['switch','スイッチ','Switches'],['button','ボタン','Buttons']]
-  const selected=(list,key)=>list.find(x=>x[0]===url.searchParams.get(key))?.[0]||list[0][0]
-  let theme=selected(finishes,'theme'), kind=selected(kinds,'kind')
+  const {items,finishes,kinds,styles,switches}=KarakuriCatalogue(tr)
+  const selected=(list,key,fallback=list[0][0])=>list.find(x=>x[0]===url.searchParams.get(key))?.[0]||fallback
+  let theme=selected(finishes,'theme'), kind=selected(kinds,'kind'), style=selected(styles,'style')
+  let subtype=kind==='switch'?selected(switches,'switch','all'):'all'
+  const hash=new URLSearchParams(url.hash.slice(1))
+  const solo=items.find(entry=>entry.id===hash.get('demo'))
+  const numeric=new Set(['loader','slider','stepper','choice','tabs','pager','rating'])
+  const checks=new Set(['switch','contact','check'])
+  const bounded=(entry,n)=>{
+    const [min,max]=KarakuriExport.limits(entry.kind)
+    return Number.isFinite(n)?Math.round(Math.min(max,Math.max(min,n))):entry.value
+  }
+  const query=$('search')
+  query.value=(url.searchParams.get('q')||'').slice(0,80)
   const reduce=matchMedia('(prefers-reduced-motion: reduce)')
   const icons={
+    all:'<rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/>',
+    switch:'<rect x="2" y="6" width="20" height="12" rx="6"/><circle cx="15.5" cy="12" r="2.8" fill="currentColor"/>',
+    button:'<path d="M5 15h14a2 2 0 0 1 2 2v2H3v-2a2 2 0 0 1 2-2ZM6 15v-5a6 6 0 0 1 12 0v5M9 10a3 3 0 0 1 3-3"/>',
+    loader:'<path d="M21 12a9 9 0 1 1-9-9m4 1 1 .5m3 3 .5 1"/><path d="M12 12l4-4"/>',
+    check:'<rect x="3" y="3" width="18" height="18" rx="5"/><path d="m7 12 3.5 3.5L17 9"/>',
+    choice:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4" fill="currentColor"/>',
+    slider:'<path d="M3 7h4m5 0h9M3 17h9m5 0h4"/><circle cx="9.5" cy="7" r="2.5"/><circle cx="14.5" cy="17" r="2.5"/>',
+    stepper:'<rect x="2" y="5" width="20" height="14" rx="4"/><path d="M5 12h4m6 0h4m-2-2v4"/>',
+    tabs:'<rect x="2" y="4" width="20" height="16" rx="3"/><path d="M2 10h20M9 4v6m6-6v6"/>',
+    pager:'<path d="m7 8-4 4 4 4m10-8 4 4-4 4M12 8v8"/>',
+    rating:'<path d="m12 3 3 6 6.5 1-4.8 4.7 1.2 6.5-5.9-3.1-5.9 3.1 1.2-6.5L2.5 10 9 9Z"/>',
+    disclosure:'<rect x="3" y="3" width="18" height="18" rx="3"/><path d="m8 7 4 3 4-3M3 14h18"/>',
+    external:'<path d="M13 4h7v7M20 4 9 15M10 5H4v15h15v-6"/>',
+    link:'<path d="m9 15 6-6M11 7l3-3a4.2 4.2 0 0 1 6 6l-3 3m-4 4-3 3a4.2 4.2 0 0 1-6-6l3-3"/>',
     code:'<path d="M7 7l-5 5 5 5m10-10 5 5-5 5M14 4l-4 16"/>',
     play:'<path d="M6 4l13 8-13 8Z" fill="currentColor"/>',
     pause:'<path d="M8 5v14M16 5v14" stroke-width="5"/>',
@@ -57,43 +52,134 @@
     return el
   }
   function pressed(el,on) {el.setAttribute('aria-pressed',String(on))}
+  function address(demo=false){
+    const copy=new URL(url)
+    copy.hash=''
+    copy.search=''
+    if(lang==='en')copy.searchParams.set('lang','en')
+    if(theme!=='gold')copy.searchParams.set('theme',theme)
+    if(!demo){
+      if(kind!=='all')copy.searchParams.set('kind',kind)
+      if(style!=='all')copy.searchParams.set('style',style)
+      if(subtype!=='all')copy.searchParams.set('switch',subtype)
+      if(query.value.trim())copy.searchParams.set('q',query.value.trim())
+    }
+    return copy
+  }
+  function demoURL(entry,caption,options){
+    const copy=address(true)
+    const params=new URLSearchParams({demo:entry.id})
+    if(caption&&caption!==entry.label())params.set('label',caption)
+    if(options.checked)params.set('checked','1')
+    if(Number.isFinite(options.duration))params.set('duration',String(options.duration))
+    if(options.open)params.set('open','1')
+    if(Number.isFinite(options.value))params.set('value',options.value)
+    copy.hash=params.toString()
+    return copy.href
+  }
   function reflect(){
-    url.searchParams.set('lang',lang)
-    url.searchParams.set('theme',theme)
-    url.searchParams.set('kind',kind)
-    try { history.replaceState(null,'',url) } catch { /* Some file URLs cannot be rewritten. */ }
+    const next=address(!!solo)
+    if(solo)next.hash=url.hash
+    try {history.replaceState(null,'',next)} catch { /* Local files can still open the explicit links. */ }
   }
   function setMaterial(next){
     theme=next
-    for(const b of $('finishes').children) pressed(b,b.dataset.metal===theme)
-    for(const c of $('collection').querySelectorAll('[theme]')) c.setAttribute('theme',theme)
+    for(const b of $('finishes').children)pressed(b,b.dataset.metal===theme)
+    const [,ja,en]=finishes.find(row=>row[0]===theme)
+    $('finishName').textContent=tr(ja,en)
+    for(const c of $('collection').querySelectorAll('[theme]'))c.setAttribute('theme',theme)
+    for(const link of document.querySelectorAll('.tryLink'))link.refresh()
+    $('theatre').href='examples/theatre.html?lang='+lang+'&theme='+theme
     reflect()
   }
+  const categoryID=entry=>entry.category
+  const matchesKind=entry=>kind==='all'||(entry.category===kind&&(subtype==='all'||entry.subtype===subtype))
+  const matchesStyle=entry=>style==='all'||entry.style===style
+  const normal=s=>s.normalize('NFKC').toLowerCase().replace(/[ァ-ヶ]/g,c=>String.fromCharCode(c.charCodeAt(0)-96))
+  function queryMatch(){
+    const terms=normal(query.value).trim().split(/\s+/)
+    return entry=>terms.every(t=>normal(entry.search).includes(t))
+  }
+  function filter(id=null,series=null,variant='all'){
+    if(id!==null){kind=id;subtype=variant}
+    if(series!==null)style=series
+    if(id!==null&&series===null&&!items.some(e=>matchesKind(e)&&matchesStyle(e)))style='all'
+    if(series!==null&&id===null&&!items.some(e=>matchesKind(e)&&matchesStyle(e))){
+      if(subtype!=='all')subtype='all'
+      if(!items.some(e=>matchesKind(e)&&matchesStyle(e)))kind='all'
+    }
+    renderCollection()
+    reflect()
+    if(id!==null&&$('toolbar').getBoundingClientRect().top<0)$('toolbar').scrollIntoView({block:'start'})
+  }
+  function reset(){
+    query.value=''
+    filter('all','all')
+  }
+  function selection(menu,rows,handler){
+    menu.replaceChildren()
+    for(const [id,ja,en] of rows){
+      const all=menu.id==='kindSelect'?tr('すべての種類','All types'):tr('全シリーズ','All series')
+      menu.add(new Option(id==='all'?all:tr(ja,en),id))
+    }
+    menu.onchange=()=>handler(menu.value)
+  }
   function renderOptions(){
-    $('categories').replaceChildren()
+    selection($('kindSelect'),kinds,id=>filter(id))
+    selection($('styleSelect'),styles,id=>filter(null,id))
+    const categories=$('categories')
+    categories.replaceChildren()
     for(const [id,ja,en] of kinds){
-      const n=items.filter(item=>item.kind===id).length
-      const b=button('',tr(ja,en)+' <small>'+n+'</small>',()=>{
-        if(kind===id)return
-        kind=id
-        for(const el of $('categories').children)pressed(el,el===b)
-        renderCollection()
-        reflect()
-      })
+      const b=button('',svg(id)+'<span>'+tr(ja,en)+'</span><small></small>',()=>filter(id))
       b.dataset.kind=id
-      pressed(b,kind===id)
-      $('categories').append(b)
+      categories.append(b)
+    }
+    $('styles').replaceChildren()
+    for(const [id,ja,en] of styles){
+      const b=button('',tr(ja,en),()=>filter(null,id))
+      b.dataset.style=id
+      $('styles').append(b)
+    }
+    $('switchTypes').replaceChildren()
+    for(const [id,ja,en] of [['all','全種類','All types'],...switches]){
+      const b=button('',tr(ja,en),()=>filter('switch',null,id))
+      b.dataset.variant=id
+      $('switchTypes').append(b)
     }
     $('finishes').replaceChildren()
-    for(const [id,ja,en,extraJa,extraEn] of finishes){
-      const b=button('',tr(ja,en),()=>setMaterial(id))
-      b.title=tr(extraJa,extraEn)
-      b.setAttribute('aria-label',tr(ja+'（'+extraJa+'）',en+(extraEn!==en?' · '+extraEn:'')))
+    for(const [id,ja,en] of finishes){
+      const b=button('','',()=>setMaterial(id))
+      b.title=tr(ja,en)
+      b.setAttribute('aria-label',tr(ja,en))
       b.dataset.metal=id
-      pressed(b,theme===id)
       $('finishes').append(b)
     }
+    setMaterial(theme)
   }
+  function updateFilters(entries,match){
+    for(const b of $('categories').children){
+      const id=b.dataset.kind
+      const n=items.filter(e=>(id==='all'||categoryID(e)===id)&&match(e)).length
+      b.lastElementChild.textContent=n
+      pressed(b,id===kind)
+    }
+    for(const b of $('styles').children)pressed(b,b.dataset.style===style)
+    $('switchTypes').hidden=kind!=='switch'
+    for(const b of $('switchTypes').children)pressed(b,b.dataset.variant===subtype)
+    $('kindSelect').value=kind
+    $('styleSelect').value=style
+    const n=entries.length
+    const prefix=kinds.find(row=>row[0]===kind)
+    $('count').textContent=tr((kind==='all'?'部品':prefix[1])+'　'+n+' 件',n+' '+(n===1?'component':'components'))
+    $('theatre').hidden=style!=='tale'||!n
+    $('theatre').href='examples/theatre.html?lang='+lang+'&theme='+theme
+    $('theatre').textContent=tr('からくり小劇場へ →','Puppet theatre →')
+    $('empty').hidden=n!==0
+    $('clear').hidden=kind===style&&style==='all'&&!query.value
+  }
+  query.addEventListener('input',()=>{renderCollection();reflect()})
+  $('clear').onclick=$('reset').onclick=reset
+
   // Demo time is confined to this gallery. A loader never invents progress on a user's page.
   const demos=new Set()
   function demo(element,index,name){
@@ -109,7 +195,7 @@
     range.setAttribute('aria-label',name+tr('の進捗率',' progress'))
     const auto=button('auto',svg('auto')+tr('進捗不明','Unknown'),changeMode)
     auto.title=tr('進捗率がわからないときの動きを試す','Try an indeterminate loader')
-    const duration=7200+index*300
+    const duration=6600+index%3*300
     let frame,previous,playing=!reduce.matches,inView=false,loop=false,elapsed=reduce.matches?duration:0
     const control={
       div,
@@ -195,121 +281,217 @@
   }
   document.addEventListener('visibilitychange',()=>demos.forEach(d=>d.reschedule()))
   reduce.addEventListener('change',()=>demos.forEach(d=>d.reduceMotion()))
+  const state=new Map()
+  const captionFor=entry=>solo&&hash.get('label')?.trim().slice(0,60)||entry.label()
+  function preset(entry){
+    if(state.has(entry.id))return state.get(entry.id)
+    const options={done:tr('完了','Complete')}
+    if(checks.has(entry.kind)) options.checked=solo?hash.get('checked')==='1':entry.kind==='switch'&&!!entry.scene
+    if(entry.kind==='switch'&&solo&&hash.has('duration')){
+      const ms=Number(hash.get('duration'))
+      if(Number.isFinite(ms)&&ms>0)options.duration=Math.max(100,Math.min(10000,Math.round(ms)))
+    }
+    if(entry.kind==='disclosure')options.open=!!solo&&hash.get('open')==='1'
+    if(numeric.has(entry.kind))options.value=solo&&hash.has('value')?bounded(entry,Number(hash.get('value'))):entry.value
+    return options
+  }
+  function attach(entry,stage,container,i,link){
+    const {kind}=entry
+    const options=preset(entry)
+    const template=document.createElement('template')
+    // Markup escapes every editable string. Scene, kind and theme come from the catalogue.
+    template.innerHTML=KarakuriExport.markup(entry,theme,captionFor(entry),options)
+    stage.replaceChildren(template.content)
+    const control=stage.querySelector('karakuri-'+kind)
+    const output=document.createElement('span')
+    if(kind==='switch'){
+      output.className='state'
+      output.setAttribute('aria-hidden','true')
+      stage.append(output)
+    }
+    const sync=()=>{
+      if(kind==='switch')output.textContent=control.checked?'ON':'OFF'
+      if(checks.has(kind))options.checked=control.checked
+      else if(kind==='disclosure')options.open=control.open
+      else if(numeric.has(kind)&&kind!=='loader')options.value=control.value
+      state.set(entry.id,options)
+      link.refresh()
+    }
+    sync()
+    for(const event of ['input','change','toggle'])control.addEventListener(event,sync)
+    if(kind==='loader'&&!solo)container.append(demo(control,i,entry.name()))
+    if(kind==='loader'&&solo) {
+      const progress=button('outlined',tr('進捗デモを試す','Run progress demo'),()=>{
+        progress.replaceWith(demo(control,0,entry.name()))
+      })
+      container.append(progress)
+    }
+  }
+  let observe
   function renderCollection(){
     demos.forEach(d=>d.suspend())
     demos.clear()
+    observe?.disconnect()
     const list=$('collection')
     list.replaceChildren()
-    const entries=items.filter(e=>e.kind===kind)
-    list.setAttribute('aria-label',$('categories').querySelector('[aria-pressed=true]').textContent)
+    const match=queryMatch()
+    const entries=solo?[solo]:items.filter(e=>matchesKind(e)&&matchesStyle(e)&&match(e))
+    updateFilters(entries,match)
+    list.classList.toggle('dense',!solo&&entries.length>=3&&entries.every(entry=>entry.style==='simple')&&entries.length%3===0)
+    observe='IntersectionObserver' in window?new IntersectionObserver(changes=>{
+      for(const change of changes){
+        if(!change.isIntersecting||!change.target.isConnected)continue
+        observe.unobserve(change.target)
+        change.target.activate()
+      }
+    },{rootMargin:'440px 0px'}):null
     entries.forEach((entry,i)=>{
       const article=document.createElement('article')
-      const isToggle=kind==='switch'
+      const panel=entry.style==='simple'||entry.kind==='button'
       const scene=document.createElement('div')
-      scene.className='scene'+((isToggle&&!entry.scene)||kind==='button'?' panel':'')
-      const component=document.createElement('karakuri-'+kind)
-      component.setAttribute('theme',theme)
-      component.setAttribute('label',entry.label())
-      if(isToggle){
-        component.setAttribute('type',entry.type)
-        component.checked=Boolean(entry.scene)
-        const state=document.createElement('span')
-        state.className='state'
-        state.setAttribute('aria-hidden','true')
-        const sync=()=>{state.textContent=component.checked?'ON':'OFF'}
-        component.addEventListener('change',sync)
-        sync()
-        if(entry.scene){
-          const stage=document.createElement('karakuri-stage')
-          stage.setAttribute('scene',entry.scene)
-          stage.append(component)
-          scene.append(stage)
-        }else scene.append(component)
-        scene.append(state)
-      }else{
-        component.setAttribute('scene',entry.scene)
-        if(kind==='loader'){
-          component.setAttribute('complete-label',tr('完了','Complete'))
-          component.value=reduce.matches?100:0
-        }
-        scene.append(component)
-      }
+      scene.className='scene '+(panel?'panel':entry.kind==='loader'?'loading':'stage')
       const caption=document.createElement('div')
       caption.className='caption'
-      caption.innerHTML='<div class="title"><div><span class="num">'+String(i+1).padStart(2,'0')+
-        '</span><h2>'+entry.name()+'</h2></div></div><p>'+entry.detail()+'</p>'
+      const title=document.createElement('div')
+      title.className='title'
+      const group=styles.find(row=>row[0]===entry.style)
+      const kicker=document.createElement('span')
+      kicker.className='kicker'
+      kicker.textContent=(entry.style==='tale'?tr(group[1],group[2])+' / ':'')+entry.sub()
+      const heading=document.createElement(solo?'h1':'h2')
+      heading.textContent=entry.name()
       const copy=button('copyLink',svg('code')+'HTML',()=>openExport(entry))
       copy.setAttribute('aria-haspopup','dialog')
-      copy.setAttribute('aria-label',entry.name()+tr('のHTML',' HTML'))
-      caption.firstElementChild.append(copy)
-      article.dataset.id=entry.scene||entry.type
+      copy.setAttribute('aria-label',entry.name()+tr('のHTMLと見本URL',' HTML and preview URL'))
+      const link=document.createElement('a')
+      link.target='_blank'
+      link.rel='noopener noreferrer'
+      link.className='tryLink'
+      link.title=tr('別タブで試す','Try in a new tab')
+      link.innerHTML=tr('試す','Try')+svg('external')
+      link.setAttribute('aria-label',entry.name()+tr('を別タブで試す',' · Try in a new tab'))
+      link.refresh=()=>{link.href=demoURL(entry,captionFor(entry),preset(entry))}
+      link.refresh()
+      const summary=document.createElement('p')
+      summary.textContent=entry.detail()
+      title.append(heading)
+      if(!solo)title.append(link)
+      title.append(copy)
+      caption.append(kicker,title,summary)
+      article.dataset.id=entry.id
+      article.dataset.kind=entry.kind
       article.append(scene,caption)
       list.append(article)
-      if(kind==='loader')caption.append(demo(component,i,entry.name()))
+      article.activate=()=>{
+        attach(entry,scene,caption,i,link)
+        article.removeAttribute('aria-busy')
+      }
+      if(!observe||i<2||solo)article.activate()
+      else{
+        article.setAttribute('aria-busy','true')
+        observe.observe(article)
+      }
     })
   }
 
   let current, delivery, bundle, generation=0
-  function updateExport(selfHosted){
+  function updateExport(selfHosted,finishLoading=false){
+    const keep=finishLoading&&$('urlHelp').textContent!==$('urlHelp').dataset.tip
     delivery=selfHosted
     pressed($('portable'),!selfHosted)
     pressed($('hosted'),selfHosted)
     $('copy').disabled=$('save').disabled=!bundle
-    $('fallback').hidden=true
-    $('fallback').value=''
+    if(!keep){
+      $('fallback').hidden=true
+      $('fallback').value=''
+    }
     $('save').innerHTML=svg('download')+(selfHosted?tr('ZIPを保存','Save ZIP'):tr('HTMLを保存','Save HTML'))
-    $('copy').innerHTML=svg('copy')+tr('HTMLをコピー','Copy HTML')
+    $('copy').innerHTML=svg('copy')+tr('組み込み用HTMLをコピー','Copy embed HTML')
     $('advice').textContent=selfHosted?
-      tr('ZIPを展開し、karakuri.js と assets をページと同じ階層に置きます。共通のスクリプトは1回だけ読み込んでください。',
-        'Unpack the ZIP. Place karakuri.js and assets next to your page. Load the shared script once.') :
-      tr('下のタグに画像とスクリプトを加えてコピーします。ページの本文に貼るだけで動きます。',
-        'Copy includes the tag below, its images and the script. Paste it into the body of your page.')
+      tr('ZIPを展開し、karakuri.js と assets を同じ階層に置きます。下のHTMLをページの本文に貼り、スクリプトは一度だけ読み込んでください。',
+        'Unpack the ZIP next to your HTML. Paste the code into the body. Include the shared script only once.'):
+      tr('下のタグに画像とスクリプトを加えてコピーします。自分のページの <body> 内に貼ってください。',
+        'The copy includes the tag below, its images and the script. Paste into the <body> of your page.')
     const caption=$('customLabel').value.trim()||current.label()
-    const options={checked:$('startOn').checked,value:$('initialValue').valueAsNumber,done:tr('完了','Complete')}
+    const options={done:tr('完了','Complete')}
+    if(checks.has(current.kind))options.checked=$('startOn').checked
+    if(current.kind==='switch'&&Number.isFinite($('seconds').valueAsNumber)){
+      options.duration=Math.max(100,Math.min(10000,Math.round(1000*$('seconds').valueAsNumber)))
+    }
+    if(current.kind==='disclosure')options.open=$('startOn').checked
+    if(numeric.has(current.kind))options.value=bounded(current,$('initialValue').valueAsNumber)
+    $('openDemo').href=demoURL(current,caption,options)
+    if(!keep)$('urlHelp').textContent=$('urlHelp').dataset.tip
     bundle?.customize(caption,options)
     const tag=bundle?.control||KarakuriExport.markup(current,theme,caption,options)
     $('sample').textContent=selfHosted?KarakuriExport.scriptTag+'\n'+tag:tag
-    if(bundle){
+    if(bundle&&!keep){
       const kb=Math.ceil((selfHosted?bundle.hostedSize:bundle.payload)/1024)
       $('notice').textContent=selfHosted?
         tr('スクリプトと画像'+bundle.count+'点で約'+kb+' KB','Script and '+bundle.count+' images · about '+kb+' KB'):
-        tr('コピーするHTMLは約'+kb+' KBです。','About '+kb+' KB of HTML, including assets.')
+        tr('コピーするHTMLは約'+kb+' KBです。','About '+kb+' KB of HTML, including images.')
     }
+  }
+  function hint(kind){
+    if(kind==='loader')return tr('初期値が空なら進捗が不明なときの表示になります。進捗がわかる場合は、処理に合わせて <code>document.querySelector("karakuri-loader").value = 75</code> のように更新します。',
+      'Leave the value blank to loop. For known progress, update <code>document.querySelector("karakuri-loader").value = 75</code> as work advances.')
+    if(checks.has(kind))return tr('<code>change</code> イベントで <code>event.target.checked</code> を読むと、オンかオフかがわかります。',
+      'Listen for <code>change</code> and read <code>event.target.checked</code> for the new state.')
+    if(kind==='button')return tr('実際の動作は <code>click</code> に登録します。部品が自動で送信や撮影を行うことはありません。',
+      'Connect your action to <code>click</code>. There is no built-in camera or network access.')
+    if(kind==='disclosure')return tr('タグの中に開いたときの文章を書きます。<code>toggle</code> で <code>event.target.open</code> を確認できます。',
+      'Place your content between the tags. On <code>toggle</code>, read <code>event.target.open</code>.')
+    if(kind==='tabs')return tr('見出しは <code>options</code>、各タブの中身は <code>slot="panel-0"</code> などの要素で設定します。左右キーでも切り替えられます。','Set the labels with <code>options</code> and fill the three <code>panel-0</code> to <code>panel-2</code> slots. Arrow keys switch tabs.')
+    if(kind==='pager')return tr('ページ数は <code>max</code> で指定します。内容の切り替えは <code>change</code> で <code>event.target.value</code> を受け取って実装します。','Set the page count with <code>max</code>. On <code>change</code>, read <code>event.target.value</code> and load that page in your app.')
+    if(kind==='rating')return tr('未選択は0、評価は1〜5です。<code>name</code> を追加すると選んだ評価をフォームで送信できます。','Zero means unrated. Choose 1–5 and set <code>name</code> to submit a score with a form.')
+    if(kind==='choice')return tr('選択肢は <code>options</code> に「|」で区切って3つ書きます。<code>value</code> は左から 0、1、2 です。',
+      'Enter three labels separated by | in <code>options</code>. <code>value</code> is 0, 1 or 2, from left to right.')
+    return tr('範囲と刻みは <code>min</code>、<code>max</code>、<code>step</code> で指定します。<code>input</code> イベントで <code>event.target.value</code> を読めます。',
+      'Set <code>min</code>, <code>max</code> and <code>step</code>. Read <code>event.target.value</code> on <code>input</code>.')
   }
   async function openExport(entry){
     const request=++generation
     current=entry
     bundle=null
+    const initial=preset(entry)
     $('exportTitle').textContent=entry.name()
-    $('labelTitle').textContent=entry.kind==='switch'?tr('読み上げ用の名前','Accessible name'):tr('表示名','Label')
-    $('customLabel').value=entry.label()
+    $('labelTitle').textContent=['switch','contact','choice','tabs','pager'].includes(entry.kind)?tr('読み上げ用の名前','Accessible name'):tr('表示名','Label')
+    $('customLabel').value=captionFor(entry)
     $('customLabel').placeholder=entry.label()
-    $('preset').hidden=entry.kind!=='loader'
-    $('presetTitle').textContent=tr('初期値（%）','Start (%)')
-    $('initialValue').value=''
-    $('initialValue').placeholder=tr('進捗不明','Unknown')
-    $('togglePreset').hidden=entry.kind!=='switch'
-    $('switchTitle').textContent=tr('オンで開始','Start on')
-    $('startOn').checked=false
+    $('preset').hidden=!numeric.has(entry.kind)
+    $('presetTitle').textContent=entry.kind==='loader'?tr('初期値（%）','Start (%)'):entry.kind==='choice'?tr('初期位置（0〜2）','Position (0–2)'):tr('初期値','Start value')
+    const [min,max]=KarakuriExport.limits(entry.kind)
+    $('initialValue').min=min
+    $('initialValue').max=max
+    if(['rating','pager','tabs'].includes(entry.kind))$('presetTitle').textContent=tr('初期値','Start')+' ('+min+'–'+max+')'
+    $('initialValue').value=initial.value??''
+    $('initialValue').placeholder=entry.kind==='loader'?tr('進捗不明','Unknown'):String(entry.value??'')
+    $('togglePreset').hidden=!checks.has(entry.kind)&&entry.kind!=='disclosure'
+    $('switchTitle').textContent=entry.kind==='disclosure'?tr('開いて開始','Start open'):entry.kind==='check'?tr('選択済みにする','Start checked'):tr('オンで開始','Start on')
+    $('timing').hidden=entry.kind!=='switch'
+    $('durationTitle').textContent=tr('動く時間（秒）','Duration (s)')
+    $('seconds').value=initial.duration?String(initial.duration/1000):''
+    $('seconds').placeholder=tr('自動','Auto')
+    $('startOn').checked=!!(initial.checked||initial.open)
     const metal=finishes.find(f=>f[0]===theme)
     $('material').textContent='KARAKURI UI   /   '+tr(metal[1],metal[2])
+    $('openDemo').innerHTML=tr('別タブで試す','Try in a new tab')+svg('external')
+    $('copyURL').innerHTML=svg('link')+tr('見本のURLをコピー','Copy preview URL')
+    $('urlHelp').dataset.tip=tr('アドレスバーに貼るときは、見本のURLを使います。','Paste the preview URL into your browser’s address bar.')+
+      (location.protocol==='file:'||['127.0.0.1','localhost','[::1]'].includes(location.hostname)?
+        tr('このURLはこの端末でのみ開けます。',' This URL works on this device only.'):'')
     $('portable').textContent=tr('ひとつのHTML','Single HTML')
     $('hosted').textContent=tr('ファイルを分ける','Separate files')
     $('notice').textContent=tr('素材を準備しています…','Preparing assets…')
-    $('hook').innerHTML=entry.kind==='loader'?
-      tr('初期値を空にすると動き続けます。進捗がわかる場合は、処理に合わせて <code>document.querySelector("karakuri-loader").value = 75</code> のように更新します。',
-        'Leave the value blank to loop. For known progress, update <code>document.querySelector("karakuri-loader").value = 75</code> as work progresses.'):
-      entry.kind==='switch'?tr('切り替えは <code>change</code> イベントで受け取り、<code>event.target.checked</code> で状態を取得できます。',
-        'Listen for <code>change</code> and read <code>event.target.checked</code> to use the switch state.'):
-      tr('表示名は <code>label</code> で変更できます。実際の送信や撮影は、設置先で <code>click</code> に処理を登録してください。',
-        'Edit <code>label</code> for the caption. Connect your own action to <code>click</code>. There is no built-in camera or network access.')
+    $('hook').innerHTML=hint(entry.kind)
     updateExport(false)
     $('export').showModal()
-    try {
+    $('export').scrollTop=0
+    try{
       const ready=await KarakuriExport.prepare(entry,theme,entry.label(),lang)
       if(request!==generation)return
       bundle=ready
-      updateExport(delivery)
+      updateExport(delivery,true)
     }catch(e){
       if(request!==generation)return
       $('notice').textContent=e.message==='portable'?
@@ -318,40 +500,51 @@
     }
   }
   $('export').addEventListener('close',()=>{
+    // A queued close from the previous item can arrive after a fast reopen.
+    if($('export').open)return
     generation++
     bundle=null
     $('fallback').value=''
   })
-  for(const field of ['customLabel','initialValue','startOn']){
-    $(field).addEventListener('input',()=>updateExport(delivery))
-  }
+  for(const field of ['customLabel','initialValue','startOn','seconds'])$(field).addEventListener('input',()=>updateExport(delivery))
+  $('seconds').addEventListener('change',()=>{
+    const n=$('seconds').valueAsNumber
+    $('seconds').value=Number.isFinite(n)?String(Math.max(.1,Math.min(10,Math.round(n*1000)/1000))):''
+    updateExport(delivery)
+  })
   $('initialValue').addEventListener('change',()=>{
-    if($('initialValue').value!=='')$('initialValue').value=Math.round(Math.min(100,Math.max(0,$('initialValue').valueAsNumber)))
+    $('initialValue').value=bounded(current,$('initialValue').valueAsNumber)??''
+    updateExport(delivery)
   })
   $('save').onclick=()=>bundle?.download(delivery)
   $('portable').onclick=()=>updateExport(false)
   $('hosted').onclick=()=>updateExport(true)
-  $('copy').onclick=async()=>{
-    if(!bundle)return
+  $('copy').onclick=()=>{if(bundle)copyText(delivery?bundle.short:bundle.inline,false)}
+  $('copyURL').onclick=()=>copyText($('openDemo').href,true)
+  async function copyText(text,isURL){
     const request=generation
-    const text=delivery?bundle.short:bundle.inline
     let copied=false
+    const field=$('fallback')
+    if(!isURL)$('urlHelp').textContent=$('urlHelp').dataset.tip
+    field.hidden=true
     try{
       await navigator.clipboard.writeText(text)
       copied=true
     }catch{
       if(request!==generation)return
-      const field=$('fallback')
       field.value=text
       field.hidden=false
       field.focus()
       field.select()
-      try{copied=document.execCommand('copy')}catch{ /* Selectable text remains available. */ }
-      if(copied){field.hidden=true;$('copy').focus()}
+      try{copied=document.execCommand('copy')}catch{ /* Selected text remains available. */ }
+      if(copied){field.hidden=true;$(isURL?'copyURL':'copy').focus()}
     }
-    if(request===generation)$('notice').textContent=copied?
-      tr('HTMLをコピーしました。','HTML copied.'):
-      tr('下の選択範囲をコピーしてください。','Copy the selected text below.')
+    if(request!==generation)return
+    $('notice').textContent=!copied?tr('下の選択範囲をコピーしてください。','Copy the selected text below.'):
+      isURL?tr('見本のURLをコピーしました。新しいタブのアドレスバーに貼れます。','URL copied. Paste it in a new tab’s address bar.'):
+      tr('HTMLをコピーしました。自分のページの <body> 内に貼ってください。','HTML copied. Paste it inside the <body> of your page.')
+    if(isURL)$('urlHelp').textContent=$('notice').textContent
+    if(!copied)field.scrollIntoView({block:'nearest'})
   }
   for(const dialog of document.querySelectorAll('dialog')){
     dialog.addEventListener('click',e=>{
@@ -360,37 +553,61 @@
       if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dialog.close()
     })
   }
+
   function translate(){
     document.documentElement.lang=lang
+    document.title=solo?solo.name()+' · Karakuri UI — KEYBOQ':tr(originalTitle,'Karakuri UI — Mechanical Web Components by KEYBOQ')
     $('how').textContent=$('introTitle').textContent=tr('使い方','How to use')
     $('lang').textContent=tr('English','日本語')
     $('lang').lang=tr('en','ja')
-    $('categories').setAttribute('aria-label',tr('種類','Category'))
-    $('finishes').setAttribute('aria-label',tr('素材','Material'))
-    $('tagline').innerHTML=tr('Webで動く、小さなからくり。<br>好きな素材を選んで、HTMLをコピー。',
-      'Little machines for the web.<br>Choose a finish and copy the HTML.')
+    $('skip').textContent=tr('作品に移動する','Skip to components')
+    $('single').hidden=!solo
+    document.body.classList.toggle('solo',!!solo)
+    if(solo){
+      $('back').href=address().href
+      $('back').textContent=tr('← 部品一覧へ','← All components')
+      $('detailCategory').textContent='KARAKURI UI   /   '+tr(...finishes.find(f=>f[0]===theme).slice(1))
+    }
+    query.placeholder=tr('部品名や動きで検索','Search by name or action')
+    const attrs={kindSelect:['種類','Category'],styleSelect:['シリーズ','Series'],styles:['シリーズ','Series'],collection:['コンポーネント','Components'],
+      switchTypes:['スイッチの種類','Switch type'],finishes:['素材','Material'],search:['部品を検索','Search components']}
+    for(const [id,pair] of Object.entries(attrs))$(id).setAttribute('aria-label',tr(...pair))
+    $('kindLabel').textContent=tr('種類で探す','Components')
+    $('tagline').textContent=tr('Webで動く、小さなからくり。','Small mechanical wonders for the web.')
+    $('usage').textContent=tr('部品を動かして、好きな素材で使えます。','Try the controls, then choose a finish for your site.')
+    $('manual').textContent=tr('組み込み方を見る →','How to embed →')
+    $('clear').textContent=tr('絞り込みを解除 ×','Clear filters ×')
+    $('reset').textContent=tr('すべての部品を見る','Show all components')
+    $('empty').firstElementChild.textContent=tr('条件に合う部品はありません。','No matches for these filters.')
     for(const b of document.querySelectorAll('.close'))b.setAttribute('aria-label',tr('閉じる','Close'))
     $('guide').innerHTML=tr(
-      '<h3>1　動かしてみる</h3><p>読み込みの進み具合はスライダーで変更できます。「進捗不明」を押すと、待ち時間がわからないときの動きに切り替わります。スイッチとボタンは直接押してください。</p>'+
-      '<h3>2　素材を選ぶ</h3><p>ゴールド（金）、シルバー（銀）、コッパー（銅）、メープル（明るい木）、ウォールナット（暗い木）から選べます。</p>'+
-      '<h3>3　自分のサイトに置く</h3><p>各作品の「HTML」からコピーして、スクリプトを使えるページに貼ります。外部ファイルを使う場合はZIPを展開してください。サンプルの読み込み時間はこのページだけの演出です。</p>'+
+      '<h3>1　触ってみる</h3><p>スイッチを押したり、つまみを回したりしてみてください。丸い素材見本で色や木目を変えられます。ローディングの進み具合はスライダーで試せます。</p>'+
+      '<h3>2　別のタブで開く</h3><p>各部品の「試す」で、見本をひとつだけ開けます。「HTML」から「見本のURLをコピー」を選べば、新しいタブのアドレスバーにも貼れます。</p>'+
+      '<h3>3　自分のサイトに置く</h3><p>「組み込み用HTMLをコピー」で、スクリプトが動くページの &lt;body&gt; 内に貼ります。ファイルで試すなら「HTMLを保存」で保存し、そのファイルを開いてください。JSと画像を分ける場合はZIPを展開して使います。</p>'+
       '<h3>ライセンス</h3><p>個人でも商用でも無料で使えます。再配布時はコードに含まれる著作権表示と <a href="LICENSE">MITライセンス</a> を残してください。</p>',
-      '<h3>1　Try the movement</h3><p>Scrub the progress slider or select Unknown for an indeterminate loop. Press the switches and buttons directly.</p>'+
-      '<h3>2　Choose a finish</h3><p>Pick gold, silver, copper, light maple or dark walnut.</p>'+
-      '<h3>3　Use it on your site</h3><p>Open HTML and paste it into a page that allows scripts, or unpack the ZIP to host the files yourself. Timed progress is only a demonstration on this page.</p>'+
+      '<h3>1　Try the controls</h3><p>Flip a switch or turn a dial. Select a finish using the material samples. Scrub a loader with its progress slider.</p>'+
+      '<h3>2　Open a new tab</h3><p>Choose Try to open a single component. In HTML, use Copy preview URL for a link you can paste into your browser’s address bar.</p>'+
+      '<h3>3　Embed on your site</h3><p>Choose Copy embed HTML and paste it inside the &lt;body&gt; of a page that allows scripts. Alternatively, save and open a single HTML file or unpack the ZIP to host the script and images separately.</p>'+
       '<h3>License</h3><p>Free for personal and commercial use. Keep the copyright and <a href="LICENSE">MIT license</a> notices included in the script.</p>')
-    renderOptions()
-    renderCollection()
     const example=document.createElement('a')
     example.href='examples/connected.html?lang='+lang
     example.textContent=tr('実際の読み込みに連動する例を見る →','Try a real image-loading example →')
-    $('guide').append(example)
+    const theatre=document.createElement('a')
+    theatre.href='examples/theatre.html?lang='+lang+'&theme='+theme
+    theatre.textContent=tr('からくり小劇場で、童話をゆっくり動かす →','Slow down a fairy tale in the puppet theatre →')
+    $('guide').append(example,document.createElement('br'),theatre)
+    renderOptions()
+    renderCollection()
   }
   $('lang').onclick=()=>{
     lang=tr('en','ja')
+    for(const saved of state.values())saved.done=tr('完了','Complete')
     translate()
-    reflect()
   }
-  $('how').onclick=()=>$('instructions').showModal()
+  $('manual').onclick=$('how').onclick=()=>$('instructions').showModal()
+  window.addEventListener('hashchange',()=>{
+    if(location.hash==='#collection')return
+    if(solo||new URLSearchParams(location.hash.slice(1)).has('demo'))location.reload()
+  })
   translate()
 })()

@@ -1,7 +1,7 @@
 {
   "name": "karakuri-ui-components",
-  "description": "Mechanical loaders, switches and push buttons for the web",
-  "version": "0.1.0",
+  "description": "Animated mechanical Web Components with an English and Japanese gallery",
+  "version": "0.2.0-rc.1",
   "private": true,
   "license": "MIT",
   "author": "KEYBOQ",
@@ -13,10 +13,12 @@
   "files": ["karakuri.js", "karakuri.d.ts", "assets", "LICENSE", "README.md"],
   "types": "./karakuri.d.ts",
   "scripts": {
+    "serve": "node tools/serve.mjs",
     "build": "node build.mjs",
     "portable": "node build.mjs --portable",
     "preview": "node tools/stage.mjs",
     "test": "node --test tests/contract.test.mjs",
-    "test:browser": "node build.mjs --portable && node tests/browser.cjs"
+    "test:embed": "node build.mjs --portable && node tests/standalone.cjs",
+    "test:browser": "node build.mjs --portable && node tests/controls.cjs && node tests/browser.cjs"
   }
 }

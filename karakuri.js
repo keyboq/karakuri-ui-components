@@ -70,14 +70,288 @@ function upgrade(element, properties) {
   }
 }
 
+/* @part mechanics */
+// Logical pixels. The 18, 12 and 10 tooth wheels all share a 5.25-unit module.
+// Angles are in radians. Positive rotation is clockwise in canvas coordinates.
+const pitchRadius = teeth => 2.625 * teeth
+function follower(angle, driver, driven, line = 0) {
+  // A tooth on the driver faces a gap on its neighbour, also on a moving arm.
+  return line + Math.PI + (driver * (line - angle) - Math.PI) / driven
+}
+function trainAngles(teeth, first) {
+  const angles = [first]
+  for (let i = 1; i < teeth.length; i++) {
+    angles.push(follower(angles[i - 1], teeth[i - 1], teeth[i]))
+  }
+  return angles
+}
+function trainCentres(teeth, start, scale) {
+  const centres = [start]
+  for (let i = 1; i < teeth.length; i++) {
+    centres.push(centres[i-1] + (teeth[i - 1] + teeth[i]) * scale * 2.625)
+  }
+  return centres
+}
+function crank(x, y, radius, angle) {
+  return [x + radius * Math.cos(angle), y + radius * Math.sin(angle)]
+}
+function sliderHeight(crankX, crankY, axis, length) {
+  return crankY - Math.sqrt(length ** 2 - (crankX - axis) ** 2)
+}
+const sweep = (p, a, b) => ease((p-a)/(b-a))
+const palettes = {
+  gold: ['#4e240d','#c48933','#fff3ae','#dba34e','#6c3c16'],
+  silver: ['#21303e','#8995a0','#ffffff','#c7d6e5','#354255'],
+  copper: ['#52241b','#cd6e4b','#ffe1bd','#e79470','#763125'],
+  maple: ['#63391b','#cb8950','#ffe2b1','#dba164','#73411b'],
+  walnut: ['#311509','#82472c','#f0bc80','#965133','#452111']
+}
+function painter(c, images, material) {
+  const colors = palettes[material]
+  function sprite(key, x, y, w, h, angle = 0, pivotX = .5, pivotY = .5) {
+    const img = images[key]
+    c.save()
+    c.translate(x, y)
+    c.rotate(angle)
+    c.drawImage(img, -w*pivotX, -h*pivotY, w, h)
+    c.restore()
+  }
+  function metal(a, b, x, y, stops = colors) {
+    const gradient = c.createLinearGradient(a,b,x,y)
+    stops.forEach((v,i) => gradient.addColorStop(i/(stops.length - 1),v))
+    return gradient
+  }
+  function dot(x, y, r, fill) {
+    c.beginPath()
+    c.arc(x,y,r,0,tau)
+    c.fillStyle = fill
+    c.fill()
+  }
+  function halo(x, y, r, alpha, rgb='255,198,100') {
+    if (alpha <= 0) return
+    const gradient = c.createRadialGradient(x,y,0,x,y,r)
+    gradient.addColorStop(0,'rgba('+rgb+','+alpha+')')
+    gradient.addColorStop(1,'rgba('+rgb+',0)')
+    c.fillStyle = gradient
+    c.fillRect(x-r,y-r,2*r,2*r)
+  }
+  function bar(x, y, x2, y2, width, stops = colors) {
+    c.save()
+    c.translate(x,y)
+    c.rotate(Math.atan2(y2-y,x2-x))
+    const length = Math.hypot(x2-x,y2-y)
+    c.fillStyle = metal(0,-width/2,0,width/2,stops)
+    c.beginPath()
+    c.roundRect(-width/2,-width/2,length+width,width,width/2)
+    c.fill()
+    c.restore()
+  }
+  function pin(x, y, radius, angle = 0) {
+    dot(x,y,radius+1,'#321503')
+    sprite('screw',x,y,2.16*radius,2.16*radius,angle)
+  }
+  function gear(n, x, y, a, scale=1) {
+    const w = 120*scale
+    c.save()
+    c.shadowColor = '#130906a8'
+    c.shadowBlur = 5*scale
+    c.shadowOffsetY = 3*scale
+    sprite('cog'+n,x,y,w,w,a)
+    c.restore()
+  }
+  return { c, sprite, metal, dot, halo, bar, pin, gear, colors }
+}
+
+/* @part tales */
+// Four miniature puppet theatres. Actors are rigid individual cut-outs. The strip
+// of world below the top of the switch case is a concealed lift, never a fade.
+const fables = {
+  riding: littleRed, bamboo: (d,t) => hingedBox(d,t,true),
+  peach: (d,t) => hingedBox(d,t,false), coach: midnight
+}
+function taleFiles(scene,theme) {
+  const result={ sky:'backdrop-'+scene, screw:theme==='gold'?'screw':theme+'-screw' }
+  for(let i=0;i<4;i++) result['part'+i]='tale-'+scene+i
+  for(const n of [12,18]) result['cog'+n]=theme+'-cog'+n
+  return result
+}
+function liftStage(draw,t,end) {
+  const {c,bar}=draw
+  c.save()
+  c.beginPath()
+  c.rect(100,0,480,257)
+  c.clip()
+  const y=11+249*(1-sweep(t,0,end))
+  c.translate(0,y)
+  // A recessed soundboard continues behind the switch. The top of the
+  // wooden frame sits higher than the equivalent brass bezel.
+  c.fillStyle=draw.metal(340,198,340,242,[draw.colors[0],'#462319','#1e120d',draw.colors[0]])
+  c.fillRect(163,198,354,55)
+  for(const x of [177,503]) bar(x,211,x,248,16)
+  bar(161,221,519,221,13)
+  bar(165,234,515,234,5)
+  for(const x of [180,227,276,319,361,404,453,500])draw.pin(x,221,4)
+  return y
+}
+function gearBed(draw,x,y,teeth,s,turn) {
+  const {bar,gear,pin}=draw
+  const centres=trainCentres(teeth,x,s),angles=trainAngles(teeth,turn)
+  bar(x-11,y,centres.at(-1)+11,y,13)
+  for(let i=0;i<teeth.length;i++){
+    gear(teeth[i],centres[i],y,angles[i],s)
+    pin(centres[i],y,6*s,angles[i])
+  }
+  return {centres,angles}
+}
+// Small Red's carriage rides the upper rack of a geared escapement. The wolf
+// rides a crank on the first large wheel, partly hidden by the front fir.
+function littleRed(d,t){
+  const {c,sprite,bar,pin,halo}=d
+  const s=.62, r=pitchRadius(18)*s, gap=78.75*s
+  const travel=112*sweep(t,.16,.99)
+  const y=199, x=340-3*gap, theta=travel/r
+  liftStage(d,t,.36)
+  sprite('part2',204,182,106,152,-.06,.5,1)
+  sprite('part2',445,182,117,135,0,.5,1)
+  sprite('part3',457,182,154,160,0,.5,1)
+  halo(454,82,52,.38*sweep(t,.56,.9))
+  const [px,py]=crank(x,y,17,theta)
+  const ear=sliderHeight(px,py,x+32,55)
+  c.save()
+  c.translate(x+24,ear+20)
+  c.scale(-1,1)
+  sprite('part1',0,0,103,99,-.055*Math.sin(theta),.5,1)
+  c.restore()
+  sprite('part2',161,204,78,112,.07,.5,1)
+  bar(x+32,ear,x+32,203,9)
+  const {centres}=gearBed(d,x,y,[18,12,18,12,18,12,18],s,theta)
+  bar(px,py,x+32,ear,7)
+  pin(px,py,5,theta)
+  pin(x+32,ear,5)
+  // Crossing the moving and fixed parts in different planes keeps the feet
+  // above the pinions. The top of each large wheel moves to the right.
+  const rail=y-r
+  bar(centres[0]-14,rail-3,centres.at(-1)+14,rail-3,6)
+  const actor=223+travel
+  bar(actor-25,rail-7,actor+23,rail-7,10)
+  const step=travel/7
+  sprite('part0',actor+2,rail-10-3*Math.sin(step)**2,106,116,.046*Math.sin(step),.58,1)
+  for(const q of [-17,16])pin(actor+q,rail-7,4,travel/4)
+  c.restore()
+}
+// Equal counter-rotating wheels share a pair of opening doors. Their hinge
+// centres, not the inner edge of each door, are the gear axes.
+function hingedBox(d,t,bamboo){
+  const {c,sprite,bar,pin,gear,halo}=d
+  const s=.72, r=pitchRadius(18)*s, shaft=198, x=340
+  const split=sweep(t,.27,.86), opening=split*(bamboo?1.29:1.4)
+  const lift=sweep(t,.43,1)
+  liftStage(d,t,.31)
+  if(bamboo){
+    const y=202-141*lift
+    bar(x,y,x,shaft,10)
+    halo(x,y,133,.66*lift)
+    sprite('part1',x,y,114,114,lift*.28)
+    for(const side of [-1,1]){
+      c.save()
+      c.translate(x+side*148,225+163*(1-sweep(t,.09,.56)))
+      c.scale(side,1)
+      sprite('part3',0,0,148,178,-.025,.52,1)
+      c.restore()
+    }
+  }else{
+    const raised=145*(1-sweep(t,.34,.85))
+    const perchY=136+raised
+    bar(490,perchY,490,238,9)
+    bar(469,perchY,514,perchY,8)
+    pin(490,perchY,6,opening)
+    sprite('part2',179,221+131*(1-sweep(t,.19,.63)),90,106,0,.5,1)
+    sprite('part3',477,perchY,111,94,.04*Math.sin(t*tau),.26,1)
+  }
+  const yHero=330-141*lift
+  const height=bamboo?132:151
+  bar(x,yHero-12,x,shaft+43,13)
+  halo(x,yHero-54,104,.7*lift)
+  sprite('part0',x,yHero,bamboo?139:97,height,0,.5,1)
+  const w=4*r,h=bamboo?152:137
+  const L=-opening, R=follower(L,18,18)
+  for(const sign of [-1,1]){
+    const ax=x+r*sign
+    // Split the two lacquered leaves along the physical joint on the master.
+    c.save()
+    c.translate(ax,shaft)
+    c.rotate(sign*opening)
+    c.beginPath()
+    c.rect(-r-.3,-h,2*r+.6,h+25)
+    c.clip()
+    sprite(bamboo?'part2':'part1',-sign*r,bamboo?21:7,w,h,0,.5,1)
+    c.restore()
+    const a=sign===-1?L:R
+    const driver=a
+    const bx=ax+sign*78.75*s
+    const sideAngle=follower(a,18,12,sign<0?Math.PI:0)
+    bar(bx,shaft,ax,shaft,11)
+    gear(12,bx,shaft,sideAngle,s)
+    pin(bx,shaft,6,sideAngle)
+    // A small boss fixed to each leaf turns with its wheel.
+    gear(18,ax,shaft,a,s)
+    const [u,v]=crank(ax,shaft,21,-Math.PI/2+sign*opening)
+    bar(ax,shaft,u,v,7)
+    pin(u,v,4,driver)
+    pin(ax,shaft,7,a)
+  }
+  c.restore()
+}
+function midnight(d,t) {
+  const {c,sprite,pin,bar,halo}=d
+  const distance=198*sweep(t,.29,1), x=253+distance
+  const stroke=sweep(t,.19,.99)
+  const y=98, cx=228, plane=172
+  liftStage(d,t,.32)
+  const input=distance/(pitchRadius(18)*.615)
+  gearBed(d,195,202,[18,12,18,12,18,12,18],.615,input)
+  bar(160,plane+2,522,plane+2,8)
+  for (const sign of [-1,1])bar(cx+sign*24,141,cx+sign*29,171,11)
+  sprite('part2',cx,y,130,133,0,.507,.494)
+  for(const [len,angle,width] of [[32,(stroke-1)*Math.PI/6,5],[48,(stroke-1)*tau,3]]){
+    const [u,v]=crank(cx,y,len,angle-Math.PI/2)
+    bar(cx,y,u,v,width,['#4f240b','#fffad4','#ffd795'])
+  }
+  pin(cx,y,6,stroke*tau)
+  halo(cx,y,72,.44*sweep(t,.92,1))
+  // Two traps exchange the pumpkin and the carriage as they pass each other.
+  c.save()
+  c.beginPath(); c.rect(110,0,460,plane); c.clip()
+  sprite('part3',359,plane+105*sweep(t,.2,.52),84,95,-.22*stroke,.5,1)
+  c.translate(x,plane+162*(1-sweep(t,.24,.58)))
+  sprite('part0',0,-25,162,128,0,.5,1)
+  bar(-49,-28,47,-23,9)
+  for(const [a,r] of [[-49,29],[47,23]]) {
+    const turn=distance/r
+    sprite('part1',a,-r,2*r,2*r,turn)
+    pin(a,-r,5,turn)
+  }
+  c.restore()
+  c.restore()
+}
+
 /* @part switch */
+function switchFiles(type,theme) {
+  const rack=type==='rack'
+  const parts={base:theme+'-base'+Number(rack),thumb:theme+(rack?'-cog0':'-wood')}
+  if(type==='signal')Object.assign(parts,{off:'ruby',on:'emerald'})
+  if(type==='turn')parts.cap='knob'
+  return parts
+}
 class KarakuriSwitch extends HTMLElement {
-  static observedAttributes = ['checked', 'disabled', 'label', 'theme', 'type']
+  static formAssociated = true
+  static observedAttributes = ['checked', 'disabled', 'label', 'theme', 'type','value','name']
   constructor() {
     super()
+    this.api = this.attachInternals?.()
     const shadow = this.attachShadow({mode: 'open'})
     shadow.innerHTML = `<style>
-      :host{display:inline-block;width:180px;max-width:100%;vertical-align:middle}
+      :host{display:inline-block;width:min(180px,100%);min-width:0;max-width:100%;vertical-align:middle}
       :host([hidden]){display:none}
       button{display:grid;align-items:center;box-sizing:border-box;width:100%;min-height:44px;margin:0;padding:0;cursor:pointer;border:0;border-radius:999px;background:transparent;touch-action:manipulation}
       button:focus-visible{outline:3px solid #32d9cc;outline-offset:-3px;box-shadow:0 0 0 2px #163239}
@@ -85,18 +359,25 @@ class KarakuriSwitch extends HTMLElement {
       i{display:block;width:100%;aspect-ratio:540/246;position:relative;pointer-events:none}
       img{display:block;width:100%;user-select:none}
       img+img{position:absolute;width:22.222222%;filter:drop-shadow(1px 3px 3px #14050088)}
+      .fitting{position:absolute;pointer-events:none;width:22.222222%;aspect-ratio:1;top:25.61%;display:block}
+      .fitting b{display:block;position:absolute;inset:16%;background:var(--off) center/contain no-repeat}
+      .fitting b+b{background-image:var(--on);opacity:var(--glow)}
+      :host([type=turn]) .fitting b{inset:2%;background:var(--cap) center/contain no-repeat;transform:rotate(var(--angle))}
+      :host([type=turn]) .fitting b+b{display:none}
+      :host([data-error]) .fitting{display:none}
       :host([data-error]) i{aspect-ratio:2.3;background:#253345;border:2px solid currentColor;border-radius:999px}
       :host([data-error]) i:after{content:"";position:absolute;inset:10% auto 10% 5%;aspect-ratio:1;background:white;border-radius:50%}
       :host([data-error][checked]) i{background:#287665}
       :host([data-error][checked]) i:after{left:auto;right:5%}
       :host([data-error]) img{display:none}
       @media(forced-colors:active){button{border:1px solid ButtonText} button:focus-visible{outline-color:Highlight}}
-    </style><button type="button" part="control" role="switch"><i><img alt=""><img alt=""></i></button>`
+    </style><button type="button" part="control" role="switch"><i><img alt=""><img alt=""><span class="fitting" hidden><b></b><b></b></span></i></button>`
     this.btn = shadow.querySelector('button')
     ;[this.base, this.thumb] = shadow.querySelectorAll('img')
+    this.fitting=shadow.querySelector('.fitting')
     for (const image of [this.base, this.thumb]) image.onerror = () => this.setAttribute('data-error','image')
     this.btn.onclick = () => {
-      if (this.disabled) return
+      if (this.btn.disabled) return
       this.checked = !this.checked
       for (const type of ['input','change']) this.dispatchEvent(new Event(type,{bubbles:true, composed:true}))
     }
@@ -105,10 +386,24 @@ class KarakuriSwitch extends HTMLElement {
   set checked(value) { this.toggleAttribute('checked', !!value) }
   get disabled() { return this.hasAttribute('disabled') }
   set disabled(value) { this.toggleAttribute('disabled', !!value) }
+  get value() { return this.getAttribute('value') ?? 'on' }
+  set value(next) { this.setAttribute('value', String(next)) }
+  // Full travel in milliseconds. Partial reversals keep the current position.
+  get duration() {
+    const custom = Number(this.getAttribute('duration'))
+    if (Number.isFinite(custom) && custom > 0) return Math.min(10000,Math.max(100,Math.round(custom)))
+    const scene = this.closest('karakuri-stage')?.getAttribute('scene')
+    if (['peach','riding','bamboo','coach'].includes(scene)) return 1180
+    return scene === 'town' ? 1060 : scene ? 820 : this.getAttribute('type') === 'rack' ? 640 : 500
+  }
+  set duration(ms) { this.setAttribute('duration', String(ms)) }
+  formResetCallback() { this.checked = this.initial }
+  formDisabledCallback(state) { this.fieldDisabled = state; this.sync() }
   click() { this.btn.click() }
   focus(options) { this.btn.focus(options) }
   connectedCallback() {
-    upgrade(this, ['checked','disabled'])
+    this.initial ??= this.checked
+    upgrade(this, ['checked','disabled','value','duration'])
     this.sync()
     this.load()
     this.paint(+this.checked)
@@ -122,13 +417,21 @@ class KarakuriSwitch extends HTMLElement {
   sync() {
     this.btn.setAttribute('aria-label', this.getAttribute('label') || 'Switch')
     this.btn.setAttribute('aria-checked', String(this.checked))
-    this.btn.disabled = this.disabled
+    this.btn.disabled = this.disabled || !!this.fieldDisabled
+    this.api?.setFormValue(this.checked && !this.btn.disabled ? this.value : null)
   }
   load() {
-    this.rack = this.getAttribute('type') === 'rack'
-    const prefix = finish(this) + '-'
-    const base = asset(prefix + 'base' + Number(this.rack))
-    const thumb = asset(prefix + (this.rack ? 'cog0' : 'wood'))
+    const type=this.getAttribute('type')
+    this.rack = type === 'rack'
+    const files=switchFiles(type,finish(this))
+    const base=asset(files.base), thumb=asset(files.thumb)
+    const cap=this.fitting
+    cap.hidden=!files.off&&!files.cap
+    cap.style.display=cap.hidden?'none':'block'
+    for(const k of ['on','off','cap']) {
+      if(files[k])cap.style.setProperty('--'+k,'url("'+asset(files[k])+'")')
+      else cap.style.removeProperty('--'+k)
+    }
     if (this.base.src !== base || this.thumb.src !== thumb) {
       this.removeAttribute('data-error')
       this.base.src = base
@@ -141,6 +444,11 @@ class KarakuriSwitch extends HTMLElement {
     this.thumb.style.left = (210 + (t - .5) * travel) / 5.4 + '%'
     this.thumb.style.top = (this.rack ? 66 : 63) / 2.46 + '%'
     this.thumb.style.transform = 'rotate(' + (this.rack ? t : 0) + 'turn)'
+    if(!this.fitting.hidden){
+      this.fitting.style.left=this.thumb.style.left
+      this.fitting.style.setProperty('--glow',String(ease((t-.35)/.3)))
+      this.fitting.style.setProperty('--angle',(-60+120*ease((t-.28)/.72))+'deg')
+    }
     this.renderStory?.(t)
   }
   attributeChangedCallback(name, a, b) {
@@ -157,8 +465,7 @@ class KarakuriSwitch extends HTMLElement {
     const from = this.progress, to = +this.checked
     const stage = this.closest('karakuri-stage')
     if (reduced() || from === to) { this.paint(to); return }
-    const ms = stage?.getAttribute('scene') === 'town' ? 1060 : stage ? 820 : this.rack ? 640 : 500
-    const duration = ms * Math.max(.16, Math.abs(to - from))
+    const duration = this.duration * Math.max(.16, Math.abs(to - from))
     let start
     const step = now => {
       if (stage && this.renderStory && !stage.hasAttribute('data-ready') && !stage.hasAttribute('data-error')) {
@@ -182,9 +489,11 @@ const storyArt = {
   town: [0, 0, 1536, 928], port: [0, 0, 1254, 620], air: [0, 680, 1254, 485],
   garden: [247, 790, 1007, 349], fair: [0, 0, 1254, 1150], sky: [0, 30, 1254, 1146],
   mill: [0, 0, 1254, 569], wind: [0, 565, 1254, 689],
-  train: [0, 0, 1254, 608], cuckoo: [0, 575, 1254, 668]
+  train: [0, 0, 1254, 608], cuckoo: [0, 575, 1254, 668],
+  riding: [], bamboo: [], peach: [], coach: []
 };
 function storyFiles(mode, theme) {
+  if (Object.hasOwn(fables, mode)) return taleFiles(mode, theme);
   const files = { art: 'story-' + mode, sky: 'backdrop-' + mode };
   const teeth = { town: [10, 12, 18], mill: [10, 12, 18], wind: [10, 18], cuckoo: [12, 18] };
   for (const n of teeth[mode] || [])
@@ -218,8 +527,10 @@ class Story extends HTMLElement {
     this.el = el;
     const shadow = this.shadowRoot || this.attachShadow({ mode: 'open' });
     const town = mode === 'town';
-    const render = {town:village,port:voyage,air:voyage,garden,fair,sky:astro,mill,wind,train,cuckoo}[mode];
-    const mechanical = town || ['mill','wind','train','cuckoo'].includes(mode);
+    const tale = Object.hasOwn(fables, mode);
+    const render = tale ? t => fables[mode](illustration, t) :
+      {town:village,port:voyage,air:voyage,garden,fair,sky:astro,mill,wind,train,cuckoo}[mode];
+    const mechanical = tale || town || ['mill','wind','train','cuckoo'].includes(mode);
     const [cropX, cropY, cropW, cropH] = storyArt[mode];
     shadow.innerHTML = `<style>
 :host{display:block;position:relative;aspect-ratio:680/500;isolation:isolate;overflow:clip;border-radius:inherit;background:#171514}
@@ -240,6 +551,7 @@ canvas:last-child{z-index:2}:host([hidden]){display:none}
     });
     const names = storyFiles(mode, finish(el));
     const { art, sky: backdrop, pin: pinArt, ...gears } = Object.fromEntries(Object.entries(names).map(([id, name]) => [id, load(name)]));
+    const illustration = tale ? painter(c, gears, finish(el)) : null;
     sky.style.backgroundImage = 'url("' + backdrop.src + '")';
     function pic(x, y, w, h, dx, dy, dw, dh) {
       const sx = art.naturalWidth / cropW, sy = art.naturalHeight / cropH;
@@ -492,7 +804,8 @@ canvas:last-child{z-index:2}:host([hidden]){display:none}
         c.translate(50 + 472 * u, 98 + 9 * u - 59 * Math.sin(Math.PI * u) + 12 * Math.sin(u * tau * 2));
         c.scale(ease(u * 6), ease(u * 6));
         c.rotate(.19 * Math.cos(u * tau * 2));
-        c.scale(-1, 1);
+        // The original illustration faces right. Turn back with the return journey.
+        if (!el.checked && t < 1) c.scale(-1, 1);
         pic(915, 797, 339, 327, -32, -30, 64, 60);
         c.restore();
       }
@@ -719,98 +1032,6 @@ canvas:last-child{z-index:2}:host([hidden]){display:none}
 }
 define('karakuri-stage', Story);
 
-/* @part mechanics */
-// Logical pixels. The 18, 12 and 10 tooth wheels all share a 5.25-unit module.
-// Angles are in radians. Positive rotation is clockwise in canvas coordinates.
-const pitchRadius = teeth => 2.625 * teeth
-function follower(angle, driver, driven, line = 0) {
-  // A tooth on the driver faces a gap on its neighbour, also on a moving arm.
-  return line + Math.PI + (driver * (line - angle) - Math.PI) / driven
-}
-function trainAngles(teeth, first) {
-  const angles = [first]
-  for (let i = 1; i < teeth.length; i++) {
-    angles.push(follower(angles[i - 1], teeth[i - 1], teeth[i]))
-  }
-  return angles
-}
-function trainCentres(teeth, start, scale) {
-  const centres = [start]
-  for (let i = 1; i < teeth.length; i++) {
-    centres.push(centres[i-1] + (teeth[i - 1] + teeth[i]) * scale * 2.625)
-  }
-  return centres
-}
-function crank(x, y, radius, angle) {
-  return [x + radius * Math.cos(angle), y + radius * Math.sin(angle)]
-}
-function sliderHeight(crankX, crankY, axis, length) {
-  return crankY - Math.sqrt(length ** 2 - (crankX - axis) ** 2)
-}
-const sweep = (p, a, b) => ease((p-a)/(b-a))
-const palettes = {
-  gold: ['#4e240d','#c48933','#fff3ae','#dba34e','#6c3c16'],
-  silver: ['#21303e','#8995a0','#ffffff','#c7d6e5','#354255'],
-  copper: ['#52241b','#cd6e4b','#ffe1bd','#e79470','#763125'],
-  maple: ['#63391b','#cb8950','#ffe2b1','#dba164','#73411b'],
-  walnut: ['#311509','#82472c','#f0bc80','#965133','#452111']
-}
-function painter(c, images, material) {
-  const colors = palettes[material]
-  function sprite(key, x, y, w, h, angle = 0, pivotX = .5, pivotY = .5) {
-    const img = images[key]
-    c.save()
-    c.translate(x, y)
-    c.rotate(angle)
-    c.drawImage(img, -w*pivotX, -h*pivotY, w, h)
-    c.restore()
-  }
-  function metal(a, b, x, y, stops = colors) {
-    const gradient = c.createLinearGradient(a,b,x,y)
-    stops.forEach((v,i) => gradient.addColorStop(i/(stops.length - 1),v))
-    return gradient
-  }
-  function dot(x, y, r, fill) {
-    c.beginPath()
-    c.arc(x,y,r,0,tau)
-    c.fillStyle = fill
-    c.fill()
-  }
-  function halo(x, y, r, alpha, rgb='255,198,100') {
-    if (alpha <= 0) return
-    const gradient = c.createRadialGradient(x,y,0,x,y,r)
-    gradient.addColorStop(0,'rgba('+rgb+','+alpha+')')
-    gradient.addColorStop(1,'rgba('+rgb+',0)')
-    c.fillStyle = gradient
-    c.fillRect(x-r,y-r,2*r,2*r)
-  }
-  function bar(x, y, x2, y2, width, stops = colors) {
-    c.save()
-    c.translate(x,y)
-    c.rotate(Math.atan2(y2-y,x2-x))
-    const length = Math.hypot(x2-x,y2-y)
-    c.fillStyle = metal(0,-width/2,0,width/2,stops)
-    c.beginPath()
-    c.roundRect(-width/2,-width/2,length+width,width,width/2)
-    c.fill()
-    c.restore()
-  }
-  function pin(x, y, radius, angle = 0) {
-    dot(x,y,radius+1,'#321503')
-    sprite('screw',x,y,2.16*radius,2.16*radius,angle)
-  }
-  function gear(n, x, y, a, scale=1) {
-    const w = 120*scale
-    c.save()
-    c.shadowColor = '#130906a8'
-    c.shadowBlur = 5*scale
-    c.shadowOffsetY = 3*scale
-    sprite('cog'+n,x,y,w,w,a)
-    c.restore()
-  }
-  return { c, sprite, metal, dot, halo, bar, pin, gear, colors }
-}
-
 /* @part loaders */
 // The scenery is static. Each pose is a function of progress, not a video or timer.
 // End motion runs once at completion. Unknown work uses a separate, seamless cycle.
@@ -818,13 +1039,15 @@ const loaderArt = {
   factory: ['beam','crane','screw','cog12','cog18'],
   spring: ['disk','plinth','key','wing','songbird','screw','cog12','cog18'],
   railway: ['bridge','engine','driver','screw'],
-  watch: ['disk','dial','rim','screw','plinth','cog10','cog12','cog18']
+  watch: ['disk','dial','rim','screw','plinth','cog10','cog12','cog18'],
+  mesh: ['screw','cog12','cog18'], gauge: ['screw']
 }
 function loaderFiles(name, theme) {
   const names = ['factory','bird','train','watch']
-  const sky = 'sky-' + names[Object.keys(loaderArt).indexOf(name)]
+  const sky = names[Object.keys(loaderArt).indexOf(name)]
+  const backing=sky?{sky:'sky-'+sky}:{grain:theme+'-grain'}
   const hardware = ['screw','key','plinth','rim','driver','beam','crane']
-  return { sky, ...Object.fromEntries(loaderArt[name].map(id =>
+  return { ...backing, ...Object.fromEntries(loaderArt[name].map(id =>
     [id, id.startsWith('cog') || (theme!=='gold' && hardware.includes(id)) ? theme+'-'+id : id])) }
 }
 
@@ -1069,7 +1292,40 @@ function watchScene(draw, t, done, loop) {
   if(screw)pin(x,y-(1-screw)*233,15-3*screw,6*Math.PI*sweep(t,.865,1))
   if(done>0)halo(351,166,29,.46*Math.sin(Math.PI*done))
 }
-const scenes = { factory:factoryScene, spring:springScene, railway:railwayScene, watch:watchScene }
+// Two compact loading indicators for inline work in a dialog or a toolbar.
+function instrumentStrip(d,mesh,t,done,loop){
+  const {c,pin,gear,bar,metal,colors}=d
+  c.fillStyle=metal(0,0,690,270)
+  c.fillRect(0,0,720,240)
+  if(d.texture)c.drawImage(d.texture,0,0,720,240)
+  c.fillStyle='#181818'
+  c.beginPath();c.roundRect(12,12,696,216,31);c.fill()
+  if(mesh){
+    const s=1.34,y=91,x=316
+    const turn=tau*(loop==null?t*1.4+done*.6:2*loop)
+    const right=x+78.75*s
+    gear(18,x,y,turn,s)
+    gear(12,right,y,follower(turn,18,12),s)
+    pin(x,y,13,turn)
+    pin(right,y,11,follower(turn,18,12))
+    for(const sign of [-1,1]){
+      const dx=sign<0?213:505
+      for(let i=0;i<3;i++)bar(dx+sign*(i*22),74,dx+sign*(i*22),108,5)
+    }
+  }else{
+    const x=360,y=156
+    const arc = i=>Math.PI*(1.15+.7*i)
+    const pos=loop==null?t:.5-.5*Math.cos(tau*loop)
+    for(let n=0;n<=24;n++){
+      const dir=arc(n/24)
+      bar(...crank(x,y,123,dir),...crank(x,y,n%4?110:98,dir),n%4?2:6,n/24<=pos?colors:['#6e6460','#887b70'])
+    }
+    bar(x,y,...crank(x,y,94,arc(pos)),6,['#cb4b29','#ffe7c6','#c14728'])
+    pin(x,y,13,arc(pos))
+  }
+}
+const scenes = { factory:factoryScene, spring:springScene, railway:railwayScene, watch:watchScene,
+  mesh:(d,...args)=>instrumentStrip(d,true,...args),gauge:(d,...args)=>instrumentStrip(d,false,...args) }
 
 /* @part progress */
 class KarakuriLoader extends HTMLElement {
@@ -1090,6 +1346,10 @@ class KarakuriLoader extends HTMLElement {
         font-size:clamp(12px,3.25cqw,19px);letter-spacing:.02em}
       .label {min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
       .value {font-variant-numeric:tabular-nums}
+      .small canvas {aspect-ratio:3/1}
+      .small .plate {padding:1% 6% 3.2%;background:none}
+      .small .track {margin:1.2% 0 0}
+      .small .line {font-size:clamp(11px,3.1cqw,17px)}
       .track {overflow:hidden;position:relative;height:clamp(3px,.9cqw,6px);margin:2.2% 0 0;
         display:block;border-radius:100px;background:#ffffff3b}
       .fill {display:block;position:absolute;inset:0;background:var(--karakuri-accent,var(--metal,#f6c776));
@@ -1188,18 +1448,20 @@ class KarakuriLoader extends HTMLElement {
     this.removeAttribute('data-error')
     this.drawer=null
     this.stageEl.style.setProperty('--metal',palettes[theme][2])
-    this.canvas.style.backgroundImage='url("'+images.sky.src+'")'
+    this.stageEl.classList.toggle('small',!images.sky)
+    this.canvas.style.backgroundImage=images.sky?'url("'+images.sky.src+'")':'none'
     this.schedule()
     try {
       await Promise.all(Object.values(images).map(img=>img.decode()))
       if (version!==this.version||!this.isConnected) return
       const dpi=Math.min(2,Math.max(1,Math.ceil(this.clientWidth*(window.devicePixelRatio||1)/720)))
       this.canvas.width=720*dpi
-      this.canvas.height=420*dpi
+      this.canvas.height=(images.sky?420:240)*dpi
       const c=this.canvas.getContext('2d')
       c.scale(dpi,dpi)
       c.imageSmoothingQuality='high'
       this.drawer=painter(c,images,theme)
+      this.drawer.texture=images.grain
       this.setAttribute('data-ready','')
       this.schedule()
     } catch {
@@ -1250,6 +1512,8 @@ define('karakuri-loader',KarakuriLoader)
 // Momentary actions. The host application owns the actual action and its result.
 function buttonFiles(scene, theme) {
   const prefix=theme==='gold' ? '' : theme+'-'
+  if(scene==='press')return {plate:prefix+'plate',stud:theme==='gold'?'stud':theme+'-wood'}
+  if(scene==='windup')return {plate:prefix+'plate',screw:prefix+'screw',cog18:theme+'-cog18',cog12:theme+'-cog12'}
   return scene==='letter'
     ? { plate:prefix+'plate', letter:'letter', screw:prefix+'screw' }
     : { plate:prefix+'plate', lens:prefix+'lens' }
@@ -1310,7 +1574,7 @@ class KarakuriButton extends HTMLElement {
   constructor(){
     super()
     this.attachShadow({mode:'open'}).innerHTML=`<style>
-      :host{display:inline-block;vertical-align:middle;width:260px;max-width:100%;container-type:inline-size}
+      :host{display:inline-block;min-width:0;vertical-align:middle;width:min(260px,100%);max-width:100%;container-type:inline-size}
       :host([hidden]){display:none}
       button{position:relative;display:block;width:100%;aspect-ratio:640/140;min-height:44px;
         color:var(--karakuri-ink,#fff6db);padding:0;margin:0;border:0;background:transparent;
@@ -1355,13 +1619,15 @@ class KarakuriButton extends HTMLElement {
   }
   sync(){
     this.control.disabled=this.disabled
-    this.caption.textContent=this.getAttribute('label')||(this.getAttribute('scene')==='letter'?'Send':'Capture')
+    const labels={letter:'Send',press:'Confirm',windup:'Start'}
+    this.caption.textContent=this.getAttribute('label')||(Object.hasOwn(labels,this.getAttribute('scene'))?labels[this.getAttribute('scene')]:'Capture')
   }
   async prepare(){
     const version=++this.version
     cancelAnimationFrame(this.frame)
     const theme=finish(this)
-    this.scene=this.getAttribute('scene')==='letter'?'letter':'camera'
+    const name=this.getAttribute('scene')
+    this.scene=['letter','press','windup'].includes(name)?name:'camera'
     const files=buttonFiles(this.scene,theme)
     const images=Object.fromEntries(Object.entries(files).map(([k,n])=>[k,load(n)]))
     this.removeAttribute('data-error')
@@ -1393,19 +1659,842 @@ class KarakuriButton extends HTMLElement {
   paint(t){
     this.c.clearRect(0,0,640,140)
     this.draw.sprite('plate',320,70,640,140)
-    if(this.scene==='letter')post(this.draw,t)
+    if(this.scene==='press'){
+      const depth=Math.sin(Math.PI*sweep(t,0,.85))
+      const size=95-14*depth
+      this.draw.dot(114,70,49,'#0c0b0a')
+      this.draw.halo(114,70,76,.9*depth)
+      this.draw.sprite('stud',114,68+5*depth,size,size,0)
+    }else if(this.scene==='windup'){
+      const scale=.81, angle=tau*ease(t)
+      const {gear,pin}=this.draw, right=95+78.75*scale
+      gear(18,95,70,angle,scale)
+      gear(12,right,70,follower(angle,18,12),scale)
+      pin(95,70,8,angle)
+      pin(right,70,6,follower(angle,18,12))
+    }else if(this.scene==='letter')post(this.draw,t)
     else shutter(this.draw,t)
   }
 }
 define('karakuri-button',KarakuriButton)
+
+/* @part instrument */
+// Shared hardware for compact controls. Components keep native interactive
+// descendants and native focus behavior, including form reset and field values.
+const instrumentScenes = {
+  contact: ['lever','rocker','rotary','pull'],
+  check: ['bolt','flag'],
+  choice: ['bank','selector'],
+  slider: ['fader','dial'],
+  stepper: ['drum','vernier'],
+  disclosure: ['lock','hinge'],
+  tabs: ['rail','keybank'],
+  pager: ['roller','folio'],
+  rating: ['wheels','gems']
+}
+function controlFiles(kind, scene, theme) {
+  const names = {
+    lever:['ruby','emerald'],rocker:['ruby','emerald'],rotary:['knob'],pull:['emerald'],
+    bolt:[],flag:[],bank:[],selector:['knob'],fader:[],dial:['knob'],
+    drum:[],vernier:[],lock:[],hinge:[],rail:[],keybank:[],roller:[],folio:[],wheels:[],gems:['ruby']
+  }
+  const files = {screw:theme==='gold'?'screw':theme+'-screw'}
+  const id=instrumentScenes[kind].includes(scene)?scene:instrumentScenes[kind][0]
+  for(const n of names[id])files[n]=n
+  files.grain=theme+'-grain'
+  if(['pull','flag','fader','vernier','lock','rail','roller','wheels'].includes(id))files.pinion=theme+'-cog12'
+  return files
+}
+const hardwareCSS=`
+  :host{display:inline-block;vertical-align:middle;min-width:0;max-width:100%;width:min(var(--size,260px),100%);
+    color:var(--karakuri-text,#302722);font:600 15px/1.5 system-ui,sans-serif;letter-spacing:0;direction:ltr}
+  :host([hidden]),[hidden]{display:none!important}
+  *{box-sizing:border-box}
+  :host([disabled]),:host(:disabled){opacity:.52}
+  button,input,summary{font:inherit;touch-action:manipulation;cursor:pointer}
+  button{display:block;padding:0;border:0;background:none;color:inherit}
+  button:disabled,input:disabled{cursor:default}
+  :is(button,summary,input):focus-visible,.target:has(input:focus-visible){outline:3px solid #1881bb;outline-offset:4px}
+  .face{background:var(--finish);box-shadow:inset 0 1px 1px #ffffff90,inset 0 -2px 2px #15060078,0 2px 0 var(--edge),0 4px 7px #17090332;position:relative}
+  .well{background:linear-gradient(#181513,#302c28);color:#fff8e8;box-shadow:inset 0 2px 4px #090706bb,0 1px #fff6}
+  .pin{background:var(--screw) center/contain no-repeat;width:11px;height:11px;display:block;flex:none}
+  .axle{display:block;position:absolute;inset:0;background:var(--pinion) center/contain no-repeat}
+  .knob{background:var(--knob) center/contain no-repeat;display:block;position:absolute;inset:5%;filter:drop-shadow(0 3px 2px #10090077)}
+  .led{display:block;background:var(--emerald) center/contain no-repeat;width:14px;height:14px;filter:brightness(.28) saturate(.45)}
+  .active .led{filter:brightness(1.2) drop-shadow(0 0 4px #37d957)}
+  .cut{display:block;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .ring{border-radius:50%;position:relative}
+  .mono{font:700 13px/1.2 ui-monospace,monospace;letter-spacing:.04em}
+  .under{position:absolute;inset:0;z-index:3;width:100%;height:100%;margin:0;opacity:0}
+  .metal{background:var(--finish);box-shadow:inset 0 1px 1px #fffc, inset 0 -2px 3px #0006}
+  @media(prefers-reduced-motion:reduce){*,*::after,*::before{transition:none!important;animation:none!important}}
+  @media(forced-colors:active){.well,.face{outline:1px solid ButtonText}.knob,.led,.pin,.axle{forced-color-adjust:none}}
+`
+class Instrument extends HTMLElement {
+  static formAssociated=true
+  static observedAttributes=['scene','theme','label','value','name','checked','disabled','min','max','step','options','open']
+  constructor(){
+    super()
+    this.attachShadow({mode:'open'})
+    this.api=this.attachInternals?.()
+    this.version=0
+  }
+  connectedCallback(){
+    this.kind=this.localName.slice('karakuri-'.length)
+    this.initial??={checked:this.checked, value:this.getAttribute('value')}
+    upgrade(this,['min','max','step','value','checked','disabled','open'])
+    this.init()
+  }
+  disconnectedCallback(){
+    this.version++
+    this.measure?.disconnect()
+  }
+  rolling(track,distance){
+    // The wheel travels on its pitch circle. Lengths are CSS pixels.
+    const update=()=>{
+      const degrees=distance(track.clientWidth)*360/(Math.PI*track.querySelector('.axle').offsetWidth*63/120)
+      if(Number.isFinite(degrees))this.container.style.setProperty('--travel',degrees+'deg')
+    }
+    update()
+    this.measure=new ResizeObserver(update)
+    this.measure.observe(track)
+  }
+  attributeChangedCallback(key,prev,next){
+    if(!this.isConnected||prev===next||!this.container)return
+    if(key==='scene'||key==='options')this.init()
+    else if(key==='theme'){this.finish();this.sync()}
+    else this.sync()
+  }
+  get disabled(){return this.hasAttribute('disabled')}
+  set disabled(disabled){this.toggleAttribute('disabled',!!disabled)}
+  get inactive(){return this.disabled||this.fieldDisabled}
+  get checked(){return this.hasAttribute('checked')}
+  set checked(value){this.toggleAttribute('checked',Boolean(value))}
+  get value(){return this.getAttribute('value')??'on'}
+  set value(next){this.setAttribute('value',String(next))}
+  get label(){return this.getAttribute('label')||this.fallback}
+  get $(){return s=>this.shadowRoot.querySelector(s)}
+  init(){
+    this.measure?.disconnect()
+    const options=instrumentScenes[this.kind],id=this.getAttribute('scene')
+    this.scene=options.includes(id)?id:options[0]
+    const {css,view,label}=this.design()
+    this.fallback=label
+    this.shadowRoot.innerHTML='<style>'+hardwareCSS+css+'</style><div class="unit '+this.scene+'">'+view+'</div>'
+    this.container=this.$('.unit')
+    this.bind()
+    this.finish()
+    this.sync()
+  }
+  async finish(){
+    const index=++this.version
+    const theme=finish(this)
+    const [edge,main,bright]=palettes[theme]
+    const names=controlFiles(this.kind,this.scene,theme)
+    const css=this.container.style
+    for(const [k,v] of Object.entries(names))css.setProperty('--'+k,'url("'+asset(v)+'")')
+    css.setProperty('--edge',edge)
+    css.setProperty('--light',bright)
+    css.setProperty('--tint',main)
+    css.setProperty('--finish','var(--grain) center / cover')
+    this.removeAttribute('data-ready')
+    this.removeAttribute('data-error')
+    try{
+      await Promise.all(Object.values(names).map(n=>load(n).decode()))
+      if(index===this.version)this.setAttribute('data-ready','')
+    }catch{if(index===this.version)this.setAttribute('data-error','image')}
+  }
+  get focusTarget(){return this.$('input:checked')||this.$('button:enabled,input,summary')}
+  focus(opts){this.focusTarget?.focus(opts)}
+  click(){if(!this.inactive)this.focusTarget?.click()}
+  emit(type){this.dispatchEvent(new Event(type,{bubbles:true,composed:true}))}
+  commit(){this.emit('input');this.emit('change')}
+  sync(){
+    const off=!!this.inactive
+    this.shadowRoot.querySelectorAll('button,input').forEach(el=>el.disabled=off)
+    this.container.classList.toggle('active',this.checked)
+    const label=this.$('[data-label]')
+    if(label)label.textContent=this.label
+    this.render()
+    const check=this.kind==='contact'||this.kind==='check'
+    const ignored=off||['disclosure','pager','tabs'].includes(this.kind)||(this.kind==='rating'&&!this.value)
+    this.api?.setFormValue(ignored?null:check?(this.checked?this.value:null):String(this.value))
+  }
+  formDisabledCallback(state){this.fieldDisabled=state;if(this.container)this.sync()}
+  formResetCallback(){
+    this.checked=this.initial.checked
+    if(this.initial.value==null)this.removeAttribute('value')
+    else this.value=this.initial.value
+    if(this.container)this.sync()
+  }
+}
+
+/* @part contact */
+class KarakuriContact extends Instrument {
+  design(){
+    const shapes={
+      lever:'<i class="gate well"><b class="shaft metal"></b><u></u></i>',
+      rocker:'<i class="well mount"><b class="rock"><u>Ⅰ</u><u>○</u></b></i>',
+      rotary:'<i class="dial well ring"><b class="knob"></b></i>',
+      pull:'<i class="sleeve well ring"><b class="axle"></b><u class="pin"></u></i><i class="chain"><b class="metal"></b></i>'
+    }
+    const view=`<button part="control" type="button" role="switch">
+      <span aria-hidden="true" class="case face"><i class="pin"></i><i class="pin"></i>
+      <i class="led"></i>${shapes[this.scene]}<b class="mono read"></b></span></button>`
+    const css=`
+      :host{--size:122px}
+      button{margin:auto;max-width:100%;border-radius:16px;display:flex;flex-direction:column;align-items:center}
+      .case{display:grid;place-items:center;width:110px;height:114px;border-radius:19px;isolation:isolate}
+      .case>.pin{position:absolute;top:9px;left:9px}
+      .case>.pin+.pin{top:auto;left:auto;bottom:9px;right:9px;transform:rotate(-24deg)}
+      .led{position:absolute;top:6px;left:calc(50% - 7px)}
+      .read{font-size:11px;position:absolute;bottom:7px;color:#fff4de;background:#241f1d;
+        border-radius:5px;line-height:16px;width:37px;letter-spacing:.09em}
+      .active .read{color:#9affba}
+      .gate{display:block;height:64px;width:32px;border:3px solid #2d2523;border-radius:24px;position:relative}
+      .shaft{display:block;width:14px;height:34px;border-radius:8px;position:absolute;left:6px;top:22px;
+        transform-origin:50% 7px;transform:perspective(160px) rotateX(33deg);
+        transition:transform .29s cubic-bezier(.35,.01,.29,1.2)}
+      .active .shaft{transform:perspective(160px) rotateX(147deg)}
+      .shaft::before{content:"";position:absolute;left:-4px;top:-4px;width:22px;height:22px;
+        background:radial-gradient(circle at 40% 28%,#fdfbf3,#aaa29a 26%,#100c0a 70%);border-radius:50%}
+      .gate u{position:absolute;top:11px;left:-5px;width:36px;height:36px;
+        background:var(--ruby) center/contain no-repeat;filter:drop-shadow(0 3px 3px #0005);
+        transform:translateY(21px);transition:transform .29s cubic-bezier(.35,.01,.29,1.2)}
+      .active .gate u{transform:translateY(-21px)}
+      .lever .read{right:8px;bottom:33px;font-size:10px;width:27px}
+      .mount{display:grid;position:relative;place-items:center;border-radius:8px;width:54px;height:65px;perspective:120px}
+      .rock{display:flex;background:linear-gradient(#4d4644,#262324 67%,#100e0d);
+        flex-direction:column;align-items:center;justify-content:space-around;line-height:1;font-style:normal;
+        width:46px;height:62px;border-radius:6px;color:#fff4de;text-shadow:0 1px 2px #120e0b;
+        box-shadow:inset 0 2px 2px #ffffff6b,0 6px 5px #0008;transition:transform .25s,box-shadow .25s;
+        transform:rotateX(-24deg)}
+      .active .rock{transform:rotateX(24deg);box-shadow:inset 0 -1px 2px #ffffff56,0 -5px 5px #0007}
+      .rock u{text-decoration:none;font:600 15px/1 system-ui}
+      .rotary .led{display:none}
+      .dial{width:70px;height:70px;margin-bottom:9px}
+      .dial::before,.dial::after{position:absolute;content:"";background:#32261e;top:1px;left:4px;
+        width:3px;height:8px;border-radius:4px;transform:rotate(-40deg)}
+      .dial::after{left:auto;right:4px;transform:rotate(40deg)}
+      .knob{transform:rotate(-42deg);transition:transform .32s cubic-bezier(.45,.01,.08,1.1)}
+      .active .knob{transform:rotate(42deg)}
+      .pull .case{height:90px}
+      .pull button{padding-bottom:53px}
+      .pull .read{bottom:11px;left:7px;width:31px}
+      .pull .led{left:14px;top:38px}
+      .sleeve{position:absolute;display:grid;place-items:center;width:57px;height:57px;left:37px;top:15px}
+      .sleeve .axle{inset:-27%}
+      .sleeve .pin{z-index:1}
+      .chain{display:block;position:absolute;height:78px;top:47px;left:87px;width:4px;
+        background:repeating-linear-gradient(to bottom,#59402c 0 1px,#f4dfaa 1px 3px,#6b5131 3px 4px);
+        z-index:-1;transform-origin:top}
+      .chain b{display:block;position:absolute;width:19px;height:23px;bottom:-10px;left:-7px;border-radius:9px 9px 13px 13px}
+      .active .chain{transform:translateY(-9px)}
+      .active .axle{transform:rotate(-24deg)}
+      @media(forced-colors:active){.read{color:ButtonText}}
+    `
+    return {view,css,label:'Power'}
+  }
+  bind(){
+    this.btn=this.$('button')
+    this.btn.onclick=()=>{
+      if(this.inactive)return
+      this.checked=!this.checked
+      this.commit()
+      if(this.scene==='pull'&&!reduced()){
+        const y=this.checked?0:-9, z=this.checked?-9:0
+        for(const [id,move] of [['.chain',v=>'translateY('+v+'px)'],['.axle',v=>'rotate('+(v*8/3)+'deg)']]){
+          this.$(id).animate([y,14,z-2,z].map(v=>({transform:move(v)})),{duration:460,easing:'ease-in-out'})
+        }
+      }
+    }
+  }
+  render(){
+    this.btn.setAttribute('aria-label',this.label)
+    this.btn.setAttribute('aria-checked',String(this.checked))
+    this.$('.read').textContent=this.checked?'ON':'OFF'
+  }
+}
+define('karakuri-contact',KarakuriContact)
+
+/* @part choose */
+class KarakuriCheck extends Instrument {
+  design(){
+    const view=`<label class="target"><input type="checkbox" class="under">
+      <i class="face" aria-hidden="true"><b class="well"><span class="tick"></span></b>
+      ${this.scene==='flag'?'<span class="axle"></span>':'<span class="pin"></span>'}</i>
+      <span data-label></span></label>`
+    const css=`
+      .target{display:flex;align-items:center;gap:14px;position:relative;min-height:56px;border-radius:10px;text-align:start}
+      i{flex:none;display:grid;width:51px;height:51px;border-radius:12px;place-items:center}
+      b{display:grid;place-items:center;width:36px;height:36px;overflow:hidden;border-radius:7px;position:relative}
+      .tick{position:relative;display:grid;place-items:center;width:100%;height:100%;transform:translateY(105%);background:#215945;
+        transition:transform .28s cubic-bezier(.2,.7,.2,1)}
+      .tick::after{content:"";width:18px;height:9px;border:solid #fff9e8;border-width:0 0 4px 4px;
+        transform:translateY(-2px) rotate(-45deg)}
+      .active .tick{transform:translateY(0)}
+      .axle{inset:auto -11px -8px auto;width:37px;height:37px;transition:transform .28s cubic-bezier(.2,.7,.2,1)}
+      .active .axle{transform:rotate(-212deg)}
+      .bolt .tick{transform:translateX(-105%)}
+      .bolt.active .tick{transform:translateX(0)}
+      .pin{position:absolute;bottom:-2px;left:1px;transition:transform .29s}
+      .active .pin{transform:translateX(38px) rotate(180deg)}
+      [data-label]{min-width:0;overflow-wrap:anywhere}
+      @media(forced-colors:active){.tick::after{border-color:ButtonText}}
+    `
+    return {view,css,label:'Select'}
+  }
+  bind(){
+    this.box=this.$('input')
+    this.box.addEventListener('input',e=>{
+      e.stopPropagation()
+      this.checked=this.box.checked
+      this.emit('input')
+    })
+    this.box.addEventListener('change',e=>{e.stopPropagation();this.emit('change')})
+  }
+  render(){this.box.checked=this.checked}
+}
+define('karakuri-check',KarakuriCheck)
+
+class KarakuriChoice extends Instrument {
+  get options(){
+    const list=(this.getAttribute('options')||'').split('|').map(s=>s.trim()).filter(Boolean)
+    return list.length===3 ? list : ['I','II','III']
+  }
+  get value(){
+    const v=Number(this.getAttribute('value'))
+    return Number.isInteger(v)&&v>=0&&v<=2?v:0
+  }
+  set value(n){this.setAttribute('value',String(n))}
+  design(){
+    const buttons=this.options.map((_,i)=>`<label class="target"><input class="under" type="radio" name="position" value="${i}"><span class="cut"></span></label>`)
+    const view=`<div class="rack face" role="radiogroup"><div class="well">
+      ${buttons.join('')}</div>${this.scene==='selector'?'<div class="dial ring well"><i class="knob"></i></div>':''}</div>`
+    const css=`
+      :host{--size:288px}
+      .rack{border-radius:18px;padding:9px}
+      .rack>.well:first-child{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));padding:4px;border-radius:11px;gap:3px;position:relative}
+      .target{position:relative;text-align:center;cursor:pointer;border-radius:7px;display:grid;align-items:center;
+        min-height:44px;padding:4px 3px;transition:background-color .2s,box-shadow .2s,transform .2s}
+      .bank .target{box-shadow:inset 0 1px #ffffff42,0 2px 2px #000; background:linear-gradient(#524d47,#2e2b27)}
+      .cut{font:inherit;font-size:14px}
+      .target:has(:checked){color:#fff7e2;background:#205647;box-shadow:inset 0 3px 5px #0007;transform:translateY(1px)}
+      .target:has(:checked)::after{content:"";position:absolute;bottom:5px;left:42%;width:16%;height:2px;border-radius:6px;background:var(--light)}
+      .selector .rack{padding:8px 10px 13px;border-radius:23px}
+      .selector .target{border-radius:7px}
+      .dial{width:82px;height:82px;margin:10px auto 0;cursor:ew-resize;touch-action:pan-y}
+      .knob{transform:rotate(var(--angle));transition:transform .36s cubic-bezier(.3,.75,.24,1.13)}
+      @media(forced-colors:active){.target:has(:checked){outline:2px solid Highlight}}
+    `
+    return {css,view,label:'Mode'}
+  }
+  bind(){
+    this.boxes=Array.from(this.shadowRoot.querySelectorAll('input'))
+    const options=this.options
+    for(const [i,box] of this.boxes.entries()){
+      box.nextElementSibling.textContent=options[i]
+      box.title=options[i]
+      box.addEventListener('input',e=>{e.stopPropagation();if(box.checked){this.value=i;this.emit('input')}})
+      box.addEventListener('change',e=>{e.stopPropagation();this.emit('change')})
+    }
+    const dial=this.$('.dial')
+    if(dial){
+      let anchor
+      dial.onpointerdown=e=>{
+        if(this.inactive||e.button!==0)return
+        anchor={x:e.clientX,n:this.value}
+        dial.setPointerCapture(e.pointerId)
+        this.focus()
+      }
+      dial.onpointercancel=()=>{anchor=null}
+      dial.onpointerup=e=>{
+        if(!anchor||this.inactive)return
+        const dx=e.clientX-anchor.x
+        const n=Math.abs(dx)<6?(anchor.n+1)%3:Math.min(2,Math.max(0,anchor.n+Math.sign(dx)))
+        anchor=null
+        if(n!==this.value){this.value=n;this.focus();this.commit()}
+      }
+    }
+  }
+  render(){
+    this.$('[role]').setAttribute('aria-label',this.label)
+    this.boxes.forEach((input,i)=>input.checked=i===this.value)
+    this.container.style.setProperty('--angle',(this.value-1)*55+'deg')
+  }
+}
+define('karakuri-choice',KarakuriChoice)
+
+/* @part adjust */
+class NumericInstrument extends Instrument {
+  set min(n){this.setAttribute('min',String(n))}
+  set max(n){this.setAttribute('max',String(n))}
+  set step(n){this.setAttribute('step',String(n))}
+  get min(){
+    const n=Number(this.getAttribute('min'))
+    return Number.isFinite(n)?n:0
+  }
+  get max(){
+    const n=Number(this.getAttribute('max'))
+    return this.hasAttribute('max')&&Number.isFinite(n)&&n>this.min?n:this.min+100
+  }
+  get step(){
+    const n=Number(this.getAttribute('step'))
+    return Number.isFinite(n)&&n>0?n:1
+  }
+  get value(){
+    const n=Number(this.getAttribute('value'))
+    const q=Number.isFinite(n)&&this.hasAttribute('value')?n:this.min
+    const ticks=Math.min(Math.round((q-this.min)/this.step),Math.floor((this.max-this.min)/this.step+1e-9))
+    // Round on the declared decimal grid. Significant figures alone keep
+    // cancellation noise at zero, e.g. -1.2 + 12 * 0.1.
+    const places=n=>{
+      const [mantissa,exponent='0']=String(n).split('e')
+      return (mantissa.split('.')[1]?.length||0)-Number(exponent)
+    }
+    const digits=Math.max(0,places(this.min),places(this.step))
+    const aligned=this.min+Math.max(0,ticks)*this.step
+    return Number(digits<=100?aligned.toFixed(digits):aligned.toPrecision(12))
+  }
+  set value(n){this.setAttribute('value',String(n))}
+  get fraction(){return clamp((this.value-this.min)/(this.max-this.min))}
+}
+class KarakuriSlider extends NumericInstrument {
+  design(){
+    const css=`
+      :host{--size:278px}
+      .target{display:block;position:relative;border-radius:15px;padding:15px}
+      .fader .track{display:block;position:relative;height:50px;border-radius:12px;overflow:hidden}
+      .ticks{position:absolute;top:7px;bottom:7px;left:22px;right:22px;
+        background:linear-gradient(var(--tint),var(--tint)) left 50% / var(--at) 4px no-repeat,
+          repeating-linear-gradient(to right,#fffb 0 1px,transparent 1px 10%) left top/100% 5px no-repeat,
+          repeating-linear-gradient(to right,#fffc 0 1px,transparent 1px 5%) left bottom/100% 3px no-repeat}
+      .ticks:before{content:"";position:absolute;left:0;right:0;top:calc(50% - 3px);height:6px;
+        background:linear-gradient(90deg,var(--light) var(--at),#09090a var(--at));border-radius:4px}
+      .rail{display:block;position:absolute;left:22px;right:22px;top:50%}
+      .fader .axle{left:var(--at);top:0;width:62px;height:62px;
+        transform:translate(-50%,-50%) rotate(calc(var(--fraction)*var(--travel,720deg)));filter:drop-shadow(0 2px 2px #000)}
+      .fader .pin{position:absolute;left:var(--at);top:0;transform:translate(-50%,-50%)}
+      .under{cursor:ew-resize;touch-action:pan-y}
+      .fader input{width:calc(100% - 59px);left:29.5px}
+      input::-webkit-slider-thumb{-webkit-appearance:none;width:15px;height:15px}
+      .dial .target{width:148px;height:148px;border-radius:50%;margin:0 auto;padding:10px}
+      .dial .track{width:100%;height:100%;display:block;border-radius:50%}
+      .graduations{display:block;position:absolute;inset:15px;border-radius:50%;background:repeating-conic-gradient(from -135deg,#fff2ce 0deg 1.3deg,transparent 1.3deg 13.5deg);
+        mask:radial-gradient(circle at center,transparent 60%,black 61%),conic-gradient(from -135deg,black 271.4deg,transparent 271.5deg);
+        mask-composite:intersect}
+      .knob{inset:16%;transform:rotate(var(--rotation))}
+      .mark{display:block;position:absolute;bottom:24px;left:calc(50% - 3px);width:6px;height:6px;border-radius:50%;background:var(--light)}
+      .value{display:flex;flex-wrap:wrap;justify-content:center;align-items:baseline;gap:6px 14px;overflow-wrap:anywhere;margin-top:12px}
+      output{font:700 17px/1.1 ui-monospace,monospace;min-width:3ch}
+      @media(forced-colors:active){.under{opacity:1}}
+    `
+    return {css,view:`<label class="target face"><i class="track well" aria-hidden="true">
+      ${this.scene==='fader'?'<b class="ticks"></b><b class="rail"><i class="axle"></i><i class="pin"></i></b>':
+        '<b class="graduations"></b><b class="knob"></b><b class="mark"></b>'}
+      </i><input class="under" type="range"></label>
+      <div class="value"><span data-label></span><output aria-hidden="true"></output></div>`,label:'Level'}
+  }
+  bind(){
+    const input=this.$('input')
+    this.input=input
+    if(this.scene==='fader')this.rolling(this.$('.rail'),width=>width)
+    input.addEventListener('input',e=>{e.stopPropagation();this.value=input.valueAsNumber;this.emit('input')})
+    input.addEventListener('change',e=>{e.stopPropagation();this.emit('change')})
+    if(this.scene==='dial'){
+      let pointer,changed
+      const update=e=>{
+        if(pointer!==e.pointerId||this.inactive)return
+        const b=input.getBoundingClientRect()
+        const x=e.clientX-b.left-b.width/2,y=e.clientY-b.top-b.height/2
+        if(Math.hypot(x,y)<10)return
+        const a=Math.atan2(x,-y)*180/Math.PI
+        // The unused arc is a stop, not a shortcut from maximum to zero.
+        const p=Math.abs(a)>135?(this.fraction>.5?1:0):clamp((a+135)/270)
+        const old=this.value
+        this.value=this.min+p*(this.max-this.min)
+        if(this.value!==old){this.emit('input');changed=true}
+      }
+      input.onpointerdown=e=>{
+        if(e.button!==0||!e.isPrimary||this.inactive)return
+        e.preventDefault()
+        input.focus({preventScroll:true})
+        input.setPointerCapture(e.pointerId)
+        pointer=e.pointerId;changed=false
+        update(e)
+      }
+      input.onpointermove=update
+      input.onlostpointercapture=()=>{
+        pointer=null
+        if(changed)this.emit('change')
+        changed=false
+      }
+      input.style.touchAction='none'
+      input.onclick=e=>e.preventDefault()
+    }
+  }
+  render(){
+    const {min,max,step,value}=this
+    Object.assign(this.input,{min,max,step,value})
+    this.input.setAttribute('aria-label',this.label)
+    this.$('output').textContent=String(value)
+    const p=this.fraction
+    this.container.style.setProperty('--at',p*100+'%')
+    this.container.style.setProperty('--fraction',p)
+    this.container.style.setProperty('--rotation',(p*270-135)+'deg')
+  }
+}
+define('karakuri-slider',KarakuriSlider)
+class KarakuriStepper extends NumericInstrument {
+  design(){
+    const css=`
+      :host{--size:238px}
+      .face{display:flex;position:relative;align-items:center;gap:7px;border-radius:19px;padding:10px}
+      button{border-radius:50%;height:46px;width:46px;flex:none;display:grid;place-items:center;
+        color:#fff9ea;box-shadow:inset 0 2px 2px #fff4,0 3px 2px #100d0a85;transition:transform .15s;
+        font:500 26px/1 system-ui;user-select:none}
+      button:enabled:active{transform:translateY(2px)}
+      button:disabled{color:#b9b3a7}
+      .counter{height:48px;flex:1;min-width:0;overflow:hidden;position:relative;display:grid;place-items:center;border-radius:7px}
+      .number{position:relative;z-index:1;font:700 24px/1 ui-monospace,monospace;letter-spacing:.055em;font-variant-numeric:tabular-nums}
+      .drum .counter{background:linear-gradient(#080706,#413b34 50%,#1e1a18 51%,#110e0d)}
+      .counter:after{content:"";position:absolute;left:0;top:50%;height:1px;width:100%;background:#0006}
+      .vernier .counter{border-radius:25px;background:#22201d}
+      .vernier .counter:after{display:none}
+      .vernier .axle{top:-8px;left:-12px;width:66px;height:66px;transition:transform .25s;transform:rotate(var(--turn))}
+      .vernier .number{margin-left:30px}
+      [data-label]{display:block;text-align:center;margin-bottom:9px;overflow-wrap:anywhere}
+      @media(forced-colors:active){button:disabled{color:GrayText}}
+    `
+    const view=`<span data-label></span><div class="face">
+      <button type="button" class="well">−</button><div class="counter well" role="status" aria-atomic="true">
+        ${this.scene==='vernier'?'<i class="axle" aria-hidden="true"></i>':''}
+        <span class="number"></span></div><button type="button" class="well">+</button></div>`
+    return {css,view,label:'Quantity'}
+  }
+  bind(){
+    this.keys=[...this.shadowRoot.querySelectorAll('button')]
+    this.keys.forEach((button,i)=>{
+      button.onclick=()=>{
+        if(this.inactive||button.disabled)return
+        const direction=i?1:-1
+        this.value=this.value+direction*this.step
+        if(button.disabled)this.keys[1-i].focus({preventScroll:true})
+        this.commit()
+        if(!reduced())this.$('.number').animate([{transform:'translateY('+direction*26+'px)'},{transform:'none'}],
+          {duration:180,easing:'ease-out'})
+      }
+    })
+  }
+  render(){
+    const n=this.value
+    this.keys.forEach((b,i)=>{
+      b.setAttribute('aria-label',this.label+(i?' +':' −'))
+      b.disabled=!!this.inactive||(i?n+this.step>this.max+this.step*1e-9:n<=this.min)
+    })
+    this.$('.counter').setAttribute('aria-label',this.label)
+    const read=this.$('.number')
+    read.textContent=Number.isInteger(n)&&n>=0?String(n).padStart(2,'0'):String(n)
+    read.style.fontSize=Math.min(24,75/Math.max(1,read.textContent.length))+'px'
+    this.container.style.setProperty('--turn',(n-this.min)/this.step*30+'deg')
+  }
+}
+define('karakuri-stepper',KarakuriStepper)
+
+/* @part disclosure */
+// The panel contains user-supplied light DOM. No HTML is parsed from labels.
+class KarakuriDisclosure extends Instrument {
+  get open(){return this.hasAttribute('open')}
+  set open(on){this.toggleAttribute('open',!!on)}
+  design(){
+    const view=`<div class="face">
+      <button part="control" class="well" type="button" aria-controls="panel">
+        <i class="device" aria-hidden="true">${this.scene==='lock'?'<b class="axle"></b>':'<b class="arm metal"></b>'}<b class="pin"></b></i>
+        <span data-label></span><i class="arrow" aria-hidden="true"></i>
+      </button>
+      <div id="panel" part="panel" hidden><slot></slot></div>
+    </div>`
+    const css=`
+      :host{--size:315px}
+      .face{border-radius:14px;padding:7px}
+      button{display:flex;text-align:start;align-items:center;gap:12px;padding:8px 16px 8px 13px;
+        width:100%;min-height:54px;border-radius:9px}
+      [data-label]{flex:1;overflow-wrap:anywhere}
+      .device{width:33px;height:33px;display:grid;position:relative;place-items:center;flex:none}
+      .arrow{width:10px;height:10px;border-right:2px solid;border-bottom:2px solid;transform:rotate(45deg);transition:transform .3s}
+      [aria-expanded=true] .arrow{transform:rotate(225deg)}
+      .axle{inset:-25%;transition:transform .42s}
+      .pin{z-index:1}
+      .hinge .device{border-radius:50%;background:#100e0d}
+      .arm{width:7px;height:32px;transform:rotate(90deg);transition:transform .32s;border-radius:6px;position:absolute}
+      [aria-expanded=true] .arm{transform:rotate(0)}
+      [aria-expanded=true] .axle{transform:rotate(150deg)}
+      #panel{background:#fffaf2;color:#261b16;border-radius:7px;margin-top:6px;
+        padding:15px;text-align:left;font:400 14px/1.75 system-ui,sans-serif;overflow-wrap:anywhere}
+    `
+    return {view,css,label:'Details'}
+  }
+  bind(){
+    this.button=this.$('button')
+    this.button.onclick=()=>{
+      if(this.inactive)return
+      this.open=!this.open
+      if(this.open&&!reduced())this.$('#panel').animate([
+        {clipPath:'inset(0 0 100%)'},{clipPath:'inset(0 0 0%)'}
+      ],{duration:250,easing:'ease-out'})
+      this.emit('toggle')
+    }
+  }
+  render(){
+    this.button.setAttribute('aria-expanded',String(this.open))
+    this.$('#panel').hidden=!this.open
+  }
+}
+define('karakuri-disclosure',KarakuriDisclosure)
+
+/* @part navigation */
+// Panel identifiers are scoped to the shadow root, so copied instances can
+// coexist. The three content slots take ordinary, author-supplied HTML.
+class KarakuriTabs extends Instrument {
+  get value(){
+    const v=Number(this.getAttribute('value'))
+    return Number.isInteger(v)&&v>=0&&v<=2?v:0
+  }
+  set value(v){this.setAttribute('value',String(v))}
+  get options(){
+    const labels=(this.getAttribute('options')||'').split('|').map(s=>s.trim()).filter(Boolean)
+    return labels.length===3?labels:['I','II','III']
+  }
+  get focusTarget(){return this.keys?.[this.value]}
+  design(){
+    const positions=[0,1,2]
+    const view=`<div class="face">
+      <div class="well track" role="tablist">
+        ${positions.map(i=>`<button part="tab" id="key${i}" type="button" role="tab" aria-controls="body${i}"><span class="cut"></span></button>`).join('')}
+        <div class="index" aria-hidden="true">${this.scene==='rail'?'<b class="axle"></b><i class="pin"></i>':''}</div>
+      </div>
+      ${positions.map(i=>`<div id="body${i}" role="tabpanel" part="panel" aria-labelledby="key${i}" tabindex="0"><slot name="panel-${i}"></slot></div>`).join('')}
+    </div>`
+    return {label:'Sections',view,css:`
+      :host{--size:344px}
+      .face{padding:8px;border-radius:17px}
+      .track{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));position:relative;border-radius:11px;
+        padding-bottom:15px;isolation:isolate}
+      button{min-height:47px;color:#e7ded2;min-width:0;padding:4px 6px;border-radius:8px;font-size:14px}
+      button[aria-selected=true]{color:var(--light)}
+      button:focus-visible{outline-offset:-3px}
+      .track:after{content:'';position:absolute;bottom:9px;left:9%;right:9%;height:3px;background:#070607;
+        border-bottom:1px solid #675341;border-radius:5px;z-index:-2}
+      .index{position:absolute;width:33.3333%;bottom:11px;transform:translateX(calc(var(--v)*100%));
+        transition:transform .42s cubic-bezier(.2,.75,.15,1);pointer-events:none}
+      .axle,.pin{top:0;left:50%;width:36px;height:36px;transform:translate(-50%,-50%) rotate(calc(var(--v)*var(--travel,1.5turn)));
+        transition:transform .42s cubic-bezier(.2,.75,.15,1)}
+      .pin{width:9px;height:9px;position:absolute}
+      [role=tabpanel]{margin-top:8px;border-radius:10px;padding:14px 16px;overflow-wrap:anywhere;
+        text-align:start;color:#352b22;background:#fffaf0;font:400 14px/1.7 system-ui}
+      .keybank .track{padding:3px 0}
+      .keybank .track:after{display:none}
+      .keybank button{color:#eee8df}
+      .keybank [aria-selected=true]{color:white;text-shadow:0 1px 2px #061213}
+      .keybank .index{background:linear-gradient(#366c58,#174234);inset:3px auto 3px 0;border-radius:9px;
+        box-shadow:inset 0 1px 2px #ffffffa0,inset 0 -3px 3px #10080770,0 2px 5px #0007;z-index:-1}
+      .keybank .index:after{content:'';display:block;position:absolute;bottom:5px;left:40%;right:40%;height:2px;background:var(--light)}
+      @media(forced-colors:active){[aria-selected=true]{outline:2px solid Highlight;outline-offset:-3px}}
+    `}
+  }
+  select(index){
+    if(this.inactive)return
+    const changed=this.value!==index
+    this.value=index
+    this.focus({preventScroll:true})
+    if(changed)this.commit()
+  }
+  bind(){
+    const options=this.options
+    if(this.scene==='rail')this.rolling(this.$('.track'),width=>width/3)
+    this.keys=Array.from(this.shadowRoot.querySelectorAll('[role=tab]'))
+    this.keys.forEach((button,i)=>{
+      button.firstElementChild.textContent=options[i]
+      button.title=options[i]
+      button.onclick=()=>this.select(i)
+      button.onkeydown=event=>{
+        const keys={ArrowLeft:(i+2)%3,ArrowRight:(i+1)%3,Home:0,End:2}
+        if(!Object.hasOwn(keys,event.key)||event.altKey||event.metaKey||event.ctrlKey)return
+        event.preventDefault()
+        this.select(keys[event.key])
+      }
+    })
+  }
+  render(){
+    const selected=this.value
+    this.$('[role=tablist]').setAttribute('aria-label',this.label)
+    this.keys.forEach((button,i)=>{
+      button.setAttribute('aria-selected',String(i===selected))
+      button.tabIndex=i===selected?0:-1
+      const panel=this.$('#body'+i)
+      panel.hidden=i!==selected
+      panel.tabIndex=this.inactive?-1:0
+    })
+    this.container.style.setProperty('--v',String(selected))
+  }
+}
+define('karakuri-tabs',KarakuriTabs)
+
+// A page picker. Host applications supply the records and react to change.
+class KarakuriPager extends Instrument {
+  get max(){
+    const n=Number(this.getAttribute('max'))
+    return Number.isSafeInteger(n)&&n>0?Math.min(n,9999):5
+  }
+  set max(n){this.setAttribute('max',String(n))}
+  get value(){
+    const n=Math.floor(Number(this.getAttribute('value')))
+    return Number.isFinite(n)?Math.min(this.max,Math.max(1,n)):1
+  }
+  set value(n){this.setAttribute('value',String(n))}
+  design(){
+    const view=`<nav class="face">
+      <button type="button" class="well arrow" part="previous"><span aria-hidden="true">‹</span></button>
+      <span class="well list">
+        ${this.scene==='roller'?'<i class="axle" aria-hidden="true"></i>':''}
+        ${Array.from({length:3},()=>'<button type="button" part="number"></button>').join('')}
+      </span>
+      <button type="button" class="well arrow" part="next"><span aria-hidden="true">›</span></button>
+    </nav>`
+    return {label:'Page',view,css:`
+      :host{--size:310px;container-type:inline-size}
+      .face{padding:9px;border-radius:19px;display:flex;gap:6px;align-items:center}
+      button{min-height:46px;min-width:0;border-radius:8px;font:700 16px/1 ui-monospace,monospace}
+      button:focus-visible{outline-offset:-3px}
+      .arrow{width:44px;font:700 29px/1 Georgia,serif;flex:none;border-radius:50%}
+      .arrow span{display:block;transform:translateY(-2px)}
+      .arrow:disabled{color:#aaa196}
+      .arrow:enabled:active{transform:translateY(2px)}
+      .list{flex:1;min-width:0;padding:4px;display:flex;position:relative;justify-content:center;border-radius:11px}
+      .list button{flex:1;max-width:64px;position:relative;transition:color .2s,box-shadow .2s}
+      [aria-current]{color:#fff;border:1px solid #fff4;box-shadow:inset 0 3px 3px #10070375;background:#1c5144}
+      .roller .axle{width:54px;height:54px;top:0;left:-9px;transition:transform .32s;transform:rotate(var(--turn))}
+      .roller .list{padding-left:36px;overflow:hidden}
+      .roller button:not(.arrow){font-size:clamp(12px,5cqw,16px)}
+      .folio .list button:not([aria-current]){background:linear-gradient(#f6eddb,#d0bda4);
+        color:#2c211a;border:1px solid #433124;box-shadow:inset 0 -3px 2px #5f44274f}
+      .folio .list button{border-radius:4px}
+      @container(max-width:269px){.roller .axle{display:none}.roller .list{padding-left:4px}
+        .face{gap:4px;padding:7px}}
+      @container(max-width:221px){.list button:not([aria-current]){display:none}}
+      @media(forced-colors:active){[aria-current]{outline:2px solid Highlight;outline-offset:-3px}}
+    `}
+  }
+  bind(){
+    const [prev,next]=this.shadowRoot.querySelectorAll('.arrow')
+    this.prev=prev;this.next=next
+    this.pages=Array.from(this.shadowRoot.querySelectorAll('.list button'))
+    prev.onclick=()=>this.select(this.value-1,prev)
+    next.onclick=()=>this.select(this.value+1,next)
+    for(const el of this.pages)el.onclick=()=>this.select(Number(el.textContent),el)
+  }
+  select(value,trigger){
+    if(this.inactive||this.value===value)return
+    const direction=Math.sign(value-this.value)
+    this.value=value
+    const current=this.$('[aria-current]')
+    if(trigger.disabled||this.pages.includes(trigger))current.focus({preventScroll:true})
+    if(!reduced()&&this.scene==='folio')current.animate(
+      [{transform:'perspective(120px) rotateY('+(-65*direction)+'deg)'},{transform:'none'}],{duration:240})
+    this.commit()
+  }
+  render(){
+    const {value,max}=this
+    const ja=this.closest('[lang]')?.getAttribute('lang')?.toLowerCase().startsWith('ja')
+    this.$('nav').setAttribute('aria-label',this.label)
+    this.prev.disabled=!!this.inactive||value<=1
+    this.next.disabled=!!this.inactive||value>=max
+    this.prev.setAttribute('aria-label',ja?'前のページ':'Previous page')
+    this.next.setAttribute('aria-label',ja?'次のページ':'Next page')
+    const first=Math.max(1,Math.min(value-1,max-2))
+    this.pages.forEach((button,i)=>{
+      const page=first+i
+      button.hidden=page>max
+      button.textContent=String(page)
+      button.style.fontSize=page>=1000?'11px':page>=100?'13px':''
+      button.setAttribute('aria-label',this.label+' '+page+' / '+max)
+      if(page===value)button.setAttribute('aria-current','page')
+      else button.removeAttribute('aria-current')
+    })
+    this.container.style.setProperty('--turn',((value-1)*60)+'deg')
+  }
+}
+define('karakuri-pager',KarakuriPager)
+
+/* @part rating */
+// Five native radios. The selected position also has a visible mark, so the
+// result can be read independently of colour and motion.
+class KarakuriRating extends Instrument {
+  get value(){
+    const n=Number(this.getAttribute('value'))
+    return Number.isFinite(n)?Math.min(5,Math.max(0,Math.round(n))):0
+  }
+  set value(n){this.setAttribute('value',String(n))}
+  design(){
+    const wheels=this.scene==='wheels'
+    const items=Array.from({length:5},(_,i)=>`<label class="target">
+      <input class="under" name="score" value="${i+1}" type="radio">
+      <span class="unitMark" aria-hidden="true">${wheels?'<b class="axle"></b><i class="pin"></i>':'<b class="ruby"></b>'}</span>
+    </label>`)
+    return {label:'Rating',view:`<div class="face" role="radiogroup"><div class="well">${items.join('')}</div></div>
+      <span class="caption"><span data-label></span> <output aria-hidden="true"></output></span>`,css:`
+      :host{--size:290px}
+      .face{border-radius:34px;padding:8px}
+      .well{border-radius:27px;padding:4px 9px;display:grid;grid-template-columns:repeat(5,minmax(0,1fr))}
+      .target{display:grid;position:relative;min-height:48px;place-items:center;cursor:pointer;border-radius:50%}
+      .target:has(input:checked)::after{content:'';width:14px;height:3px;position:absolute;bottom:-2px;
+        background:white;border-radius:3px}
+      .caption{display:flex;justify-content:center;gap:12px;margin-top:10px;align-items:baseline;overflow-wrap:anywhere}
+      output{flex:none;font:700 14px/1.4 ui-monospace,monospace}
+      .wheels .unitMark{width:100%}
+      .unitMark{display:grid;place-items:center;position:relative;width:min(100%,42px);aspect-ratio:1;
+        transition:filter .25s,transform .3s;filter:saturate(0) brightness(.68)}
+      .lit .unitMark{filter:drop-shadow(0 1px 3px #100807)}
+      .axle{inset:-45.238095%;transition:transform .48s cubic-bezier(.2,.8,.25,1);transform:rotate(var(--turn))}
+      .target:nth-child(2n) .axle{transform:rotate(calc(15deg - var(--turn)))}
+      .pin{position:relative;width:10px;height:10px}
+      .ruby{display:block;position:absolute;inset:4%;background:var(--ruby) center/contain no-repeat}
+      .gems .unitMark{transform:translateY(2px) scale(.82)}
+      .gems .lit .unitMark{transform:translateY(-1px) scale(1);filter:drop-shadow(0 0 4px #ff754c80)}
+      @media(forced-colors:active){.target:has(input:checked){outline:2px solid Highlight}}
+    `}
+  }
+  bind(){
+    this.radios=Array.from(this.shadowRoot.querySelectorAll('input'))
+    this.radios.forEach((el,i)=>{
+      el.setAttribute('aria-label',(i+1)+' / 5')
+      el.addEventListener('input',event=>{
+        event.stopPropagation()
+        if(el.checked){this.value=i+1;this.emit('input')}
+      })
+      el.addEventListener('change',event=>{event.stopPropagation();this.emit('change')})
+    })
+  }
+  render(){
+    const n=this.value
+    this.$('[role=radiogroup]').setAttribute('aria-label',this.label)
+    this.radios.forEach((el,i)=>{
+      el.checked=n===i+1
+      el.parentElement.classList.toggle('lit',i<n)
+    })
+    this.container.style.setProperty('--turn',(n*90)+'deg')
+    this.$('output').textContent=(n||'–')+' / 5'
+  }
+}
+define('karakuri-rating',KarakuriRating)
 
 /* @part manifest */
 // An individual export needs only one scene and one finish.
 registry.filesFor=(kind,scene,theme,type)=>{
   if(kind==='loader')return Object.values(loaderFiles(scene,theme))
   if(kind==='button')return Object.values(buttonFiles(scene,theme))
-  const prefix=theme+'-'
-  const files=[prefix+(type==='rack'?'base1':'base0'),prefix+(type==='rack'?'cog0':'wood')]
+  if(Object.hasOwn(instrumentScenes,kind))return Object.values(controlFiles(kind,scene,theme))
+  const files=Object.values(switchFiles(type,theme))
   if(Object.hasOwn(storyArt,scene))files.push(...Object.values(storyFiles(scene,theme)))
   return files
 }

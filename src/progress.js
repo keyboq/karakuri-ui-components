@@ -16,6 +16,10 @@ class KarakuriLoader extends HTMLElement {
         font-size:clamp(12px,3.25cqw,19px);letter-spacing:.02em}
       .label {min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
       .value {font-variant-numeric:tabular-nums}
+      .small canvas {aspect-ratio:3/1}
+      .small .plate {padding:1% 6% 3.2%;background:none}
+      .small .track {margin:1.2% 0 0}
+      .small .line {font-size:clamp(11px,3.1cqw,17px)}
       .track {overflow:hidden;position:relative;height:clamp(3px,.9cqw,6px);margin:2.2% 0 0;
         display:block;border-radius:100px;background:#ffffff3b}
       .fill {display:block;position:absolute;inset:0;background:var(--karakuri-accent,var(--metal,#f6c776));
@@ -114,18 +118,20 @@ class KarakuriLoader extends HTMLElement {
     this.removeAttribute('data-error')
     this.drawer=null
     this.stageEl.style.setProperty('--metal',palettes[theme][2])
-    this.canvas.style.backgroundImage='url("'+images.sky.src+'")'
+    this.stageEl.classList.toggle('small',!images.sky)
+    this.canvas.style.backgroundImage=images.sky?'url("'+images.sky.src+'")':'none'
     this.schedule()
     try {
       await Promise.all(Object.values(images).map(img=>img.decode()))
       if (version!==this.version||!this.isConnected) return
       const dpi=Math.min(2,Math.max(1,Math.ceil(this.clientWidth*(window.devicePixelRatio||1)/720)))
       this.canvas.width=720*dpi
-      this.canvas.height=420*dpi
+      this.canvas.height=(images.sky?420:240)*dpi
       const c=this.canvas.getContext('2d')
       c.scale(dpi,dpi)
       c.imageSmoothingQuality='high'
       this.drawer=painter(c,images,theme)
+      this.drawer.texture=images.grain
       this.setAttribute('data-ready','')
       this.schedule()
     } catch {

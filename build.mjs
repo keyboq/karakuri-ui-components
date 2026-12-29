@@ -5,7 +5,8 @@ import { fileURLToPath } from 'node:url'
 
 process.chdir(fileURLToPath(new URL('.', import.meta.url)))
 const read = name => readFileSync(name, 'utf8').replaceAll('\r\n','\n').trim()
-const source = ['core', 'switch', 'stage', 'mechanics', 'loaders', 'progress', 'button', 'manifest']
+const source = ['core', 'mechanics', 'tales', 'switch', 'stage', 'loaders', 'progress', 'button',
+  'instrument', 'contact', 'choose', 'adjust', 'disclosure', 'navigation', 'rating', 'manifest']
 const banner = '/*! Karakuri UI · KEYBOQ\n' + read('LICENSE') + '\n*/'
 const code = banner + '\n;(() => {\n"use strict"\n' +
   source.map(name => '/* @part ' + name + ' */\n' + read('src/' + name + '.js')).join('\n\n') +

@@ -4,9 +4,11 @@ const storyArt = {
   town: [0, 0, 1536, 928], port: [0, 0, 1254, 620], air: [0, 680, 1254, 485],
   garden: [247, 790, 1007, 349], fair: [0, 0, 1254, 1150], sky: [0, 30, 1254, 1146],
   mill: [0, 0, 1254, 569], wind: [0, 565, 1254, 689],
-  train: [0, 0, 1254, 608], cuckoo: [0, 575, 1254, 668]
+  train: [0, 0, 1254, 608], cuckoo: [0, 575, 1254, 668],
+  riding: [], bamboo: [], peach: [], coach: []
 };
 function storyFiles(mode, theme) {
+  if (Object.hasOwn(fables, mode)) return taleFiles(mode, theme);
   const files = { art: 'story-' + mode, sky: 'backdrop-' + mode };
   const teeth = { town: [10, 12, 18], mill: [10, 12, 18], wind: [10, 18], cuckoo: [12, 18] };
   for (const n of teeth[mode] || [])
@@ -40,8 +42,10 @@ class Story extends HTMLElement {
     this.el = el;
     const shadow = this.shadowRoot || this.attachShadow({ mode: 'open' });
     const town = mode === 'town';
-    const render = {town:village,port:voyage,air:voyage,garden,fair,sky:astro,mill,wind,train,cuckoo}[mode];
-    const mechanical = town || ['mill','wind','train','cuckoo'].includes(mode);
+    const tale = Object.hasOwn(fables, mode);
+    const render = tale ? t => fables[mode](illustration, t) :
+      {town:village,port:voyage,air:voyage,garden,fair,sky:astro,mill,wind,train,cuckoo}[mode];
+    const mechanical = tale || town || ['mill','wind','train','cuckoo'].includes(mode);
     const [cropX, cropY, cropW, cropH] = storyArt[mode];
     shadow.innerHTML = `<style>
 :host{display:block;position:relative;aspect-ratio:680/500;isolation:isolate;overflow:clip;border-radius:inherit;background:#171514}
@@ -62,6 +66,7 @@ canvas:last-child{z-index:2}:host([hidden]){display:none}
     });
     const names = storyFiles(mode, finish(el));
     const { art, sky: backdrop, pin: pinArt, ...gears } = Object.fromEntries(Object.entries(names).map(([id, name]) => [id, load(name)]));
+    const illustration = tale ? painter(c, gears, finish(el)) : null;
     sky.style.backgroundImage = 'url("' + backdrop.src + '")';
     function pic(x, y, w, h, dx, dy, dw, dh) {
       const sx = art.naturalWidth / cropW, sy = art.naturalHeight / cropH;
@@ -314,7 +319,8 @@ canvas:last-child{z-index:2}:host([hidden]){display:none}
         c.translate(50 + 472 * u, 98 + 9 * u - 59 * Math.sin(Math.PI * u) + 12 * Math.sin(u * tau * 2));
         c.scale(ease(u * 6), ease(u * 6));
         c.rotate(.19 * Math.cos(u * tau * 2));
-        c.scale(-1, 1);
+        // The original illustration faces right. Turn back with the return journey.
+        if (!el.checked && t < 1) c.scale(-1, 1);
         pic(915, 797, 339, 327, -32, -30, 64, 60);
         c.restore();
       }

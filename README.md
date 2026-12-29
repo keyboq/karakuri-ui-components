@@ -1,72 +1,84 @@
 # Karakuri UI
 
-**Mechanical web components by [KEYBOQ](https://keyboq.com/), made in Japan.**
+**A collection of tiny working machines for the web, made in Japan by [KEYBOQ](https://keyboq.com/).**
 
-[日本語](README.ja.md) · [Component reference](docs/reference.md) · [MIT license](LICENSE)
+[日本語](README.ja.md) · [API and examples](docs/reference.md) · [Contributing](CONTRIBUTING.md) · [MIT license](LICENSE)
 
-![Four working loaders. Five wheels mesh, a bird rises, a train crosses a bridge and a watch is assembled.](docs/loader.gif)
+![Four working switches. Red walks past the wolf, bamboo opens, Momotaro emerges from a peach and a coach rolls past a clock.](docs/stories.gif)
 
-The factory seats a new gear as the work advances. The spring winds, the perch rises and a tiny bird unfolds its wing. Each scene is drawn from the current value, so a slow job, a skipped step and a restart all have a place in the motion.
+Roll a gear across a switch to open a miniature theatre. Reverse the switch halfway through and the characters retrace their steps. The switch and its scenery share one position, so the last wheel stops when the thumb arrives.
 
-**4 loaders · 12 switches · 2 push buttons · 5 finishes.** Standard HTML custom elements. No framework, runtime dependencies, tracking or third-party image service.
+**48 designs · 11 categories · 5 finishes.** The gallery has 28 simple controls, 16 story scenes and 4 fairy tales. Every design uses HTML custom elements. The runtime has no framework, tracking, external image service or build dependency.
 
 ## Try it
 
-1. Download the repository ZIP and extract it. Open [index.html](index.html) in a browser. Choose **English** at the top.
-2. Pick a finish, drag a progress slider or press a switch. **Unknown** shows a loop without reporting a percentage.
-3. Open **HTML** to set a label or starting value. Copy the self-contained fragment, save a working HTML file, or download a ZIP containing the shared script and just the artwork you need.
+1. Download the repository ZIP and extract it, or clone this repository.
+2. In its root, run `node tools/serve.mjs` with Node 20 or later. Open the local URL it prints and choose **English**. This works without `npm install`.
+3. Pick a category or search for a motion. Use **Try** on a card to open it in a new tab. Under **HTML**, choose **Copy preview URL** for the browser address bar or **Copy embed HTML** for the body of your page.
 
-When opening the gallery directly from a source checkout, run `node build.mjs --portable` once to enable offline export. Viewing the gallery needs no build. Serving the project over HTTP enables export without the portable file. Use Node 20+ for the build.
+The local URL works on the same computer while the server is running. **Save HTML** creates a working file with its own script and images. **Separate files** creates a ZIP for hosting. A site that removes scripts or custom tags will need a different integration. See [hosting and content policy](docs/reference.md#install).
 
-![Gear Town and the Woodland Mill unfolding from gold and walnut switches](docs/switch.gif)
+You can also open [index.html](index.html) directly after extracting the source. To enable exports from a local file, run `node build.mjs --portable` once. The gallery includes two examples under **How to use**. Try the [puppet theatre](examples/theatre.html) at half speed, or watch a [loader driven by 15 real image decodes](examples/connected.html). Open these files in a browser after downloading.
 
-## Put one on a page
+## Your first switch
 
-Place [karakuri.js](karakuri.js) beside your page with the [assets](assets/) directory. Load the script once. The example below reports 9 of 15 completed tasks.
+Place [karakuri.js](karakuri.js) and [assets/](assets/) together. Load the script once. This complete body example reveals a short message and works from a local file.
 
 ```html
 <script src="./karakuri.js" defer></script>
-<karakuri-loader scene="factory" theme="gold" label="Preparing files"
-  complete-label="Ready" value="9" max="15"></karakuri-loader>
-```
-
-Update `document.querySelector('karakuri-loader').value` as real work completes. Omit `value` to loop when the total is unknown. See [the working example](examples/connected.html) for a switch, an action button and a loader driven by real image decodes.
-
-```html
-<karakuri-stage scene="town">
-  <karakuri-switch type="rack" theme="walnut" label="Night mode"></karakuri-switch>
+<karakuri-stage scene="riding" style="max-width: 28rem; border-radius: 16px">
+  <karakuri-switch type="rack" theme="walnut" label="Show the story"
+    duration="1500"></karakuri-switch>
 </karakuri-stage>
+<p id="story" hidden>Red has reached the cottage.</p>
 <script>
-  document.querySelector('karakuri-switch').addEventListener('change', event => {
-    document.body.classList.toggle('night', event.target.checked)
+  const wheel = document.querySelector('karakuri-switch')
+  wheel.addEventListener('change', () => {
+    document.getElementById('story').hidden = !wheel.checked
   })
 </script>
 ```
 
-The stage is optional. A bare switch works on its own. The thumb and scene use a single position, including when you reverse direction mid-press.
+Omit the stage for a compact switch. Choose `gold`, `silver`, `copper`, `maple` or `walnut`. The optional `duration` sets the full travel time in milliseconds. Motion respects the visitor's reduced-motion setting.
 
-![Camera iris and letter rollers responding to an action](docs/button.gif)
+![Gear Town on brass and a bee flying right across Clockwork Garden on walnut](docs/switch.gif)
+
+## Find the right control
+
+| Interaction | Designs | Elements |
+| --- | ---: | --- |
+| Switch a setting | 22 | `karakuri-switch` with an optional `karakuri-stage`, or `karakuri-contact` for a lever, rocker, rotary switch or pull chain |
+| Trigger an action | 4 | `karakuri-button` |
+| Show progress | 6 | `karakuri-loader` |
+| Check an option | 2 | `karakuri-check` |
+| Choose one of three | 2 | `karakuri-choice` |
+| Set a level | 2 | `karakuri-slider` |
+| Adjust a count | 2 | `karakuri-stepper` |
+| Switch panels | 2 | `karakuri-tabs` |
+| Change pages | 2 | `karakuri-pager` |
+| Give a score | 2 | `karakuri-rating` |
+| Reveal details | 2 | `karakuri-disclosure` |
+
+![Twelve compact controls with wood grain, metal plates, levers, dials and gear teeth](docs/controls.webp)
+
+Named controls can submit values with a form. Use `input` for continuous changes and `change` for a committed choice. [The reference](docs/reference.md) covers initial values, keyboard behaviour, form integration and every scene.
+
+## Loading and actions
+
+![Four progress scenes showing a gear train, a bird, a steam locomotive and a watch](docs/loader.gif)
 
 ```html
+<karakuri-loader scene="railway" theme="gold" label="Preparing files"
+  complete-label="Ready" value="9" max="15"></karakuri-loader>
 <karakuri-button scene="letter" theme="copper" label="Send"></karakuri-button>
 ```
 
-Connect your own action to `click`. The animation acknowledges a press. It never sends a message, accesses a camera or reports that a request succeeded.
+Set `meter.value` as real work completes. Omit `value` when the total is unknown. Listen for `click` on a push button to run your own action. The animation signals a press. Only the host application knows whether the action succeeded.
 
-## Choose a scene
+![An iris closing and a letter feeding through rollers](docs/button.gif)
 
-| Element | Scene or type |
-| --- | --- |
-| `karakuri-loader` | `factory` · `spring` · `railway` · `watch` |
-| `karakuri-stage` with a switch | `town` · `train` · `mill` · `cuckoo` · `wind` · `port` · `air` · `garden` · `fair` · `sky` |
-| `karakuri-switch` | `type="rack"` or `type="walnut"` |
-| `karakuri-button` | `camera` · `letter` |
-| All finishes | `gold` · `silver` · `copper` · `maple` · `walnut` |
+## License and artwork
 
-Native buttons support keyboard operation. Loaders expose `role="progressbar"`, suspend automatic motion off screen and respect reduced-motion preferences. See [sizing, events, installation and tests](docs/reference.md).
+Copyright © 2026 KEYBOQ. Use, modify and distribute the components, including commercially, under the [MIT License](LICENSE). Keep the copyright and permission notice with copies or substantial portions. A visible credit link is optional.
 
-## License and credits
-
-Copyright © 2026 KEYBOQ. The components and bundled artwork are provided under the [MIT License](LICENSE) to the extent of the rights held by KEYBOQ. You may use, modify and distribute them, including commercially. Keep the copyright and license notice with copies or substantial portions. No visible credit link is required.
-
-The artwork uses ChatGPT Image with separately animated parts. The gallery uses Zen Maru Gothic under the [SIL Open Font License](gallery/OFL.txt). Neither the gallery font nor the KEYBOQ logo is needed in an exported component. See [credits](docs/credits.md).
+The artwork uses ChatGPT Image with independently animated parts. The gallery uses Zen Maru Gothic under the [SIL Open Font License](gallery/OFL.txt). The gallery font and the KEYBOQ logo are separate from exported components. See [credits and permissions](docs/credits.md).
