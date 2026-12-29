@@ -76,9 +76,11 @@ window.KarakuriExport = (() => {
       const { code, files } = await loadOffline()
       return {code, files:Object.fromEntries(names.map(name => [name,files[name]]))}
     }
-    const code = await (await get('karakuri.js')).text()
+    // Load the same runtime and artwork version that is visible in the gallery.
+    const version = registry.assetQuery || ''
+    const code = await (await get('karakuri.js'+version)).text()
     const files = await Promise.all(names.map(async name => {
-      const blob = await (await get('assets/'+name+'.webp')).blob()
+      const blob = await (await get('assets/'+name+'.webp'+version)).blob()
       // Some otherwise valid static servers send WebP as octet-stream.
       // Check the RIFF container and image signature before normalising MIME.
       const signature=new Uint8Array(await blob.slice(0,12).arrayBuffer())

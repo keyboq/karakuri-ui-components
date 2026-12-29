@@ -31,7 +31,13 @@ const script = document.currentScript
 const registry = globalThis[key] ??= {
   files: new Map(), images: new Map(), root: null
 }
-if (script?.src) registry.root = new URL('assets/', script.src)
+if (script?.src) {
+  registry.root = new URL('assets/', script.src)
+  // A hosted gallery can pin its runtime and artwork to the same build.
+  // Forward only a short content hash, never arbitrary script parameters.
+  const version = new URL(script.src).searchParams.get('v')
+  registry.assetQuery = /^[a-f0-9]{12}$/i.test(version) ? '?v=' + version : ''
+}
 const embedded = /*@karakuri-assets*/ {}
 for (const [name, data] of Object.entries(embedded)) registry.files.set(name, data)
 
@@ -46,7 +52,7 @@ function finish(element) {
   return value === 'lunar' ? 'silver' : value === 'sand' ? 'copper' : 'gold'
 }
 function asset(name) {
-  return registry.files.get(name) || new URL(name + '.webp', registry.root || document.baseURI).href
+  return registry.files.get(name) || new URL(name + '.webp' + (registry.assetQuery || ''), registry.root || document.baseURI).href
 }
 function load(name) {
   if (!registry.images.has(name)) {

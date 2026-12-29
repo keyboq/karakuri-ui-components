@@ -250,6 +250,10 @@ async function httpCheck(browser){
       res.writeHead(404);return res.end()
     }
     res.writeHead(200,{'Content-Type':types[path.extname(filename)]||'text/plain'})
+    if(path.basename(filename)==='index.html'){
+      const page=fs.readFileSync(filename,'utf8')
+      return res.end(page.replace('src="karakuri.js"','src="karakuri.js?v=012345abcdef"'))
+    }
     fs.createReadStream(filename).pipe(res)
   })
   await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve))
@@ -269,6 +273,10 @@ async function httpCheck(browser){
     await page.locator('[data-id=watch] .copyLink').click()
     await page.waitForFunction(()=>!document.querySelector('#copy').disabled)
     assert(!files.some(f=>f.includes('offline.js')||!f.startsWith('http://127.0.0.1:')))
+    const scripts=files.filter(file=>new URL(file).pathname.endsWith('/karakuri.js'))
+    assert.deepEqual(scripts,[base+'karakuri.js?v=012345abcdef',base+'karakuri.js?v=012345abcdef'])
+    const faces=files.filter(file=>new URL(file).pathname.endsWith('/assets/dial.webp'))
+    assert(faces.length>=2 && faces.every(file=>file.endsWith('?v=012345abcdef')))
     assert.equal(await page.evaluate(()=>document.querySelector('#exportTitle').textContent),'The Watchmaker')
     const label='Photo & "motion" <3 #生き物'
     await page.locator('#advancedTitle').click()
