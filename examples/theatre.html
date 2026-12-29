@@ -24,7 +24,15 @@
     i,small{color:var(--brass)}
     main{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(290px,1fr);gap:clamp(22px,5vw,70px);
       margin:clamp(25px,5vw,66px) 0;align-items:center}
-    #curtain{aspect-ratio:680/500;border-radius:21px;background:#191511;overflow:hidden}
+    figure{margin:0;min-width:0}
+    #curtain{aspect-ratio:680/500;border-radius:21px;overflow:hidden}
+    #surface{display:flex;align-items:center;justify-content:center;gap:13px;margin-top:12px;font-size:.88rem;color:#675846}
+    #surface div{display:flex;padding:3px;border-radius:32px;background:#ebe6db}
+    #surface button{font:inherit;width:auto;min-width:92px;padding:0 16px;border-radius:28px;color:#332c24}
+    #surface button::before{display:none}
+    #surface button[aria-pressed=true]{background:#27231d;color:#fff}
+    #surface button:hover{color:#fff;background:var(--brass)}
+    @media(max-width:374px){#surface{gap:8px;font-size:.81rem}#surface button{padding:0 10px;min-width:80px}}
     small{font-size:.83rem;letter-spacing:.09em}
     h1{font-size:clamp(29px,3.4vw,44px);margin:5px 0 10px;line-height:1.2;letter-spacing:-.032em;text-wrap:balance}
     p{font-size:.94rem;line-height:1.7;color:#675846;margin:0 0 20px}
@@ -54,7 +62,16 @@
     <a id="back" href="../index.html?style=tale">童話一覧に戻る</a>
   </header>
   <main>
-    <div id="curtain"></div>
+    <figure>
+      <div id="curtain"></div>
+      <figcaption id="surface">
+        <span id="backgroundLabel">背景</span>
+        <div role="group" aria-labelledby="backgroundLabel">
+          <button type="button" id="clear">透明</button>
+          <button type="button" id="painted">背景付き</button>
+        </div>
+      </figcaption>
+    </figure>
     <section>
       <small id="series"></small>
       <h1 aria-live="polite" id="name"></h1>
@@ -80,32 +97,32 @@
     const $=id=>document.getElementById(id)
     const scenes=[
       ['riding','赤ずきん','Little Red Riding Hood',
-       '足元の歯車が、赤ずきんを乗せた台を右に送ります。左の大きな歯車に付けたピンが回ると、木の陰のオオカミも顔を出します。',
-       'The wheels carry Red to the right. A pin on the left wheel turns, bringing the wolf out from behind the tree.'],
+       '赤ずきんの足元を見てください。台が右へ進むと、左右の靴が交互に前に出ます。木の陰では、短い棒がオオカミの首を傾けます。',
+       'Watch Red’s shoes take turns stepping forward as her carriage moves to the right. Behind the fir, a short rod tilts the wolf’s head.'],
       ['bamboo','かぐや姫','The Bamboo Princess',
        '中央の二つの歯車は、同じ大きさで逆向きに回ります。竹が左右に同じだけ開くところに注目してください。',
        'Two matching gears turn in opposite directions. Watch the bamboo open by the same amount on each side.'],
       ['peach','桃太郎','Momotaro',
-       '桃の左右の半分は、それぞれ歯車の軸につながっています。歯車が逆向きに回ると、桃が割れて桃太郎が現れます。',
-       'Each half of the peach turns on its own gear shaft. The gears turn in opposite directions to reveal Momotaro.'],
+       '左右の歯車が逆向きに回ると、桃が二つに割れます。犬のしっぽとキジの翼も、付け根の小さな軸を中心に動きます。',
+       'Two gears turn in opposite directions to open the peach. Look for the little hinges at the base of the dog’s tail and the pheasant’s wing.'],
       ['coach','かぼちゃの馬車','The Pumpkin Coach',
        '時計の長い針が一周すると、短い針は一時間分だけ進みます。馬車の車輪は、進んだ距離に合わせて回ります。',
        'The hour hand advances one hour per turn of the minute hand. The coach wheels roll with the distance travelled.'],
       ['turtle','浦島太郎','Urashima Taro',
-       '足元の歯車が回ると、亀を乗せた台と魚を支える棒が逆向きに進みます。亀の下では小さなピンが円を描き、泳ぐような上下の動きを作ります。',
-       'Two slides carry the turtle and fish in opposite directions. A pin turning beneath the turtle gives the rider a gentle rise and fall.'],
+       '甲羅の中の車輪が、細い棒を押したり引いたりして亀のひれを動かします。魚の尾も同じ仕組みです。左右の歯車につながるサンゴは、根元を支点に揺れます。',
+       'A wheel inside the shell pushes and pulls a rod to swing the flipper. A smaller one works the fish’s tail. Follow the outer wheels to see the coral rock at its roots.'],
       ['bear','金太郎と熊','Kintaro and the Bear',
        '左右の大きな歯車に注目。丸く動くピンが縦の溝を押すと、台は横にだけ動きます。二人の手が触れてからは、同じ幅で押し合います。',
        'Watch the pins on the two outer wheels. Their vertical slots turn circular motion into a sideways push. Once the palms meet, they travel together.'],
       ['bloom','花咲かじいさん','The Blossom Maker',
-       '歯車の中心から少しずれたピンが、棒を押し上げます。おじいさんが体を傾けると、細く畳んだ花が枝の下から順に正面を向きます。',
-       'An off-centre pin lifts the rod as the gardener tips forward. The sprays of blossom turn from edge-on to face you, starting on the lower branches.'],
+       'おじいさんの足元の棒が動くと、体が傾いて灰が舞います。枝先の赤い軸に注目すると、六つの花が順に正面を向くのがわかります。',
+       'A rod at the gardener’s feet tips him forward to scatter the ashes. Watch the ruby pivots at the branch tips as six blossoms turn to face you in sequence.'],
       ['kettle','分福茶釜','The Dancing Tea Kettle',
-       '綱の上の小さな車と、右の太鼓のばちが一緒に動きます。茶釜が二度揺れる間に、傘は一度ゆっくり揺れます。',
-       'The carriage and drumstick move together. The parasol rocks once for every two sways of the kettle.'],
+       '茶釜の中の車輪には、しっぽと傘を動かす棒が付いています。右端の歯車から伸びた棒は、太鼓のばちを上下させます。',
+       'Two rods on a wheel inside the kettle rock the tail and tilt the parasol. A rod on the rightmost gear lifts and lowers the drumstick.'],
       ['race','ウサギとカメ','The Tortoise and the Hare',
-       '甲羅の下にある二つの車輪には、同じ向きにピンが付いています。ピンが回るたび、甲羅が水平を保ったまま小さく上下します。',
-       'The two pins beneath the shell point in the same direction. Together they lift and lower the tortoise while keeping its shell level.'],
+       '甲羅の中の車輪には、中心をはさんで二本の棒が付いています。一本が前足を押すと、もう一本が後ろ足を引きます。追い越されるウサギの耳にも注目です。',
+       'Pins on opposite sides of the wheel inside the shell work the front and hind legs in turn. Watch the hare’s ears lift as the tortoise passes.'],
       ['bremen','ブレーメンの音楽隊','The Bremen Town Musicians',
        '四匹の後ろには、別々に上がる台があります。左右の歯車に付いたピンは半回転ずれているので、片方の棒が上がると反対側は下がります。',
        'Each animal rises on a separate lift. The two crank pins are half a turn apart, so one rod goes up as the other comes down.'],
@@ -113,20 +130,20 @@
        '豆の木と一緒に滑車がせり上がります。ジャックが上がりきるころ、滑車の反対側では小さな重りが下がります。',
        'The pulley rises with the beanstalk. Watch its hanging weight descend on the opposite side as Jack reaches the top.'],
       ['frog','かえるの王さま','The Frog Prince',
-       '井戸の後ろで、かえると金のまりが別々の道を通ります。かえるが縁に着くと、まりは弧を描いてお姫さまの手に収まります。',
-       'Separate paths guide the frog and ball behind the rim. As the frog lands, the ball follows an arc into the princess’s hands.'],
+       'かえるは後ろ足を曲げて井戸の縁へ。金のまりを支える細い棒が半回転して、まりをお姫さまの手に届けます。',
+       'The frog folds its hind leg on the way up. A slender arm then makes a half-turn to deliver the golden ball to the princess.'],
       ['cave','天岩戸','The Sun Behind the Rock',
        '大きな歯車の上を滑る岩戸と、奥から上がる鏡を見比べてください。岩戸が少し開いてから、鏡と天照大御神が上がり始めます。',
        'Follow the door along the rail, then look behind it. A second lift brings the mirror and Amaterasu into view after the door starts to move.'],
       ['bridge','七夕の橋','The Star Festival',
-       '六つの歯車をたどると、両端は逆向きに回ります。左右の棒がそれぞれ橋を倒し、二つの先が中央でぴたりとそろいます。',
-       'Six gears turn the outer shafts in opposite directions. A rod on each bank lowers half of the bridge until the two ends meet.'],
+       '六つの歯車の両端が逆向きに回り、橋が中央でつながります。二人の袖は肩の軸で回り、最後に指先が触れます。',
+       'The outer wheels of the six-gear train turn in opposite directions to lower the bridge. Each sleeve pivots at the shoulder until the fingertips meet.'],
       ['pegasus','ペガサスの泉','The Spring of Pegasus',
-       '翼の付け根にある丸い軸は、体が傾いても肩から離れません。ひづめが岩に届くころ、岩の後ろの棒が水しぶきを押し上げます。',
-       'The wing pivots at the shoulder even while the horse tilts. When the hoof reaches the ledge, a post lifts the spray from behind the rock.'],
+       '二枚の翼は同じ肩の軸を使います。翼を動かす棒の長さと動くタイミングが違うので、羽ばたきに少しずれが生まれます。',
+       'Both wings pivot on the same shoulder. Their levers have different lengths and their cranks turn slightly out of step, so the wings sweep apart.'],
       ['solar','太陽神の舟','The Solar Barque',
-       '船底の二本の腕は、長さも回る向きも同じです。二本がそろって回ると、甲板を水平に保ったまま舟を上下に揺らせます。',
-       'Two arms of equal length turn together beneath the hull. This keeps the deck level as the boat rides up and down.']
+       '船底の二本の腕が同じ向きに回るので、舟が上下しても甲板は水平です。ハスの花は、一つの軸を中心に五枚の花びらが開きます。',
+       'Equal arms turn together to keep the deck level as the boat rises and falls. Each lotus unfolds five petals around a single pivot.']
     ]
     const finishes=[
       ['gold','ゴールド','Gold'],['silver','シルバー','Silver'],['copper','コッパー','Copper'],
@@ -152,6 +169,22 @@
     if(seconds>=.5&&seconds<=4)speed.value=seconds
     let theme=finishes.some(([key])=>key===params.get('theme'))?params.get('theme'):'gold'
     let control
+    let background=['clear','painted'].includes(params.get('background'))?params.get('background'):null
+    $('backgroundLabel').textContent=tr('背景','Background')
+    $('clear').textContent=tr('透明','Transparent')
+    $('painted').textContent=tr('背景付き','Scenery')
+    function setBackground(value){
+      background=value
+      $('clear').setAttribute('aria-pressed',String(value==='clear'))
+      $('painted').setAttribute('aria-pressed',String(value!=='clear'))
+      if(control){
+        control.parentElement.transparent=value==='clear'
+        updateLink()
+      }
+    }
+    $('clear').onclick=()=>setBackground('clear')
+    $('painted').onclick=()=>setBackground('painted')
+    setBackground(background)
     document.documentElement.lang=language
     document.title=tr('からくり小劇場','Puppet theatre')+' · Karakuri UI'
     $('guide').textContent=tr('スイッチを押すと、物語が動きます。秒数を増やすと、歯車の動きをゆっくり見られます。','Flip the switch to play the story. Increase the duration to see the wheels turn more slowly.')
@@ -180,6 +213,10 @@
       $('back').href=base+'&style='+(myth?'myth':'tale')
       const current=new URL(location.href)
       current.search=new URLSearchParams({lang:language,theme,scene:repertoire.value,seconds:speed.value})
+      if(background){
+        options.set('background',background)
+        current.searchParams.set('background',background)
+      }
       try{history.replaceState(null,'',current)}catch{/* File URLs can restrict history changes. */}
       $('use').href=base+'#'+options
     }
@@ -204,6 +241,7 @@
       $('info').textContent=tr(note,text)
       const stage=document.createElement('karakuri-stage')
       stage.setAttribute('scene',scene)
+      stage.transparent=background==='clear'
       control=document.createElement('karakuri-switch')
       control.setAttribute('type','rack')
       control.setAttribute('label',tr(ja,english))

@@ -74,26 +74,31 @@
     <form method="dialog"><button class="close" aria-label="閉じる" value="close">×</button></form>
     <div class="eyebrow" id="material"></div>
     <h2 id="exportTitle"></h2>
-    <div class="params">
-      <label><span id="labelTitle"></span><input type="text" id="customLabel" maxlength="60" dir="auto"></label>
-      <label id="preset"><span id="presetTitle"></span><input id="initialValue" type="number" min="0" max="100" step="1"></label>
-      <label id="timing" hidden><span id="durationTitle"></span><input id="seconds" type="number" min="0.1" max="10" step="0.001" inputmode="decimal"></label>
-      <label id="togglePreset"><input id="startOn" type="checkbox"><span id="switchTitle"></span></label>
+    <div id="proof" inert aria-hidden="true"></div>
+    <div role="group" class="choice" id="scenery">
+      <button id="unpainted" aria-pressed="true"></button>
+      <button id="painted" aria-pressed="false"></button>
     </div>
-    <div class="tryBox">
-      <div class="row"><a id="openDemo" target="_blank" rel="noopener noreferrer"></a><button id="copyURL"></button></div>
-      <p id="urlHelp" role="status"></p>
-    </div>
-    <div role="group" class="choice" id="delivery" aria-label="HTML">
-      <button id="portable" aria-pressed="true"></button>
-      <button id="hosted" aria-pressed="false"></button>
-    </div>
-    <p id="advice"></p>
     <div class="row controls"><button id="copy" class="primary"></button><button id="save" class="outlined"></button></div>
     <p role="status" id="notice"></p>
     <textarea id="fallback" aria-label="Copy" hidden readonly spellcheck="false"></textarea>
-    <pre id="sample" tabindex="0" dir="ltr"></pre>
-    <div class="note" id="hook"></div>
+    <div class="tryBox"><div class="row"><a id="openDemo" target="_blank" rel="noopener noreferrer"></a><button id="copyURL"></button></div></div>
+    <details id="advanced">
+      <summary id="advancedTitle"></summary>
+      <div class="params">
+        <label><span id="labelTitle"></span><input type="text" id="customLabel" maxlength="60" dir="auto"></label>
+        <label id="preset"><span id="presetTitle"></span><input id="initialValue" type="number" min="0" max="100" step="1"></label>
+        <label id="timing" hidden><span id="durationTitle"></span><input id="seconds" type="number" min="0.1" max="10" step="0.001" inputmode="decimal"></label>
+        <label id="togglePreset"><input id="startOn" type="checkbox"><span id="switchTitle"></span></label>
+      </div>
+      <div role="group" class="choice" id="delivery" aria-label="HTML">
+        <button id="portable" aria-pressed="true"></button>
+        <button id="hosted" aria-pressed="false"></button>
+      </div>
+      <p id="advice"></p>
+      <pre id="sample" tabindex="0" dir="ltr"></pre>
+      <div class="note" id="hook"></div>
+    </details>
   </dialog>
 </body>
 </html>

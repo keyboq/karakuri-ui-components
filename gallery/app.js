@@ -70,6 +70,7 @@
     const copy=address(true)
     const params=new URLSearchParams({demo:entry.id})
     if(caption&&caption!==entry.label())params.set('label',caption)
+    if(options.transparent!==undefined)params.set('background',options.transparent?'clear':'painted')
     if(options.checked)params.set('checked','1')
     if(Number.isFinite(options.duration))params.set('duration',String(options.duration))
     if(options.open)params.set('open','1')
@@ -82,7 +83,8 @@
     if(solo)next.hash=url.hash
     try {history.replaceState(null,'',next)} catch { /* Local files can still open the explicit links. */ }
   }
-  const storyURL=id=>'examples/theatre.html?lang='+lang+'&theme='+theme+(id?'&scene='+id:'')
+  const storyURL=id=>'examples/theatre.html?lang='+lang+'&theme='+theme+(id?'&scene='+id:'')+
+    (solo&&['clear','painted'].includes(hash.get('background'))?'&background='+hash.get('background'):'')
   const inTheatre=e=>e.style==='tale'||e.style==='myth'
   function setMaterial(next){
     theme=next
@@ -291,6 +293,7 @@
   function preset(entry){
     if(state.has(entry.id))return state.get(entry.id)
     const options={done:tr('完了','Complete')}
+    if(solo && ['clear','painted'].includes(hash.get('background')))options.transparent=hash.get('background')==='clear'
     if(checks.has(entry.kind)) options.checked=solo?hash.get('checked')==='1':entry.kind==='switch'&&!!entry.scene
     if(entry.kind==='switch'&&solo&&hash.has('duration')){
       const ms=Number(hash.get('duration'))
@@ -306,6 +309,7 @@
     const template=document.createElement('template')
     // Markup escapes every editable string. Scene, kind and theme come from the catalogue.
     template.innerHTML=KarakuriExport.markup(entry,theme,captionFor(entry),options)
+    stage.classList.toggle('clear',!!options.transparent)
     stage.replaceChildren(template.content)
     const control=stage.querySelector('karakuri-'+kind)
     const output=document.createElement('span')
@@ -408,24 +412,21 @@
     })
   }
 
-  let current, delivery, bundle, generation=0
+  let current, delivery, bundle, generation=0, transparent=true, lastTag
   function updateExport(selfHosted,finishLoading=false){
-    const keep=finishLoading&&$('urlHelp').textContent!==$('urlHelp').dataset.tip
+    const keep=finishLoading && $('notice').dataset.copied==='yes'
     delivery=selfHosted
     pressed($('portable'),!selfHosted)
     pressed($('hosted'),selfHosted)
     $('copy').disabled=$('save').disabled=!bundle
     if(!keep){
+      delete $('notice').dataset.copied
       $('fallback').hidden=true
       $('fallback').value=''
     }
     $('save').innerHTML=svg('download')+(selfHosted?tr('ZIPを保存','Save ZIP'):tr('HTMLを保存','Save HTML'))
-    $('copy').innerHTML=svg('copy')+tr('組み込み用HTMLをコピー','Copy embed HTML')
-    $('advice').textContent=selfHosted?
-      tr('ZIPを展開し、karakuri.js と assets を同じ階層に置きます。下のHTMLをページの本文に貼り、スクリプトは一度だけ読み込んでください。',
-        'Unpack the ZIP next to your HTML. Paste the code into the body. Include the shared script only once.'):
-      tr('下のタグに画像とスクリプトを加えてコピーします。自分のページの <body> 内に貼ってください。',
-        'The copy includes the tag below, its images and the script. Paste into the <body> of your page.')
+    $('copy').innerHTML=svg('copy')+(selfHosted?tr('タグをコピー','Copy tag'):tr('HTMLをコピー','Copy HTML'))
+    $('advice').textContent=selfHosted?tr('ZIPを展開し、HTMLと同じ場所に置いてください。','Unzip beside your HTML.'):''
     const caption=$('customLabel').value.trim()||current.label()
     const options={done:tr('完了','Complete')}
     if(checks.has(current.kind))options.checked=$('startOn').checked
@@ -434,17 +435,18 @@
     }
     if(current.kind==='disclosure')options.open=$('startOn').checked
     if(numeric.has(current.kind))options.value=bounded(current,$('initialValue').valueAsNumber)
+    options.transparent=transparent
     $('openDemo').href=demoURL(current,caption,options)
-    if(!keep)$('urlHelp').textContent=$('urlHelp').dataset.tip
     bundle?.customize(caption,options)
     const tag=bundle?.control||KarakuriExport.markup(current,theme,caption,options)
     $('sample').textContent=selfHosted?KarakuriExport.scriptTag+'\n'+tag:tag
-    if(bundle&&!keep){
-      const kb=Math.ceil((selfHosted?bundle.hostedSize:bundle.payload)/1024)
-      $('notice').textContent=selfHosted?
-        tr('スクリプトと画像'+bundle.count+'点で約'+kb+' KB','Script and '+bundle.count+' images · about '+kb+' KB'):
-        tr('コピーするHTMLは約'+kb+' KBです。','About '+kb+' KB of HTML, including images.')
+    if(tag!==lastTag){
+      $('proof').innerHTML=tag
+      lastTag=tag
     }
+    if(bundle&&!keep)$('notice').textContent=selfHosted?
+      tr('ZIPの保存も必要です。','Save the ZIP as well.'):
+      tr('<body> 内に貼り付けてください。','Paste inside <body>.')
   }
   function hint(kind){
     if(kind==='loader')return tr('初期値が空なら進捗が不明なときの表示になります。進捗がわかる場合は、処理に合わせて <code>document.querySelector("karakuri-loader").value = 75</code> のように更新します。',
@@ -463,8 +465,7 @@
     return tr('範囲と刻みは <code>min</code>、<code>max</code>、<code>step</code> で指定します。<code>input</code> イベントで <code>event.target.value</code> を読めます。',
       'Set <code>min</code>, <code>max</code> and <code>step</code>. Read <code>event.target.value</code> on <code>input</code>.')
   }
-  async function openExport(entry){
-    const request=++generation
+  function openExport(entry){
     current=entry
     bundle=null
     const initial=preset(entry)
@@ -491,18 +492,29 @@
     $('material').textContent='KARAKURI UI   /   '+tr(metal[1],metal[2])
     $('openDemo').innerHTML=tr('別タブで試す','Try in a new tab')+svg('external')
     $('copyURL').innerHTML=svg('link')+tr('見本のURLをコピー','Copy preview URL')
-    $('urlHelp').dataset.tip=tr('アドレスバーに貼るときは、見本のURLを使います。','Paste the preview URL into your browser’s address bar.')+
-      (location.protocol==='file:'||['127.0.0.1','localhost','[::1]'].includes(location.hostname)?
-        tr('このURLはこの端末でのみ開けます。',' This URL works on this device only.'):'')
+    $('advanced').open=false
+    $('advancedTitle').textContent=tr('設定とコード','Settings and code')
+    $('scenery').setAttribute('aria-label',tr('背景','Background'))
+    $('unpainted').textContent=tr('背景なし','Transparent')
+    $('painted').textContent=tr('背景あり','With background')
     $('portable').textContent=tr('ひとつのHTML','Single HTML')
     $('hosted').textContent=tr('ファイルを分ける','Separate files')
-    $('notice').textContent=tr('素材を準備しています…','Preparing assets…')
     $('hook').innerHTML=hint(entry.kind)
-    updateExport(false)
+    delivery=false
+    prepareExport(initial.transparent!==false)
     $('export').showModal()
     $('export').scrollTop=0
+  }
+  async function prepareExport(clear){
+    const request=++generation
+    transparent=clear
+    pressed($('unpainted'),clear)
+    pressed($('painted'),!clear)
+    bundle=null
+    $('notice').textContent=tr('準備中…','Preparing…')
+    updateExport(delivery)
     try{
-      const ready=await KarakuriExport.prepare(entry,theme,entry.label(),lang)
+      const ready=await KarakuriExport.prepare(current,theme,current.label(),lang,clear)
       if(request!==generation)return
       bundle=ready
       updateExport(delivery,true)
@@ -517,6 +529,8 @@
     // A queued close from the previous item can arrive after a fast reopen.
     if($('export').open)return
     generation++
+    $('proof').replaceChildren()
+    lastTag=null
     bundle=null
     $('fallback').value=''
   })
@@ -530,6 +544,8 @@
     $('initialValue').value=bounded(current,$('initialValue').valueAsNumber)??''
     updateExport(delivery)
   })
+  $('unpainted').onclick=()=>{if(!transparent)prepareExport(true)}
+  $('painted').onclick=()=>{if(transparent)prepareExport(false)}
   $('save').onclick=()=>bundle?.download(delivery)
   $('portable').onclick=()=>updateExport(false)
   $('hosted').onclick=()=>updateExport(true)
@@ -539,7 +555,6 @@
     const request=generation
     let copied=false
     const field=$('fallback')
-    if(!isURL)$('urlHelp').textContent=$('urlHelp').dataset.tip
     field.hidden=true
     try{
       await navigator.clipboard.writeText(text)
@@ -555,9 +570,8 @@
     }
     if(request!==generation)return
     $('notice').textContent=!copied?tr('下の選択範囲をコピーしてください。','Copy the selected text below.'):
-      isURL?tr('見本のURLをコピーしました。新しいタブのアドレスバーに貼れます。','URL copied. Paste it in a new tab’s address bar.'):
-      tr('HTMLをコピーしました。自分のページの <body> 内に貼ってください。','HTML copied. Paste it inside the <body> of your page.')
-    if(isURL)$('urlHelp').textContent=$('notice').textContent
+      isURL?tr('URLをコピーしました。','URL copied.'):tr('HTMLをコピーしました。','HTML copied.')
+    $('notice').dataset.copied='yes'
     if(!copied)field.scrollIntoView({block:'nearest'})
   }
   for(const dialog of document.querySelectorAll('dialog')){
@@ -598,11 +612,11 @@
     $('guide').innerHTML=tr(
       '<h3>1　触ってみる</h3><p>スイッチを押したり、つまみを回したりしてみてください。丸い素材見本で色や木目を変えられます。ローディングの進み具合はスライダーで試せます。</p>'+
       '<h3>2　別のタブで開く</h3><p>各部品の「試す」で、見本をひとつだけ開けます。「HTML」から「見本のURLをコピー」を選べば、新しいタブのアドレスバーにも貼れます。</p>'+
-      '<h3>3　自分のサイトに置く</h3><p>「組み込み用HTMLをコピー」で、スクリプトが動くページの &lt;body&gt; 内に貼ります。ファイルで試すなら「HTMLを保存」で保存し、そのファイルを開いてください。JSと画像を分ける場合はZIPを展開して使います。</p>'+
+      '<h3>3　自分のサイトに置く</h3><p>初期設定は「背景なし」です。見本の背景を残す場合は「背景あり」を選びます。「HTMLをコピー」で、スクリプトが動くページの &lt;body&gt; 内に貼ります。ファイルで試すなら「HTMLを保存」で保存し、そのファイルを開いてください。「設定とコード」で「ファイルを分ける」を選ぶと、JSと画像をまとめたZIPを保存できます。</p>'+
       '<h3>ライセンス</h3><p>個人でも商用でも無料で使えます。再配布時はコードに含まれる著作権表示と <a href="LICENSE">MITライセンス</a> を残してください。</p>',
       '<h3>1　Try the controls</h3><p>Flip a switch or turn a dial. Select a finish using the material samples. Scrub a loader with its progress slider.</p>'+
       '<h3>2　Open a new tab</h3><p>Choose Try to open a single component. In HTML, use Copy preview URL for a link you can paste into your browser’s address bar.</p>'+
-      '<h3>3　Embed on your site</h3><p>Choose Copy embed HTML and paste it inside the &lt;body&gt; of a page that allows scripts. Alternatively, save and open a single HTML file or unpack the ZIP to host the script and images separately.</p>'+
+      '<h3>3　Embed on your site</h3><p>Exports are transparent by default. Select With background to keep the backdrop. Choose Copy HTML and paste it inside the &lt;body&gt; of a page that allows scripts. You can also save and open a single HTML file. To host the script and images separately, select Separate files in Settings and code and save the ZIP.</p>'+
       '<h3>License</h3><p>Free for personal and commercial use. Keep the copyright and <a href="LICENSE">MIT license</a> notices included in the script.</p>')
     const example=document.createElement('a')
     example.href='examples/connected.html?lang='+lang

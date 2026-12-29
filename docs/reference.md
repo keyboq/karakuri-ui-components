@@ -6,9 +6,11 @@
 
 Include `<script src="./karakuri.js" defer></script>` on a browser page. The classic script resolves `assets/` relative to its own URL. Preserve that directory when moving the script to another folder. Use one shared script per page. For a single component, the gallery can generate a complete standalone HTML fragment. CSS, JavaScript and WebP are sufficient. No animation file or remote service is loaded.
 
-On sites with a Content Security Policy that blocks inline JavaScript or data images, choose **Separate files**. Serve the script and assets from an allowed origin. The components use style elements in their shadow roots, which your site's style policy must allow. Hosts that strip script or custom tags cannot use the pasted widget directly. For best results, place the markup in an HTML page, not in a plain text or Markdown field.
+On sites with a Content Security Policy that blocks inline JavaScript or data images, choose **Settings and code → Separate files**. Serve the script and assets from an allowed origin. The components use style elements in their shadow roots, which your site's style policy must allow. Hosts that strip script or custom tags cannot use the pasted widget directly. For best results, place the markup in an HTML page, not in a plain text or Markdown field.
 
 For the address bar, use **HTML → Copy preview URL**. The URL encodes the selected finish and optional initial settings. Do not include sensitive information in labels. A URL on `127.0.0.1` or a file URL is local to the current machine. To distribute a working demo, use **Save HTML**.
+
+The gallery exports all 60 designs on a transparent surround by default. Select **With background** to include scenery for a story, the sky or backing plate for a loader, or a pale panel for a plain control. **Settings and code** holds the initial state, label, timing where applicable, delivery format and markup.
 
 ## Common settings
 
@@ -45,6 +47,7 @@ karakuri-slider, karakuri-check { --karakuri-text: #302722; }
 | --- | --- | --- |
 | `value` | `null` | A finite number in [0, max]. Missing, empty or invalid means indeterminate, without a numeric percentage. Set to `null` to return to this mode. |
 | `max` | `100` | Any positive finite number. |
+| `transparent` | `false` | Boolean attribute and property. Omits sky, plate and grain. Text inherits the page color. Restoring the background needs the corresponding assets. |
 | `paused` | `false` | Stops autonomous motion until resumed. Explicit value updates still render. |
 | `complete-label` attribute | same as label | Optional visible caption at 100%. |
 
@@ -85,7 +88,7 @@ For a story, put exactly one `karakuri-switch` directly inside a `karakuri-stage
 | `air`, `garden`, `sky` | `walnut` |
 
 ```html
-<karakuri-stage scene="bamboo">
+<karakuri-stage scene="bamboo" transparent>
   <karakuri-switch type="rack" label="Moonlight" name="light"
     theme="maple" duration="2400"></karakuri-switch>
 </karakuri-stage>
@@ -94,7 +97,11 @@ For a story, put exactly one `karakuri-switch` directly inside a `karakuri-stage
 
 Set `checked` to start on. Like other HTML Boolean attributes, `checked="false"` is still present and therefore on. Remove the attribute or set `control.checked = false` to turn it off.
 
-The horizontal switch accepts `duration` in milliseconds for a full trip. Positive values are rounded and clamped to 100–10000. Other values restore the default. Default travel times are 1180 ms for the [sixteen theatre scenes](sources.md), 1060 for Gear Town, 820 for other stories, 640 for the bare gear and 500 for other bare switches. A mid-travel reversal starts at the current position and takes less time. A duration change applies to the next movement. Reduced motion takes priority. See the [puppet theatre](../examples/theatre.html) for a pager, fader and disclosure controlling the story.
+The gallery previews stories with scenery. When exporting, **Transparent** is the default. It excludes the painted background file, vignette and sky effects. The frame, track and mechanism are still part of the control. **With background** includes the painted background. Both keep the same 680:500 stage area so an opening story cannot push neighbouring content around.
+
+In a hand-written stage, `transparent` is a boolean attribute. Its presence enables transparency. Remove it to show the scenery, or assign `stage.transparent = false`. The default for an unmarked stage preserves existing pages. Switching from transparent to painted at runtime requires the full assets directory or an export made with scenery. The minimal transparent export deliberately omits that image. Older inline snippets bundle their own runtime. Re-export them together if a page contains multiple switches.
+
+The horizontal switch accepts `duration` in milliseconds for a full trip. Positive values are rounded and clamped to 100–10000. Other values restore the default. Default travel times are 1180 ms for the [sixteen theatre scenes](sources.md), 1060 for Gear Town, 820 for other stories, 640 for the bare gear and 500 for other bare switches. A mid-travel reversal starts at the current position and takes less time. A duration change applies to the next movement. Reduced motion takes priority. In the [puppet theatre](../examples/theatre.html), slow down a story and switch between **Transparent** and **Scenery**. An explicit background choice carries over to **Use this switch** and its HTML export.
 
 ## Push buttons
 
@@ -165,6 +172,8 @@ These three controls do not submit form values. A disclosure covers one independ
 
 The gear module is 5.25 logical pixels. Pitch radius is half the product of module and tooth count. The centre spacing equals the sum of pitch radii. Angular velocities of opposing wheels follow the inverse tooth ratio. Moving carriers include the changing centre-line angle. The rack travel is one pitch circumference. Wheel rotation on the railway follows travel divided by radius. The three crank pins share one phase, which holds their separation constant. The hands have a 12:1 angular ratio.
 
+In the puppet theatres, a moving pin turns a rocker through a connecting rod of fixed length. Each pose is the intersection of two circles. In Urashima Taro the turtle's foreflipper, the fish's tail and the coral levers pivot on separate arbors. In Little Red Riding Hood, the shoes swing in opposite phases and the wolf turns its head as it rises. The openwork rods on nine stages join three crank pins. Their rotation follows the same switch travel in both directions.
+
 These are illustrated kinematic models for UI feedback. Clearances, forces, wear and manufacturability are outside the model. Some ornamental parts are stationary.
 
 ## Development
@@ -175,4 +184,5 @@ These are illustrated kinematic models for UI feedback. Clearances, forces, wear
 - `node build.mjs --portable` also creates a local asset cache for the gallery's file-based export. This generated file is never loaded on a hosted page.
 - `node tools/stage.mjs` builds a separate preview below `preview/products/karakuri-ui/`. No deployment is performed. The preview carries a noindex directive.
 - `node --test tests/contract.test.mjs` checks the distribution, material inventory, kinematics and progress inputs.
+- `node tests/transparency.cjs` checks the export choices and the 26 stories with and without scenery, including offline embeds. It is included in `npm run test:browser`.
 - Browser checks use Playwright and local Chrome, supplied separately. Once available, run `npm run test:browser`, `node tools/stage.mjs` and `node tests/integration.cjs`. The browser test uses a test clipboard and an isolated local directory. Set `KARAKURI_PREVIEW` to the extracted project root for an independent check. To recheck the component downloads, pass the temporary directory printed by the browser suite as the first argument to `node tests/integration.cjs`.

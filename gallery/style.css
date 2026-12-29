@@ -215,7 +215,21 @@ textarea {width:100%;height:98px}
 dialog a {text-decoration:underline;text-underline-offset:3px}
 
 dialog .params {margin:15px 0 18px}
-.tryBox {background:#f3ecdf;border-radius:14px;padding:8px 16px 14px}
+#export {width:min(480px,94%);padding-bottom:14px}
+#proof {display:grid;place-items:center;grid-template-columns:minmax(0,1fr);margin-top:12px;border-radius:14px;
+  background:repeating-conic-gradient(#f3efe8 0 25%,#faf8f4 0 50%) 0 0 / 18px 18px;min-height:118px}
+#proof>* {width:min(100%,320px);max-width:100%;box-sizing:border-box}
+#proof>karakuri-stage {width:min(100%,32vh,300px)}
+#proof:has(karakuri-stage:not([transparent])),#proof:has(karakuri-loader:not([transparent])) {background:transparent}
+#proof:has(>div) {background:radial-gradient(ellipse at 50% 24%,#f2ede3,#ebe5d9)}
+#proof>div {padding:5%!important;background:none!important}
+#proof>karakuri-switch {width:min(75%,245px)}
+#advanced {border-top:1px solid var(--line);margin-top:6px}
+#advanced summary {cursor:pointer;padding:12px 0;color:var(--muted);font-size:14px}
+#export #notice {text-align:center;font-size:13px;margin:5px 0 0}
+#export .tryBox .row {justify-content:center;gap:0 16px}
+#export .tryBox :is(a,button) {font-size:13px}
+.scene:has(>[transparent]),.scene.clear {background:none;border-color:transparent}
 .tryBox .row {gap:4px 14px;justify-content:space-between;flex-wrap:wrap}
 .tryBox a,.tryBox button {display:flex;align-items:center;gap:6px;color:#683e21;min-height:44px;font-size:14px;text-decoration:none}
 .tryBox a:hover,.tryBox button:hover {text-decoration:underline;text-underline-offset:4px}

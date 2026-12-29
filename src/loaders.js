@@ -7,10 +7,10 @@ const loaderArt = {
   watch: ['disk','dial','rim','screw','plinth','cog10','cog12','cog18'],
   mesh: ['screw','cog12','cog18'], gauge: ['screw']
 }
-function loaderFiles(name, theme) {
+function loaderFiles(name, theme, transparent = false) {
   const names = ['factory','bird','train','watch']
   const sky = names[Object.keys(loaderArt).indexOf(name)]
-  const backing=sky?{sky:'sky-'+sky}:{grain:theme+'-grain'}
+  const backing=transparent?{}:sky?{sky:'sky-'+sky}:{grain:theme+'-grain'}
   const hardware = ['screw','key','plinth','rim','driver','beam','crane']
   return { ...backing, ...Object.fromEntries(loaderArt[name].map(id =>
     [id, id.startsWith('cog') || (theme!=='gold' && hardware.includes(id)) ? theme+'-'+id : id])) }
@@ -260,11 +260,13 @@ function watchScene(draw, t, done, loop) {
 // Two compact loading indicators for inline work in a dialog or a toolbar.
 function instrumentStrip(d,mesh,t,done,loop){
   const {c,pin,gear,bar,metal,colors}=d
-  c.fillStyle=metal(0,0,690,270)
-  c.fillRect(0,0,720,240)
-  if(d.texture)c.drawImage(d.texture,0,0,720,240)
-  c.fillStyle='#181818'
-  c.beginPath();c.roundRect(12,12,696,216,31);c.fill()
+  if(!d.transparent){
+    c.fillStyle=metal(0,0,690,270)
+    c.fillRect(0,0,720,240)
+    if(d.texture)c.drawImage(d.texture,0,0,720,240)
+    c.fillStyle='#181818'
+    c.beginPath();c.roundRect(12,12,696,216,31);c.fill()
+  }
   if(mesh){
     const s=1.34,y=91,x=316
     const turn=tau*(loop==null?t*1.4+done*.6:2*loop)

@@ -4,7 +4,7 @@
 
 **[Try all 60 components](https://keyboq.com/products/karakuri-ui/?lang=en)** · **[Play the puppet theatre](https://keyboq.com/products/karakuri-ui/examples/theatre.html?lang=en&scene=bridge)** · [日本語](README.ja.md) · [API and examples](docs/reference.md) · [Contributing](CONTRIBUTING.md) · [MIT license](LICENSE)
 
-![Four working switches. Red walks past the wolf, bamboo opens, Momotaro emerges from a peach and a coach rolls past a clock.](docs/stories.gif)
+[![A turtle works its flippers beside a turning coral reef. Red walks past a wolf. Both switches sit on a light page.](docs/automata.gif)](https://keyboq.com/products/karakuri-ui/?lang=en#demo=turtle&checked=1&background=clear)
 
 Roll a gear across a switch to open a miniature theatre. Reverse the switch halfway through and the characters retrace their steps. The switch and its scenery share one position, so the last wheel stops when the thumb arrives.
 
@@ -14,15 +14,19 @@ Roll a gear across a switch to open a miniature theatre. Reverse the switch half
 
 [![A tanuki on a tightrope, Pegasus opening a spring, a tree bursting into bloom and the bridge of the Star Festival.](docs/legends.gif)](https://keyboq.com/products/karakuri-ui/examples/theatre.html?lang=en&scene=kettle)
 
-Try a [fairy tale](https://keyboq.com/products/karakuri-ui/?lang=en&style=tale) or a [myth](https://keyboq.com/products/karakuri-ui/?lang=en&style=myth). Open **Theatre** to choose the cast, change the finish, slow the action and inspect the mechanism. **Use this switch** takes those settings back to the gallery. [View all sixteen stories and sources](docs/sources.md).
+Try a [fairy tale](https://keyboq.com/products/karakuri-ui/?lang=en&style=tale) or a [myth](https://keyboq.com/products/karakuri-ui/?lang=en&style=myth). Open **Theatre** to choose the cast, change the finish, slow the action and inspect the mechanism. **Use this switch** takes those settings back to the gallery. [Watch four classic tales](docs/stories.gif) · [View all sixteen stories and sources](docs/sources.md)
 
 ## Try it locally
 
-1. Download the repository ZIP and extract it, or clone this repository.
-2. In its root, run `node tools/serve.mjs` with Node 20 or later. Open the local URL it prints and choose **English**. This works without `npm install`.
-3. Pick a category or search for a motion. Use **Try** on a card to open it in a new tab. Under **HTML**, choose **Copy preview URL** for the browser address bar or **Copy embed HTML** for the body of your page.
+Download the **Karakuri-UI** ZIP from [Releases](https://github.com/keyboq/karakuri-ui-components/releases/latest), extract it and open `index.html`. The offline copy can export HTML without installing anything.
 
-The local URL works on the same computer while the server is running. **Save HTML** creates a working file with its own script and images. **Separate files** creates a ZIP for hosting. A site that removes scripts or custom tags will need a different integration. See [hosting and content policy](docs/reference.md#install).
+To work from source instead, follow these steps.
+
+1. Download the source ZIP and extract it, or clone this repository.
+2. In its root, run `node tools/serve.mjs` with Node 20 or later. Open the local URL it prints and choose **English**. This works without `npm install`.
+3. Pick a category or search for a motion. Use **Try** on a card to open it in a new tab. Under **HTML**, choose **Copy preview URL** for the browser address bar or **Copy HTML** for the body of your page.
+
+The local URL works on the same computer while the server is running. **Save HTML** creates a working file with its own script and images. **Settings and code → Separate files → Save ZIP** creates a ZIP for hosting. A site that removes scripts or custom tags will need a different integration. See [hosting and content policy](docs/reference.md#install).
 
 You can also open [index.html](index.html) directly after extracting the source. To enable exports from a local file, run `node build.mjs --portable` once. The gallery includes two examples under **How to use**. Try the [puppet theatre](examples/theatre.html) at half speed, or watch a [loader driven by 15 real image decodes](examples/connected.html). Open these files in a browser after downloading.
 
@@ -32,7 +36,7 @@ Place [karakuri.js](karakuri.js) and [assets/](assets/) together. Load the scrip
 
 ```html
 <script src="./karakuri.js" defer></script>
-<karakuri-stage scene="riding" style="max-width: 28rem; border-radius: 16px">
+<karakuri-stage scene="riding" transparent style="max-width: 28rem; border-radius: 16px">
   <karakuri-switch type="rack" theme="walnut" label="Show the story"
     duration="1500"></karakuri-switch>
 </karakuri-stage>
@@ -44,6 +48,8 @@ Place [karakuri.js](karakuri.js) and [assets/](assets/) together. Load the scrip
   })
 </script>
 ```
+
+All 60 designs export with a transparent surround by default. Select **With background** to keep the scenery or backing panel. On a switch, the case and track remain visible in both modes. When writing HTML by hand, add `transparent` to `karakuri-stage` or `karakuri-loader` to let your page show through. Omit it to keep the original background. Re-export older self-contained snippets to use these options.
 
 Omit the stage for a compact switch. Choose `gold`, `silver`, `copper`, `maple` or `walnut`. The optional `duration` sets the full travel time in milliseconds. Motion respects the visitor's reduced-motion setting.
 

@@ -5,16 +5,17 @@ function stoneDoor(d,t){
   const {c,sprite,bar,pin,halo}=d
   liftStage(d,t,.32)
   const dx=142*sweep(t,.24,.94), rise=sweep(t,.38,1)
-  const sun=151-86*rise
+  const sun=151-79*rise
   // A mirror rises on its own shaft, behind the figure and the sliding rock.
   bar(340,sun,340,188,8)
   halo(340,sun,202,.84*rise)
   sprite('part2',340,sun,138,138,dx/159)
-  sprite('part3',205,173,122,139,.085,.5,1)
-  trap(d,169,()=>sprite('part0',340,279-109*rise,87,159,0,.5,1))
-  windTrain(d,dx)
-  runner(d,340+dx,40)
-  sprite('part1',340+dx,165,144,163,0,.5,1)
+  sprite('part3',205,173,103,139,.036,.5,1)
+  trap(d,169,()=>sprite('part0',340,279-109*rise,109,143,0,.5,1))
+  windTrain(d,dx,'cave')
+  runner(d,340+dx,61)
+  sprite('part1',340+dx,166,151,147,0,.5,1)
+  for(const side of [-1,1])pin(340+dx+56*side,160,5,dx/5)
   // Opposite cranks of a parallelogram keep the rod a fixed length.
   // The upper crank sits on the mirror shaft in front of the rail.
   const x=firstAxle+157.5*railScale, turn=dx/wheelR
@@ -51,10 +52,21 @@ function starBridge(d,t){
     bar(x,y,r,h,6)
     pin(r,h,4,a)
   }
-  // Their hands touch only once the bridge is level.
-  const gap=89*(1-meet)
-  sprite('part0',341-gap,137,104,125,0,1,1)
-  sprite('part1',339+gap,133,100,124,0,0,1)
+  // The two sleeves rotate about ruby shoulder hinges. Their fingertips
+  // meet above the centre joint only when both spans have locked level.
+  const gap=85*(1-meet), tilt=.94*(1-sweep(t,.53,.94))
+  const px=294.5-gap, qx=385.5+gap
+  for(const [x,side] of [[px,-1],[qx,1]]){
+    const axle=x+side*12
+    bar(axle-16,138,axle+16,138,7)
+    for(const j of [-11,11])pin(axle+j,140,3.7,side*gap/4)
+  }
+  sprite('part5',px,56,54.6,60,tilt,.132,.091)
+  sprite('part6',qx,56,50.5,57,-tilt,.92,.081)
+  sprite('part0',px,137,74,119,0,.882,1)
+  sprite('part1',qx,137,66,119,0,.208,1)
+  bearing(d,px,56,3.9)
+  bearing(d,qx,56,3.9)
   for(const side of [-1,1]){
     const x=340+side*half
     c.save()
@@ -67,41 +79,51 @@ function starBridge(d,t){
     c.restore()
     pin(x,y,6,-angle*side)
   }
-  // One magpie draws an arc between the banks.
-  const flight=sweep(t,.18,.92)
-  sprite('part3',181+318*flight,93-51*Math.sin(flight*Math.PI),93,86,
-    -.46*Math.cos(flight*Math.PI))
-  halo(340,45,37,.62*sweep(t,.84,1))
+  // A travelling arm at the rear keeps the beak facing the right bank.
+  // The wing on the shoulder is driven from the breast aperture.
+  const flight=sweep(t,.29,.98)
+  const [bx,by]=crank(340,292,214,3.396+2.14*flight)
+  const shaft=flight*tau*2.78
+  trap(d,212,()=>{
+    // A fine wire suspension is masked behind the casement.
+    bar(340,292,bx,by,2.8)
+    birdWing(d,'part3','part4',bx,by,-.10*Math.cos(flight*Math.PI),shaft,.80)
+  })
+  halo(340,52,33,.62*sweep(t,.84,1))
   c.restore()
 }
 
 function horseSpring(d,t){
   const {c,bar,sprite,pin,halo}=d
   liftStage(d,t,.29)
-  const stride=sweep(t,.13,.76), spray=sweep(t,.72,1)
-  const angle=stride*5.6, x=239+89*stride
-  const y=102-20*Math.sin(stride*Math.PI)
-  const wing=-.52+.48*Math.cos(angle*2)
-  windTrain(d,stride*164)
+  const stride=sweep(t,.13,.83), spray=sweep(t,.69,1)
+  const travel=stride*103, x=211+travel, phase=travel/9.7-.35
+  const y=119-5*Math.sin(stride*Math.PI)
+  windTrain(d,travel,'pegasus')
   bar(164,174,522,174,8)
-  // Lift the glass jet behind the ledge as the front hoof arrives.
-  trap(d,153,()=>{
-    const tip=169-148*spray
-    bar(451,tip+65,451,171,7)
-    halo(451,tip+45,82,.39*spray,'92,227,255')
-    sprite('part2',451,tip,130,138,0,.5,0)
+  // The water glass is a sliding panel behind the ledge.
+  trap(d,157,()=>{
+    const tip=176-139*spray
+    bar(454,tip+65,454,183,7)
+    halo(454,tip+45,82,.39*spray,'92,227,255')
+    sprite('part2',454,tip,148,122,0,.5,0)
   })
-  sprite('part3',440,207,184,70,0,.5,1)
-  bar(x-34,y,x-34,175,8)
-  pin(x-34,174,5,angle)
-  // The front wing turns about the rivet at the shoulder. The whole horse
-  // pitches on the moving post. The wing and shoulder stay concentric.
+  sprite('part3',449,196,173,66,0,.5,1)
+  bar(x-28,164,x+27,164,9)
+  for(const sign of [-1,1])pin(x+sign*21,164,8.7,phase)
+  rod(d,x,164,x,y,8)
+  // The rocker's pivot sits in the ruby shoulder. The far and near
+  // wings share the pivot and have different lever ratios.
+  const front=rocker(0,0,27,-21,phase,8.5,19,1)
+  const rear=rocker(0,0,27,-21,phase-.56,6.8,19,1)
   c.save()
   c.translate(x,y)
-  c.rotate(-.22+.33*stride)
-  sprite('part0',0,0,176,162,0,.69,.52)
-  sprite('part1',0,0,115,103,wing,.922,.89)
-  pin(0,0,6,wing)
+  c.rotate(-.14+.22*stride)
+  sprite('part4',27,-21,91,66,-.22+rear.tilt,.918,.84)
+  sprite('part0',0,0,181,158,0,.563,.54)
+  sprite('part1',27,-21,87,85,-.43+front.tilt,.937,.939)
+  balance(d,0,0,16.4,phase)
+  couple(d,front,3.8)
   c.restore()
   c.restore()
 }
@@ -118,26 +140,34 @@ function sunBoat(d,t){
   windTrain(d,travel)
   const x=251+travel
   runner(d,x,75)
-  const offset=crank(0,0,9,a)
-  // Two cranks of equal throw put the hull through a wave without
-  // rotating the deck. The falcon and staff share the frame of the boat.
+  // Identical crank throws translate the deck without tipping the mast.
+  // The crank pins seat in the actual two apertures in the hull.
+  const level=133
+  const [tx,ty]=crank(x,level,8.5,a)
   for(const side of [-1,1]){
     const axis=x+side*59
-    const [u,v]=crank(axis,155,9,a)
-    pin(axis,155,11,a)
-    bar(u,v,u,v-13,6)
-    pin(u,v,3,a)
+    bar(axis,railY-8,axis,level,8)
+    balance(d,axis,level,15,a)
+    rod(d,axis,level,tx+side*59,ty,6)
   }
-  c.save()
-  c.translate(x+offset[0],155+offset[1])
-  sprite('part1',-7,-44,47,104,0,.5,1)
-  sprite('part0',0,5,219,100,0,.5,1)
-  c.restore()
+  sprite('part1',tx-6,ty-11,50,103,0,.5,1)
+  sprite('part0',tx,ty,220,94,0,.5,.758)
   for(const side of [-1,1]){
-    const raise=sweep(t,side<0?.56:.23,side<0?.99:.62)
-    const post=340+side*157
-    trap(d,215,()=>sprite('part3',post,212+84*(1-raise),78,65,side*.15,.5,1))
-    pin(post,211,4,-a)
+    bearing(d,tx+side*59,ty,5.1)
+    const raise=sweep(t,side<0?.52:.21,side<0?.99:.66)
+    const post=340+side*161, py=245-96*raise
+    const open=sweep(raise,.32,1)
+    // Five rigid glass leaves fan out around one hole in the calyx.
+    trap(d,226,()=>{
+      bar(post,py,post,226,7)
+      for(const j of [-2,2,-1,1,0])
+        sprite('part4',post,py,18,58-Math.abs(j)*4,j*(.09+.52*open),.50,.938)
+      sprite('part3',post,py,71,55,0,.50,.306)
+      bearing(d,post,py,4.7)
+    })
+    const pivot=340+side*(340-firstAxle)
+    const spindle=rocker(pivot,axleY,post,208,a,6.3,11,side)
+    couple(d,spindle,3.7)
   }
   c.restore()
 }

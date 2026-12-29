@@ -10,7 +10,7 @@ const root=fileURLToPath(new URL('..',import.meta.url))
 const read=file=>fs.readFileSync(path.join(root,file),'utf8').replaceAll('\r\n','\n')
 const source=read('karakuri.js')
 const definitions=new Map()
-const kernel=runInNewContext(source.replace(/\}\)\(\)\s*$/, 'return {fables,registry,themes,storyArt,loaderArt,instrumentScenes,tau,follower,trainCentres,pitchRadius,crank,scenes,painter} })()'),{
+const kernel=runInNewContext(source.replace(/\}\)\(\)\s*$/, 'return {fables,couplings,inspectRocker(fn){const solve=rocker;rocker=(...args)=>fn(solve(...args),...args);return ()=>{rocker=solve}},registry,themes,storyArt,loaderArt,instrumentScenes,tau,follower,trainCentres,pitchRadius,crank,scenes,painter} })()'),{
   document:{currentScript:null},
   HTMLElement:class{},
   customElements:{
@@ -78,6 +78,17 @@ test('All 60 components have five complete material sets with no unused WebPs',(
   assert.equal(count,300)
   assert.deepEqual([...used].sort(),fs.readdirSync(path.join(root,'assets')).filter(f=>f.endsWith('.webp')).sort())
 })
+test('Transparent exports skip exactly the backdrop for each story and finish',()=>{
+  const toggles=items.filter(e=>e.kind==='switch')
+  assert.equal(toggles.length,30)
+  for(const {kind,scene,type} of toggles)for(const theme of kernel.themes){
+    const painted=kernel.registry.filesFor(kind,scene,theme,type)
+    const clear=kernel.registry.filesFor(kind,scene,theme,type,true)
+    assert.deepEqual(clear,painted.filter(file=>!file.startsWith('backdrop-')))
+    assert.equal(painted.length-clear.length,scene?1:0)
+    if(scene)assert(painted.includes('backdrop-'+scene))
+  }
+})
 test('Involute pitch circles are tangent. Tooth-to-gap phase is constant even on a moving carrier',()=>{
   const {tau,follower,trainCentres,pitchRadius}=kernel
   for(const [n,m] of [[18,12],[12,18],[18,10],[10,18]]){
@@ -115,6 +126,27 @@ function stub(tag){
   host.hasAttribute=k=>attrs.has(k)
   return host
 }
+test('Each transparent loader keeps its mechanism without the sky or backing plate',()=>{
+  const loaders=items.filter(e=>e.kind==='loader')
+  assert.equal(loaders.length,6)
+  for(const {kind,scene,type} of loaders)for(const theme of kernel.themes){
+    const painted=kernel.registry.filesFor(kind,scene,theme,type)
+    const clear=kernel.registry.filesFor(kind,scene,theme,type,true)
+    assert.deepEqual(clear,painted.filter(file=>!file.startsWith('sky-')&&!file.endsWith('-grain')))
+    assert.equal(painted.length-clear.length,1)
+  }
+})
+
+test('A stage honours a transparent property set before its script loads',()=>{
+  const e=stub('karakuri-stage')
+  e.querySelector=()=>null
+  Object.defineProperty(e,'transparent',{configurable:true,writable:true,value:true})
+  e.connectedCallback()
+  assert.equal(Object.hasOwn(e,'transparent'),false)
+  assert(e.hasAttribute('transparent')&&e.transparent)
+  e.transparent=false
+  assert(!e.hasAttribute('transparent')&&!e.transparent)
+})
 test('Types include all registered tags, and no extra tags',()=>{
   const declared=Array.from(read('karakuri.d.ts').matchAll(/^    '(karakuri-\w+)':/gm),m=>m[1])
   assert.deepEqual(declared.sort(),[...definitions.keys()].sort())
@@ -154,17 +186,29 @@ test('Progress values clamp, missing/invalid values are indeterminate, invalid m
   host.paused=false
   assert(!host.paused)
 })
-test('All sixteen puppet theatres stay coupled throughout their travel',()=>{
+test('All sixteen puppet theatres stay coupled throughout their travel',testContext=>{
+  let links=0
+  // Only wrap the solver inside the test VM. Inspect every linkage as
+  // positioned by the scene, including small joints in moving puppets.
+  testContext.after(kernel.inspectRocker((p,x,y,px,py,phase,radius,arm)=>{
+    near(Math.hypot(x-p.u,y-p.v),radius)
+    near(Math.hypot(px-p.a,py-p.b),arm)
+    near(Math.hypot(p.a-p.u,p.b-p.v),p.length)
+    assert(Number.isFinite(p.tilt))
+    links++
+    return p
+  }))
   // Record what the real scene functions send to the painter, so an
   // accidentally detached shaft fails this test even if the helpers pass.
   const {fables,pitchRadius}=kernel
   const frames=Array.from({length:101},(_,i)=>i/100)
+  const mounts=new Map()
   function record(id,t){
     let depth=0
     const gears=[],rods=[],sprites=[],translations=[],turns=[]
     const noop=()=>{}
     const c={save(){depth++},restore(){assert(--depth>=0)},clip:noop,rect:noop,
-      beginPath:noop,fillRect:noop,scale:noop,rotate:a=>turns.push(a),
+      beginPath:noop,arc:noop,stroke:noop,fill:noop,fillRect:noop,scale:noop,rotate:a=>turns.push(a),
       translate:(x,y)=>translations.push([x,y])}
     fables[id]({c,gear:(...g)=>gears.push(g),bar:(...b)=>rods.push(b),
       sprite:(...s)=>sprites.push(s),dot:noop,halo:noop,pin:noop,metal:noop,colors:['#8090a0']},t)
@@ -182,13 +226,34 @@ test('All sixteen puppet theatres stay coupled throughout their travel',()=>{
       // Adjacent radial tooth phases must be separated by half a tooth.
       near(Math.cos(-a*m+(Math.PI-b)*n),-1)
     }
+    const beam=sprites.find(s=>s[0]==='beam')
+    const spec=kernel.couplings[id]
+    assert.equal(!!beam,!!spec,id)
+    if(beam){
+      // The holes sit 3.6%, 50% and 96.4% along the openwork rod.
+      const [,midX,midY,width,,rotation,originX,originY]=beam
+      near(rotation,0)
+      near(originX,.5)
+      near(originY,spec[1])
+      // A meshed wheel can start several teeth ahead. Each pin's
+      // mounting offset must stay fixed relative to its own wheel.
+      const drive=gears[spec[2]][3]
+      for(const i of [0,1,2]){
+        const [,x,y,angle]=gears[spec[2]+2*i], key=id+'-'+i
+        if(t===0)mounts.set(key,drive-angle+Math.PI/2)
+        const [u,v]=kernel.crank(x,y,12.7,angle+mounts.get(key))
+        near(midX+(i-1)*width*.464,u)
+        near(midY,v)
+      }
+    }
     return {gears,rods,sprites,translations,turns}
   }
   for(const p of frames){
     for(const id of Object.keys(fables).filter(id=>!['riding','bamboo','peach','coach'].includes(id))){
       const {gears,sprites,rods}=record(id,p)
       assert.equal(gears.length,id==='bridge'?6:7,id)
-      assert.equal(new Set(sprites.map(s=>s[0])).size,4,id)
+      const assets=kernel.registry.filesFor('switch',id,'gold','rack').filter(n=>n.startsWith('tale-'))
+      assert.deepEqual([...new Set(sprites.map(s=>s[0]).filter(k=>k!=='beam'))].sort(),Array.from(assets,(_,i)=>'part'+i),id)
       if(id==='kettle'){
         const [u,v,x,y]=rods.find(r=>r[4]===6 && r[2]===454)
         near(Math.hypot(u-x,v-y),63)
@@ -217,6 +282,8 @@ test('All sixteen puppet theatres stay coupled throughout their travel',()=>{
       near(wheel[3]*.5*wheel[5],distance)
     }
   }
+  assert(links>=101*8,'Expected multiple articulated figures')
+  console.log('Measured crank, rocker and rod lengths for',links,'linkage poses')
 })
 test('Switch travel duration follows scene defaults and bounded author settings',()=>{
   const el=stub('karakuri-switch')

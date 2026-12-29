@@ -13,6 +13,12 @@ window.KarakuriExport = (() => {
     return {choice:[0,2],tabs:[0,2],pager:[1,5],rating:[0,5]}[kind]||[0,100]
   }
   function markup(entry, theme, label, options={}) {
+    if(options.transparent===undefined && 'backdrop' in options)options={...options,transparent:!options.backdrop}
+    const tag=controlMarkup(entry,theme,label,options)
+    if(options.transparent!==false || entry.kind==='loader' || (entry.kind==='switch' && entry.scene))return tag
+    return '<div style="display:grid;place-items:center;padding:8%;border-radius:18px;background:radial-gradient(ellipse at 50% 24%,#f2ede3,#ebe5d9)">\n  '+tag+'\n</div>'
+  }
+  function controlMarkup(entry,theme,label,options){
     const {kind, scene, type} = entry
     let attr = ' theme="'+theme+'" label="'+escape(label)+'"'
     if (options.checked && ['contact','check'].includes(kind)) attr+=' checked'
@@ -24,6 +30,7 @@ window.KarakuriExport = (() => {
       attr+=' value="'+Math.max(min,Math.min(max,Math.round(value)))+'"'
     }
     if (kind === 'loader') {
+      if(options.transparent)attr+=' transparent'
       if (Number.isFinite(options.value))attr+=' value="'+Math.min(100,Math.max(0,Math.round(options.value)))+'"'
       if (options.done)attr+=' complete-label="'+escape(options.done)+'"'
     }
@@ -31,7 +38,7 @@ window.KarakuriExport = (() => {
       if (options.checked) attr += ' checked'
       if (Number.isFinite(options.duration)) attr+=' duration="'+Math.max(100,Math.min(10000,Math.round(options.duration)))+'"'
       const control = '<karakuri-switch type="'+type+'"'+attr+'></karakuri-switch>'
-      return scene ? '<karakuri-stage scene="'+scene+'">\n  '+control+'\n</karakuri-stage>' : control
+      return scene ? '<karakuri-stage scene="'+scene+'"'+(options.transparent?' transparent':'')+'>\n  '+control+'\n</karakuri-stage>' : control
     }
     const content=kind==='disclosure'?escape(entry.body()):kind==='tabs'?
       entry.panels().map((text,i)=>'\n  <span slot="panel-'+i+'">'+escape(text)+'</span>').join('')+'\n':''
@@ -85,7 +92,7 @@ window.KarakuriExport = (() => {
     return '<!doctype html>\n<html lang="'+lang+'">\n<meta charset="utf-8">\n'+
       '<meta name="viewport" content="width=device-width,initial-scale=1">\n'+
       '<title>'+escape(title)+' · Karakuri UI</title>\n'+
-      '<style>body{background:#f8f6ef;display:grid;place-items:center;min-height:100svh;margin:0;font:700 16px system-ui,sans-serif}'+
+      '<style>html,body{background:transparent}body{display:grid;place-items:center;min-height:100svh;margin:0;font:700 16px system-ui,sans-serif}'+
       'main{width:min(94%,620px);text-align:center;border-radius:18px}karakuri-stage{border-radius:18px}</style>\n'+
       '<body><main>\n'+content+'\n</main></body>\n</html>\n'
   }
@@ -127,7 +134,7 @@ window.KarakuriExport = (() => {
     if(groups.length<3 || groups.at(-2)!=='end')return code
     const needs = {
       loader:['mechanics','loaders','progress'],
-      switch:entry.scene?['mechanics','tales','folk','world','myths','switch','stage']:['switch'],
+      switch:entry.scene?['mechanics','automata','tales','folk','world','myths','switch','stage']:['switch'],
       button:['mechanics','button'],
       contact:['mechanics','instrument','contact'],
       check:['mechanics','instrument','choose'],
@@ -144,8 +151,10 @@ window.KarakuriExport = (() => {
     for(let i=1;i<groups.length;i+=2) if(enabled.has(groups[i]))result+=groups[i+1]
     return result
   }
-  async function prepare(entry,theme,label,lang) {
-    const names = registry.filesFor(entry.kind,entry.scene,theme,entry.type)
+  async function prepare(entry,theme,label,lang,options={}) {
+    // Select files before loading so a transparent embed never requires the backing art.
+    const transparent = typeof options==='boolean' ? options : (options.transparent ?? !options.backdrop)
+    const names = registry.filesFor(entry.kind,entry.scene,theme,entry.type,transparent)
     const {code,files} = await bundle(names)
     if (!code.includes(marker) || !names.every(n=>files[n]?.startsWith('data:image/webp;base64,'))) {
       throw new Error('assets')
@@ -161,7 +170,7 @@ window.KarakuriExport = (() => {
       hostedSize:size(code)+Object.values(files).reduce((sum,url)=>sum+bytes(url).length,0),
       customize(caption, options) {
         title = caption
-        control = markup(entry,theme,caption,options)
+        control = markup(entry,theme,caption,{...options,transparent})
         short = scriptTag+'\n'+control
         inline = block+control
         this.control = control

@@ -22,6 +22,8 @@ export interface KarakuriLoaderElement extends HTMLElement {
   value: number | null
   max: number
   paused: boolean
+  /** Omit the surrounding plate or sky and inherit the host page text color. */
+  transparent: boolean
 }
 export interface KarakuriButtonElement extends HTMLElement {
   disabled: boolean
@@ -29,6 +31,10 @@ export interface KarakuriButtonElement extends HTMLElement {
 export interface KarakuriCheckElement extends KarakuriButtonElement {
   checked: boolean
   value: string
+}
+export interface KarakuriStageElement extends HTMLElement {
+  /** Omit the painted scenery, vignette and ambient particles. */
+  transparent: boolean
 }
 export interface KarakuriSwitchElement extends KarakuriCheckElement {
   /** Full travel in milliseconds, 100 to 10000. Defaults to the scene timing. */
@@ -55,7 +61,7 @@ export interface KarakuriDisclosureElement extends KarakuriButtonElement {
 declare global {
   interface HTMLElementTagNameMap {
     'karakuri-switch': KarakuriSwitchElement
-    'karakuri-stage': HTMLElement
+    'karakuri-stage': KarakuriStageElement
     'karakuri-contact': KarakuriCheckElement
     'karakuri-loader': KarakuriLoaderElement
     'karakuri-button': KarakuriButtonElement

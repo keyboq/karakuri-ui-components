@@ -13,7 +13,7 @@ A visitor should be able to identify the action, see the resulting state and ope
 ## What to check
 
 1. Try both directions and reverse midway. On a horizontal switch the thumb always traverses the track, and attached scenery comes from the housing. No delayed movement after arrival.
-2. Verify gear pitch and direction, joints, stops and clearances at intermediate positions. Mark purely illustrative connections as such. The illustrations are not fabrication drawings.
+2. Let a moving part do a visible job, such as opening petals or working a hinged fin. Check that the hinges line up on both dark and light pages with the scenery switched off. Verify gear pitch and direction, joints, stops and clearances at intermediate positions. Mark purely illustrative connections as such. The illustrations are not fabrication drawings.
 3. Test all five finishes and both languages. Check 320 px and desktop layouts, a narrow host grid, touch, keyboard, focus, disabled states, reduced motion and form reset where applicable.
 4. Check a pasted component and an extracted ZIP without the gallery. Keep the MIT notice intact. Avoid external requests from exported controls.
 5. Include the affected component, browser, reproduction steps and before/after captures in a change proposal. Keep credentials, personal files and user data out of reports and demos.

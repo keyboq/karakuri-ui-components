@@ -1,5 +1,5 @@
 class KarakuriLoader extends HTMLElement {
-  static observedAttributes = ['scene','theme','label','value','max','paused','complete-label']
+  static observedAttributes = ['scene','theme','transparent','label','value','max','paused','complete-label']
   constructor() {
     super()
     const root = this.attachShadow({mode:'open'})
@@ -25,6 +25,9 @@ class KarakuriLoader extends HTMLElement {
       .fill {display:block;position:absolute;inset:0;background:var(--karakuri-accent,var(--metal,#f6c776));
         border-radius:inherit;transform-origin:left;will-change:transform}
       @container(max-width:260px){.plate{padding:6% 5% 4%}.line{font-size:11px}}
+      :host([transparent]){color:inherit}
+      :host([transparent]) .stage,:host([transparent]) .plate{background:transparent}
+      :host([transparent]) .track{background:color-mix(in srgb,currentColor 22%,transparent)}
       @media(forced-colors:active){.line{background:Canvas;color:CanvasText}.track,.fill{forced-color-adjust:none}.track{background:GrayText}.fill{background:Highlight}}
     </style>
     <div part="stage" class="stage" role="progressbar">
@@ -58,10 +61,12 @@ class KarakuriLoader extends HTMLElement {
     if(n==null) this.removeAttribute('value')
     else this.setAttribute('value',String(n))
   }
+  get transparent() { return this.hasAttribute('transparent') }
+  set transparent(on) { this.toggleAttribute('transparent',Boolean(on)) }
   get paused() { return this.hasAttribute('paused') }
   set paused(on) { this.toggleAttribute('paused',Boolean(on)) }
   connectedCallback() {
-    upgrade(this,['max','value','paused'])
+    upgrade(this,['max','value','paused','transparent'])
     this.motion.addEventListener('change',this.onActivity)
     document.addEventListener('visibilitychange',this.onActivity)
     if ('IntersectionObserver' in window) {
@@ -85,7 +90,7 @@ class KarakuriLoader extends HTMLElement {
   }
   attributeChangedCallback(name,old,next) {
     if (!this.isConnected || old===next) return
-    if (name==='scene'||name==='theme') this.loadScene()
+    if (name==='scene'||name==='theme'||name==='transparent') this.loadScene()
     else {
       this.sync()
       if (name==='paused'||this.motion.matches||!this.running) this.schedule()
@@ -112,13 +117,15 @@ class KarakuriLoader extends HTMLElement {
     const scene=this.getAttribute('scene')
     this.scene=Object.hasOwn(scenes,scene)?scene:'factory'
     const theme=finish(this)
-    const art=loaderFiles(this.scene,theme)
+    const transparent=this.transparent
+    const compact=['mesh','gauge'].includes(this.scene)
+    const art=loaderFiles(this.scene,theme,transparent)
     const images=Object.fromEntries(Object.entries(art).map(([k,name])=>[k,load(name)]))
     this.removeAttribute('data-ready')
     this.removeAttribute('data-error')
     this.drawer=null
     this.stageEl.style.setProperty('--metal',palettes[theme][2])
-    this.stageEl.classList.toggle('small',!images.sky)
+    this.stageEl.classList.toggle('small',compact)
     this.canvas.style.backgroundImage=images.sky?'url("'+images.sky.src+'")':'none'
     this.schedule()
     try {
@@ -126,11 +133,12 @@ class KarakuriLoader extends HTMLElement {
       if (version!==this.version||!this.isConnected) return
       const dpi=Math.min(2,Math.max(1,Math.ceil(this.clientWidth*(window.devicePixelRatio||1)/720)))
       this.canvas.width=720*dpi
-      this.canvas.height=(images.sky?420:240)*dpi
+      this.canvas.height=(compact?240:420)*dpi
       const c=this.canvas.getContext('2d')
       c.scale(dpi,dpi)
       c.imageSmoothingQuality='high'
       this.drawer=painter(c,images,theme)
+      this.drawer.transparent=transparent
       this.drawer.texture=images.grain
       this.setAttribute('data-ready','')
       this.schedule()

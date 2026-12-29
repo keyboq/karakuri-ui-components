@@ -4,7 +4,7 @@
 
 **[60種類の部品を試す](https://keyboq.com/products/karakuri-ui/)** · **[からくり小劇場で遊ぶ](https://keyboq.com/products/karakuri-ui/examples/theatre.html?scene=bridge)** · [English](README.md) · [仕様と使用例](docs/reference.md) · [設計の背景](docs/research.ja.md) · [MITライセンス](LICENSE)
 
-![赤ずきん、かぐや姫、桃太郎、かぼちゃの馬車の動作見本](docs/stories.gif)
+[![カメがひれを動かす浦島太郎と、オオカミの前を歩く赤ずきん。どちらも背景なしの動作見本です。](docs/automata.gif)](https://keyboq.com/products/karakuri-ui/#demo=turtle&checked=1&background=clear)
 
 赤ずきんが森を通ると、木の陰からオオカミが顔を出します。つまみを途中で押し戻すと、人形も歯車も、その位置から引き返します。つまみが端に着くと、物語の動きも止まります。
 
@@ -14,9 +14,13 @@
 
 [![分福茶釜、ペガサスの泉、花咲かじいさん、七夕の橋の動作見本](docs/legends.gif)](https://keyboq.com/products/karakuri-ui/examples/theatre.html?scene=kettle)
 
-[童話・昔話](https://keyboq.com/products/karakuri-ui/?style=tale) や [神話・伝説](https://keyboq.com/products/karakuri-ui/?style=myth) で気になる部品を見つけたら「小劇場で見る」を開いてください。素材と動く時間を選び、歯車がどこにつながっているかをゆっくり見られます。「この設定で使う」から選んだ状態のままHTMLを書き出せます。[全演目と参考資料](docs/sources.md) もご覧ください。
+[童話・昔話](https://keyboq.com/products/karakuri-ui/?style=tale) や [神話・伝説](https://keyboq.com/products/karakuri-ui/?style=myth) で気になる部品を見つけたら「小劇場で見る」を開いてください。素材と動く時間を選び、歯車がどこにつながっているかをゆっくり見られます。「この設定で使う」から選んだ状態のままHTMLを書き出せます。[4演目の動作見本](docs/stories.gif) と [全演目と参考資料](docs/sources.md) もご覧ください。
 
 ## 手元で試す
+
+[リリースページ](https://github.com/keyboq/karakuri-ui-components/releases/latest) の「Karakuri-UI」で始まるZIPを展開し、`index.html` をブラウザで開いてください。インストール不要で、オフラインでもHTMLを書き出せます。
+
+ソースコードから動かす場合は、次の手順で始められます。
 
 1. GitHubの「Code」からZIPをダウンロードして展開します。
 2. 展開したフォルダーで `node tools/serve.mjs` を実行し、表示されたURLを開きます。Node.js 20以降を使います。`npm install` は不要です。
@@ -26,9 +30,9 @@
 | --- | --- |
 | 一つだけ別のタブで開く | カードの「試す」 |
 | アドレスバーに貼る | 「HTML」→「見本のURLをコピー」 |
-| 自分のサイトに置く | 「HTML」→「組み込み用HTMLをコピー」。スクリプトが使えるページの `<body>` 内に貼ります |
+| 自分のサイトに置く | 「HTML」→「HTMLをコピー」。スクリプトが使えるページの `<body>` 内に貼ります |
 | 完成した見本を持ち運ぶ | 「HTMLを保存」。保存したファイルをブラウザで開きます |
-| JSと画像を分けて設置する | 「ファイルを分ける」→「ZIPを保存」。展開して使います |
+| JSと画像を分けて設置する | 「設定とコード」→「ファイルを分ける」→「ZIPを保存」。展開して使います |
 
 ローカルサーバーのURLは、起動中の同じ端末で使えます。GitHubから取得したソースの [index.html](index.html) を直接開いても閲覧できます。ファイルを直接開いて書き出す場合は、先に `node build.mjs --portable` を一度実行してください。
 
@@ -40,7 +44,7 @@
 
 ```html
 <script src="./karakuri.js" defer></script>
-<karakuri-stage scene="riding" style="max-width: 28rem; border-radius: 16px">
+<karakuri-stage scene="riding" transparent style="max-width: 28rem; border-radius: 16px">
   <karakuri-switch type="rack" theme="maple" label="物語を表示"
     duration="1500"></karakuri-switch>
 </karakuri-stage>
@@ -52,6 +56,10 @@
   })
 </script>
 ```
+
+全60種類とも、初期設定は「背景なし」です。トグルの枠やつまみ、枠の内側はそのままで、周囲に設置先の背景が透けて見えます。背景の絵や台紙も一緒に使うには「背景あり」を選びます。古いHTMLはもう一度書き出すと、新しい動きに切り替わります。
+
+自分でタグを書く場合は、上の例のように `karakuri-stage` または `karakuri-loader` に `transparent` を付けます。省略すると従来の背景が出ます。
 
 `karakuri-stage` を外すと、スイッチだけを使えます。`duration="1500"` は片道1.5秒です。端末で動きを減らす設定を選んだ人には、すぐに切り替わります。
 

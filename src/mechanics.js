@@ -33,7 +33,7 @@ const palettes = {
   maple: ['#63391b','#cb8950','#ffe2b1','#dba164','#73411b'],
   walnut: ['#311509','#82472c','#f0bc80','#965133','#452111']
 }
-function painter(c, images, material) {
+function painter(c, images, material, atmosphere=true) {
   const colors = palettes[material]
   function sprite(key, x, y, w, h, angle = 0, pivotX = .5, pivotY = .5) {
     const img = images[key]
@@ -55,7 +55,7 @@ function painter(c, images, material) {
     c.fill()
   }
   function halo(x, y, r, alpha, rgb='255,198,100') {
-    if (alpha <= 0) return
+    if (!atmosphere || alpha <= 0) return
     const gradient = c.createRadialGradient(x,y,0,x,y,r)
     gradient.addColorStop(0,'rgba('+rgb+','+alpha+')')
     gradient.addColorStop(1,'rgba('+rgb+',0)')

@@ -42,11 +42,11 @@ window.KarakuriCatalogue = function catalogue(tr) {
   const tales=['riding','bamboo','peach','coach','turtle','bear','bloom','kettle','race','bremen','bean','frog']
   const myths=['cave','bridge','pegasus','solar']
   const entries=[
-    ['switch','riding','赤ずきん','Little Red Riding Hood','かごを手に森を進むと、木の陰からオオカミが顔を出します。','A hidden wolf peeks out as Red walks through the woods.'],
+    ['switch','riding','赤ずきん','Little Red Riding Hood','赤い靴が交互に動きます。木を通り過ぎると、オオカミが顔を出します。','Red takes one step after another. As she passes the fir, the wolf peeks out.'],
     ['switch','bamboo','かぐや姫','The Bamboo Princess','歯車が左右の竹を開き、月明かりの下に小さな姫が現れます。','The gears part two bamboo stems, revealing a tiny princess in the moonlight.'],
     ['switch','peach','桃太郎','Momotaro','桃がぱかっと割れると、桃太郎と旅のお供が現れます。','A peach splits open to reveal Momotaro and his companions.'],
     ['switch','coach','かぼちゃの馬車','The Pumpkin Coach','時計の針が進み、かぼちゃが車輪のついた馬車に変わります。','As the clock turns, a pumpkin gives way to a rolling coach.'],
-    ['switch','turtle','浦島太郎','Urashima Taro','亀に乗って魚とすれ違うと、海の底から竜宮城が現れます。','Taro rides past a reef fish as the sea palace rises into view.'],
+    ['switch','turtle','浦島太郎','Urashima Taro','亀がひれで水をかき、魚が尾を振ります。ゆれるサンゴの奥に竜宮城が現れます。','A turtle paddles and a fish flicks its tail. The sea palace rises behind swaying coral.'],
     ['switch','bear','金太郎と熊','Kintaro and the Bear','金太郎と熊が手を合わせ、行司の軍配が左右に振れます。','Kintaro locks paws with a bear as the referee’s fan sways.'],
     ['switch','bloom','花咲かじいさん','The Blossom Maker','おじいさんが灰をまくと、枝の先から順に桜が開きます。','A scatter of ashes wakes the cherry blossoms, branch by branch.'],
     ['switch','kettle','分福茶釜','The Dancing Tea Kettle','たぬきの茶釜が、赤い傘でバランスを取りながら綱を渡ります。','A dancing tanuki balances a red parasol on a tightrope walk.'],
@@ -93,9 +93,9 @@ window.KarakuriCatalogue = function catalogue(tr) {
     ['switch','mill','森の水車小屋','Woodland Mill','軒先の小さな歯車が、木の水車をゆっくり回します。','A little gear under the eaves sets the wooden waterwheel in motion.'],
     ['switch','cuckoo','時を告げる青い鳥','Bluebird Clock','歯車が回ると、小窓から青い鳥が顔を出しておじぎします。','The wheels turn and a bluebird bows from the little window.'],
     ['switch','wind','夕映えの風車','Sunset Windmill','ベルトで回転が伝わり、夕暮れの丘に四枚の羽根が広がります。','A belt drives four sails above the hills at sunset.'],
-    ['switch','port','灯台の帰り道','Homeward Light','灯台が夜の海を照らし、タグボートが波を越えて港へ。','The lighthouse sweeps the sea as the tug heads home.'],
-    ['switch','air','夕空の飛行船','Evening Airship','格納庫の屋根を越えて、飛行船が夕焼けの空へ浮かびます。','An airship lifts over the hangar and into the evening sky.','walnut'],
-    ['switch','garden','花時計の庭','Clockwork Garden','花が左から順に開き、最後の一輪に小さなハチがやってきます。','Flowers open one by one. A tiny bee visits the last bloom.','walnut'],
+    ['switch','port','灯台の帰り道','Homeward Light','灯台が海を照らすと、船が側面の羽根車を回しながら港へ戻ります。','A paddle wheel turns as the boat heads home in the sweep of the lighthouse.'],
+    ['switch','air','夕空の飛行船','Evening Airship','プロペラが回り、二本の腕が飛行船を格納庫の上へ運びます。','The propeller spins as two arms carry the airship over the hangar.','walnut'],
+    ['switch','garden','花時計の庭','Clockwork Garden','花びらが順に開くと、小さなハチが羽を動かして右の花へ。','Petals open in turn. A bee flaps its wings on the way to the last flower.','walnut'],
     ['switch','fair','夜の遊園地','Night at the Fair','テントが立ち、ゴンドラを揺らしながら観覧車が姿を現します。','The tents rise, followed by a Ferris wheel with swinging gondolas.'],
     ['switch','sky','星を巻く天球儀','Pocket Orrery','つまみで夜空を広げ、天球儀の軌道に惑星を並べます。','Open a night sky and set the planets into orbit.','walnut'],
     ['switch','','ラックと歯車','Rack & Pinion','下枠の歯に沿って、丸い歯車が端から端まで一回転。','The wheel rolls exactly once along the toothed rim.','rack'],
@@ -114,10 +114,10 @@ window.KarakuriCatalogue = function catalogue(tr) {
     const sub=switches.find(row=>row[0]===subtype)
     const group=styles.find(row=>row[0]===style)
     const extra={
-      riding:'赤頭巾 狼 あかずきん オオカミ グリム 世界 wolf grimms',
+      riding:'赤頭巾 狼 あかずきん オオカミ グリム 世界 靴 オートマタ wolf grimms automata',
       bamboo:'竹取物語 かぐやひめ 日本 昔話 kaguya japan',
       peach:'ももたろう キジ きじ 犬 日本 昔話 japan',coach:'シンデレラ 南瓜 世界 cinderella',
-      turtle:'うらしまたろう カメ りゅうぐう 日本 昔話 japan sea turtle ryugu',
+      turtle:'うらしまたろう カメ りゅうぐう 珊瑚 さんご 魚 リンク機構 クランク 日本 昔話 japan sea turtle ryugu coral fish automata rocker crank linkage',
       bear:'きんたろう くま 相撲 日本 昔話 japan sumo',
       bloom:'花咲か爺さん はなさかじいさん 花咲爺 桜 さくら 犬 日本 昔話 sakura japan cherry',
       kettle:'ぶんぶくちゃがま ぶんぷくちゃがま タヌキ 狸 お茶 傘 日本 昔話 tanuki japan bunbuku',

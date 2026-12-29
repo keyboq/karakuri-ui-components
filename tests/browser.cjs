@@ -174,6 +174,7 @@ async function payloads(context,page){
       await card.locator('.copyLink').evaluate(el=>el.click())
       await page.waitForFunction(()=>!document.querySelector('#copy').disabled)
       await geometry(page)
+      await page.locator('#advancedTitle').click()
       if(kind==='switch'||kind==='contact')await page.locator('#startOn').uncheck()
       await copy.click()
       const text=await page.evaluate(()=>window.copied)
@@ -270,6 +271,7 @@ async function httpCheck(browser){
     assert(!files.some(f=>f.includes('offline.js')||!f.startsWith('http://127.0.0.1:')))
     assert.equal(await page.evaluate(()=>document.querySelector('#exportTitle').textContent),'The Watchmaker')
     const label='Photo & "motion" <3 #生き物'
+    await page.locator('#advancedTitle').click()
     await page.locator('#customLabel').fill(label)
     await page.locator('#initialValue').fill('48')
     assert((await page.locator('#sample').textContent()).includes('value="48"'))

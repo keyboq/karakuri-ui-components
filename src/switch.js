@@ -15,7 +15,9 @@ class KarakuriSwitch extends HTMLElement {
     shadow.innerHTML = `<style>
       :host{display:inline-block;width:min(180px,100%);min-width:0;max-width:100%;vertical-align:middle}
       :host([hidden]){display:none}
-      button{display:grid;align-items:center;box-sizing:border-box;width:100%;min-height:44px;margin:0;padding:0;cursor:pointer;border:0;border-radius:999px;background:transparent;touch-action:manipulation}
+      button{display:grid;align-items:center;box-sizing:border-box;width:100%;position:relative;min-height:var(--karakuri-min-height,44px);margin:0;padding:0;cursor:pointer;border:0;border-radius:999px;background:transparent;touch-action:manipulation}
+      /* Keep the track seated against the case on small stages. Extend only the hit area. */
+      button::before{content:"";position:absolute;inset:50% 0 auto;transform:translateY(-50%);height:max(44px,100%);border-radius:inherit}
       button:focus-visible{outline:3px solid #32d9cc;outline-offset:-3px;box-shadow:0 0 0 2px #163239}
       button:disabled{opacity:.55;cursor:not-allowed}
       i{display:block;width:100%;aspect-ratio:540/246;position:relative;pointer-events:none}
