@@ -10,21 +10,23 @@ window.KarakuriExport = (() => {
   const escape = text => text.replaceAll('&','&amp;').replaceAll('"','&quot;')
     .replaceAll('<','&lt;').replaceAll('>','&gt;')
   function limits(kind) {
-    return {choice:[0,2],tabs:[0,2],pager:[1,5],rating:[0,5]}[kind]||[0,100]
+    return {select:[0,2],counter:[0,99999],choice:[0,2],tabs:[0,2],pager:[1,5],rating:[0,5]}[kind]||[0,100]
   }
   function markup(entry, theme, label, options={}) {
     if(options.transparent===undefined && 'backdrop' in options)options={...options,transparent:!options.backdrop}
     const tag=controlMarkup(entry,theme,label,options)
     if(options.transparent!==false || entry.kind==='loader' || (entry.kind==='switch' && entry.scene))return tag
-    return '<div style="display:grid;place-items:center;padding:8%;border-radius:18px;background:radial-gradient(ellipse at 50% 24%,#f2ede3,#ebe5d9)">\n  '+tag+'\n</div>'
+    return '<div style="display:grid;place-items:center;box-sizing:border-box;width:100%;padding:clamp(6px,5%,32px);border-radius:18px;background:radial-gradient(ellipse at 50% 24%,#f2ede3,#ebe5d9)">\n  '+tag+'\n</div>'
   }
   function controlMarkup(entry,theme,label,options){
     const {kind, scene, type} = entry
     let attr = ' theme="'+theme+'" label="'+escape(label)+'"'
-    if (options.checked && ['contact','check'].includes(kind)) attr+=' checked'
+    if (options.checked && ['contact','check','playback'].includes(kind)) attr+=' checked'
     if (kind==='disclosure' && options.open) attr+=' open'
-    if (kind==='choice'||kind==='tabs') attr+=' options="'+escape(entry.options())+'"'
-    if (['choice','slider','stepper','tabs','pager','rating'].includes(kind)) {
+    if (kind==='choice'||kind==='tabs'||kind==='select') attr+=' options="'+escape(entry.options())+'"'
+    const example={date:'2027-01-15',time:'10:08',color:'#dc663b'}[kind]
+    if(example)attr+=' value="'+example+'"'
+    if (['select','meter','counter','choice','slider','stepper','tabs','pager','rating'].includes(kind)) {
       const [min,max]=limits(kind)
       const value=Number.isFinite(options.value)?options.value:entry.value
       attr+=' value="'+Math.max(min,Math.min(max,Math.round(value)))+'"'
@@ -135,20 +137,31 @@ window.KarakuriExport = (() => {
     const groups = code.split(/^\/\* @part ([a-z]+) \*\/\r?\n/m)
     if(groups.length<3 || groups.at(-2)!=='end')return code
     const needs = {
-      loader:['mechanics','loaders','progress'],
-      switch:entry.scene?['mechanics','automata','tales','folk','world','myths','switch','stage']:['switch'],
-      button:['mechanics','button'],
+      loader:['mechanics','loaders','machines','progress'],
+      switch:entry.scene?['mechanics','automata','tales','folk','world','myths','quarter','plays','switch','stage']:['switch'],
+      button:['mechanics','actions','button'],
       contact:['mechanics','instrument','contact'],
       check:['mechanics','instrument','choose'],
       choice:['mechanics','instrument','choose'],
-      slider:['mechanics','instrument','adjust'],
-      stepper:['mechanics','instrument','adjust'],
+      slider:['mechanics','instrument','numeric','adjust'],
+      stepper:['mechanics','instrument','numeric','adjust'],
       disclosure:['mechanics','instrument','disclosure'],
       tabs:['mechanics','instrument','navigation'],
       pager:['mechanics','instrument','navigation'],
+      meter:['mechanics','instrument','numeric','readouts'],
+      counter:['mechanics','instrument','numeric','readouts'],
+      select:['mechanics','instrument','fields','selection'],
+      search:['mechanics','instrument','fields','selection'],
+      date:['mechanics','instrument','fields','pickers'],
+      time:['mechanics','instrument','fields','pickers'],
+      color:['mechanics','instrument','fields','tint'],
+      playback:['mechanics','instrument','playback'],
       rating:['mechanics','instrument','rating']
     }
     const enabled = new Set(['core',...needs[entry.kind],'end'])
+    if(['aperture','jack','maltese','abacus'].includes(entry.id))enabled.add('precision')
+    if(['shutters','semaphore','signalbox','belt'].includes(entry.id))enabled.add('signals')
+    if(['filament','rosette','scrollwork','doors'].includes(entry.id))enabled.add('cabinet')
     let result=groups[0]
     for(let i=1;i<groups.length;i+=2) if(enabled.has(groups[i]))result+=groups[i+1]
     return result

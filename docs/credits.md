@@ -12,7 +12,7 @@ KEYBOQ used ChatGPT Image to create visual material for the scenery, wooden hous
 
 ## Stories and materials
 
-The sixteen puppet theatres are based on [traditional stories, ancient motifs and myths](sources.md). Their miniature objects, costumes and backgrounds were made for this project. Character designs from modern film adaptations are outside this distribution. Source references in [the design survey](research.ja.md) describe interaction patterns and do not grant rights to other libraries' code or illustrations.
+The 24 puppet theatres are based on [traditional stories, ancient motifs and myths](sources.md). Their miniature objects, costumes and backgrounds were made for this project. Character designs from modern film adaptations are outside this distribution. Source references in [the design survey](research.ja.md) describe interaction patterns and do not grant rights to other libraries' code or illustrations.
 
 The maple and walnut housings and grain tiles are illustrated textures. The README animations are recordings of this library's own rendering.
 

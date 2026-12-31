@@ -134,7 +134,7 @@ const report=process.env.KARAKURI_TEST_ROOT
     for(const backdrop of [false,true]){
      const b=await KarakuriExport.prepare(item,'gold',item.label(),'ja',{backdrop})
      b.customize(item.label(),{checked:true})
-     if(b.inline.includes('"backdrop-'+item.scene+'":"data:image/webp')!==backdrop)throw Error(item.id+' wrong resources')
+     if(/"backdrop-[a-z-]+":"data:image\/webp/.test(b.inline)!==backdrop)throw Error(item.id+' wrong resources')
      const f=document.createElement('iframe')
      f.width=413; f.height=420
      const ready=new Promise(resolve=>f.onload=resolve)
@@ -169,7 +169,7 @@ const report=process.env.KARAKURI_TEST_ROOT
    }
    return rows
   })
-  assert.equal(results.length,26)
+  assert.equal(results.length,44)
   assert.deepEqual(unexpected,[])
   if(report)fs.writeFileSync(path.join(report,'scenery-sizes.json'),JSON.stringify(results,null,2))
   console.log('Offline:',results.length,'scenes, both backgrounds, no requests.')

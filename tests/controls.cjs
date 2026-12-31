@@ -46,7 +46,7 @@ async function materials(p,width){
         const section=el.closest('section')
         if(!el.shadowRoot||section.querySelector('[data-error]'))result.push(section.id+' decode')
         if(!el.getBoundingClientRect().width||section.scrollWidth>section.clientWidth+1)result.push([section.id,section.scrollWidth,section.clientWidth,el.clientWidth,getComputedStyle(el).width])
-        const box=el.shadowRoot.querySelector('button,input,[role=progressbar]')
+        const box=el.shadowRoot.querySelector('button,input,select,output,[role=meter],[role=progressbar]')
         if(!box||!box.getBoundingClientRect().width)result.push(section.id+' unmounted')
         const canvas=section.firstChild.shadowRoot.querySelector('canvas')
         if(canvas&&el.localName!=='karakuri-switch'&&!canvas.getContext('2d').getImageData(0,0,canvas.width,canvas.height).data.some(n=>n>0))
@@ -76,11 +76,11 @@ async function materials(p,width){
       window.events=[]
       return {issues:result,count:window.list.length,width:document.documentElement.scrollWidth}
     })
-    assert.equal(report.count,60)
+    assert.equal(report.count,120)
     assert.deepEqual(report.issues,[],theme+' '+width+' '+JSON.stringify(report.issues))
     assert(report.width<=width)
   }
-  console.log(width,'60 designs × 5 finishes, stage sweeps, decoded artwork, host grid bounds OK')
+  console.log(width,'120 designs × 5 finishes, stage sweeps, decoded artwork, host grid bounds OK')
 }
 async function actions(p,width){
   const touch=width<500
@@ -101,13 +101,13 @@ async function actions(p,width){
     await sw.press('Space')
     assert.equal(await sw.getAttribute('aria-checked'),'false',id+' after Space at '+width)
   }
-  for(const id of ['bolt','flag']){
+  for(const id of ['bolt','flag','semaphore','shutters']){
     const checkbox=p.locator('#'+id).getByRole('checkbox')
     await press(checkbox)
     assert(await checkbox.isChecked())
     assert.equal((await field())[id],'on')
   }
-  for(const id of ['selector','bank','gems','wheels']){
+  for(const id of ['selector','bank','signalbox','belt','gems','wheels','filament','rosette']){
     const group=p.locator('#'+id)
     const options=group.getByRole('radio')
     await press(options.last())
@@ -141,14 +141,14 @@ async function actions(p,width){
     await press(section.locator('[part=previous]'))
     assert.equal(await get(id).evaluate(e=>e.value),4)
   }
-  for(const id of ['lock','hinge']){
+  for(const id of ['lock','hinge','doors','scrollwork']){
     const el=p.locator('#'+id).getByRole('button')
     await press(el)
     assert.equal(await el.getAttribute('aria-expanded'),'true')
     await el.press('Enter')
     assert.equal(await el.getAttribute('aria-expanded'),'false')
   }
-  for(const id of ['drum','vernier']){
+  for(const id of ['drum','vernier','maltese','abacus']){
     const keys=p.locator('#'+id).getByRole('button')
     await press(keys.last())
     assert.equal((await field())[id],'4')
@@ -159,7 +159,7 @@ async function actions(p,width){
     assert.equal((await field())[id],'0')
     await get(id).evaluate(x=>{for(const k of ['min','max','step'])x.removeAttribute(k)})
   }
-  for(const id of ['fader','dial']){
+  for(const id of ['fader','dial','jack','aperture']){
     const range=p.locator('#'+id).getByRole('slider')
     await range.press('Home')
     await range.press('ArrowRight')
@@ -175,7 +175,7 @@ async function actions(p,width){
     assert(id==='dial'?Math.abs(value-50)<2:value>28&&value<40,id+' pointer value '+value)
   }
   const events=await p.evaluate(()=>events.slice())
-  for(const [name,count] of Object.entries({lever:2,signal:2,flag:1,bolt:1,selector:2,bank:2,gems:2,wheels:2,roller:4,folio:4,rail:5,keybank:5})){
+  for(const [name,count] of Object.entries({lever:2,signal:2,flag:1,bolt:1,selector:2,bank:2,signalbox:2,belt:2,gems:2,wheels:2,filament:2,rosette:2,shutters:1,semaphore:1,roller:4,folio:4,rail:5,keybank:5})){
     for(const event of ['input','change'])assert.equal(events.filter(([id,e])=>name===id&&e===event).length,count,name+' '+event)
   }
   await p.evaluate(()=>document.querySelector('fieldset').disabled=true)

@@ -2,20 +2,31 @@
 export type Finish = 'gold' | 'silver' | 'copper' | 'maple' | 'walnut'
 export type SwitchType = 'rack' | 'walnut' | 'signal' | 'turn'
 export type ContactScene = 'lever' | 'rocker' | 'rotary' | 'pull'
-export type LoaderScene = 'factory' | 'spring' | 'railway' | 'watch' | 'mesh' | 'gauge'
+export type LoaderScene = 'factory' | 'spring' | 'railway' | 'watch' | 'mesh' | 'gauge' | 'planet' | 'parade' | 'postage' | 'yoke'
 export type StageScene = 'town' | 'train' | 'mill' | 'cuckoo' | 'wind' | 'port' | 'air' |
   'garden' | 'fair' | 'sky' | 'riding' | 'bamboo' | 'peach' | 'coach' |
   'turtle' | 'bear' | 'bloom' | 'kettle' | 'race' | 'bremen' | 'bean' | 'frog' |
-  'cave' | 'bridge' | 'pegasus' | 'solar'
-export type ButtonScene = 'camera' | 'letter' | 'press' | 'windup'
-export type CheckScene = 'bolt' | 'flag'
-export type ChoiceScene = 'bank' | 'selector'
-export type SliderScene = 'fader' | 'dial'
-export type StepperScene = 'drum' | 'vernier'
+  'cave' | 'bridge' | 'pegasus' | 'solar' |
+  'abyss' | 'luna' | 'ballet' | 'airfield' | 'belfry' | 'water' | 'koi' | 'matsuri' | 'forge' | 'acorn' |
+  'loom' | 'bowl' | 'grapes' | 'singer' | 'petal' | 'soldier' | 'icarus' | 'jade'
+export type ButtonScene = 'camera' | 'letter' | 'press' | 'windup' |
+  'seal' | 'call' | 'turbine' | 'explore' | 'rewind' | 'light'
+export type CheckScene = 'bolt' | 'flag' | 'shutters' | 'semaphore'
+export type ChoiceScene = 'bank' | 'selector' | 'signalbox' | 'belt'
+export type SliderScene = 'fader' | 'dial' | 'aperture' | 'jack'
+export type StepperScene = 'drum' | 'vernier' | 'maltese' | 'abacus'
 export type TabsScene = 'rail' | 'keybank'
 export type PagerScene = 'roller' | 'folio'
-export type RatingScene = 'wheels' | 'gems'
-export type DisclosureScene = 'lock' | 'hinge'
+export type RatingScene = 'wheels' | 'gems' | 'filament' | 'rosette'
+export type MeterScene = 'boiler' | 'fulcrum' | 'column'
+export type CounterScene = 'miles' | 'flaps' | 'punch'
+export type SelectScene = 'telegraph' | 'shuttle' | 'sign'
+export type SearchScene = 'keys' | 'loupe'
+export type PlaybackScene = 'reels' | 'record' | 'cylinder'
+export type ColorScene = 'prism' | 'bulb'
+export type DateScene = 'calendar' | 'stampdate'
+export type TimeScene = 'regulator' | 'fliptime'
+export type DisclosureScene = 'lock' | 'hinge' | 'scrollwork' | 'doors'
 
 export interface KarakuriLoaderElement extends HTMLElement {
   /** Null means that the amount of work is unknown. */
@@ -58,8 +69,22 @@ export interface KarakuriPagerElement extends KarakuriNumericElement {
 export interface KarakuriDisclosureElement extends KarakuriButtonElement {
   open: boolean
 }
+export interface KarakuriSelectElement extends KarakuriNumericElement {
+  readonly choices: string[]
+}
+export interface KarakuriFieldElement extends KarakuriButtonElement {
+  value: string
+}
 declare global {
   interface HTMLElementTagNameMap {
+    'karakuri-meter': KarakuriRangeElement
+    'karakuri-counter': KarakuriRangeElement
+    'karakuri-select': KarakuriSelectElement
+    'karakuri-search': KarakuriFieldElement
+    'karakuri-playback': KarakuriCheckElement
+    'karakuri-color': KarakuriFieldElement
+    'karakuri-date': KarakuriFieldElement
+    'karakuri-time': KarakuriFieldElement
     'karakuri-switch': KarakuriSwitchElement
     'karakuri-stage': KarakuriStageElement
     'karakuri-contact': KarakuriCheckElement

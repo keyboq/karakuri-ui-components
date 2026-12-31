@@ -1,6 +1,12 @@
 // Momentary actions. The host application owns the actual action and its result.
 function buttonFiles(scene, theme) {
   const prefix=theme==='gold' ? '' : theme+'-'
+  if(Object.hasOwn(actions,scene)){
+    const names={plate:prefix+'plate'}
+    if(scene!=='seal')names.screw=prefix+'screw'
+    for(const key of actions[scene][2])names[key]='mini-'+key
+    return names
+  }
   if(scene==='press')return {plate:prefix+'plate',stud:theme==='gold'?'stud':theme+'-wood'}
   if(scene==='windup')return {plate:prefix+'plate',screw:prefix+'screw',cog18:theme+'-cog18',cog12:theme+'-cog12'}
   return scene==='letter'
@@ -109,14 +115,15 @@ class KarakuriButton extends HTMLElement {
   sync(){
     this.control.disabled=this.disabled
     const labels={letter:'Send',press:'Confirm',windup:'Start'}
-    this.caption.textContent=this.getAttribute('label')||(Object.hasOwn(labels,this.getAttribute('scene'))?labels[this.getAttribute('scene')]:'Capture')
+    const id=this.getAttribute('scene')
+    this.caption.textContent=this.getAttribute('label')||(Object.hasOwn(actions,id)&&actions[id][0])||(Object.hasOwn(labels,this.getAttribute('scene'))?labels[this.getAttribute('scene')]:'Capture')
   }
   async prepare(){
     const version=++this.version
     cancelAnimationFrame(this.frame)
     const theme=finish(this)
     const name=this.getAttribute('scene')
-    this.scene=['letter','press','windup'].includes(name)?name:'camera'
+    this.scene=Object.hasOwn(actions,name)||['letter','press','windup'].includes(name)?name:'camera'
     const files=buttonFiles(this.scene,theme)
     const images=Object.fromEntries(Object.entries(files).map(([k,n])=>[k,load(n)]))
     this.removeAttribute('data-error')
@@ -136,10 +143,12 @@ class KarakuriButton extends HTMLElement {
   perform(){
     if(!this.draw||this.disabled||reduced())return
     cancelAnimationFrame(this.frame)
-    const duration=this.scene==='letter'?780:530
+    const duration=actions[this.scene]?.[1]??(this.scene==='letter'?780:530)
     const start=performance.now()
+    const origin=this.turns||0
     const step=now=>{
       const t=reduced()?1:clamp((now-start)/duration)
+      if(this.scene==='rewind')this.turns=origin+ease(t)
       this.paint(t)
       if(t<1)this.frame=requestAnimationFrame(step)
     }
@@ -148,7 +157,8 @@ class KarakuriButton extends HTMLElement {
   paint(t){
     this.c.clearRect(0,0,640,140)
     this.draw.sprite('plate',320,70,640,140)
-    if(this.scene==='press'){
+    if(Object.hasOwn(actions,this.scene))actions[this.scene][3](this.draw,t,this.turns)
+    else if(this.scene==='press'){
       const depth=Math.sin(Math.PI*sweep(t,0,.85))
       const size=95-14*depth
       this.draw.dot(114,70,49,'#0c0b0a')

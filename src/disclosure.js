@@ -35,9 +35,14 @@ class KarakuriDisclosure extends Instrument {
     this.button.onclick=()=>{
       if(this.inactive)return
       this.open=!this.open
-      if(this.open&&!reduced())this.$('#panel').animate([
-        {clipPath:'inset(0 0 100%)'},{clipPath:'inset(0 0 0%)'}
-      ],{duration:250,easing:'ease-out'})
+      const panel=this.$('#panel')
+      panel.getAnimations?.().forEach(animation=>animation.cancel())
+      if(this.open){
+        const doors=this.scene==='doors'
+        this.animatePart(panel,[
+          {clipPath:doors?'inset(0 50% 0 50%)':'inset(0 0 100%)'},{clipPath:'inset(0 0 0%)'}
+        ],{duration:doors?450:this.scene==='scrollwork'?380:250,easing:'ease-out'})
+      }
       this.emit('toggle')
     }
   }

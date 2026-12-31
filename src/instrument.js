@@ -2,26 +2,40 @@
 // descendants and native focus behavior, including form reset and field values.
 const instrumentScenes = {
   contact: ['lever','rocker','rotary','pull'],
-  check: ['bolt','flag'],
-  choice: ['bank','selector'],
-  slider: ['fader','dial'],
-  stepper: ['drum','vernier'],
-  disclosure: ['lock','hinge'],
+  check: ['bolt','flag','shutters','semaphore'],
+  choice: ['bank','selector','signalbox','belt'],
+  slider: ['fader','dial','aperture','jack'],
+  stepper: ['drum','vernier','maltese','abacus'],
+  disclosure: ['lock','hinge','scrollwork','doors'],
   tabs: ['rail','keybank'],
   pager: ['roller','folio'],
-  rating: ['wheels','gems']
+  rating: ['wheels','gems','filament','rosette'],
+  meter: ['boiler','fulcrum','column'],
+  counter: ['miles','flaps','punch'],
+  select: ['telegraph','shuttle','sign'],
+  search: ['keys','loupe'],
+  playback: ['reels','record','cylinder'],
+  color: ['prism','bulb'],
+  date: ['calendar','stampdate'],
+  time: ['regulator','fliptime']
 }
 function controlFiles(kind, scene, theme) {
   const names = {
     lever:['ruby','emerald'],rocker:['ruby','emerald'],rotary:['knob'],pull:['emerald'],
     bolt:[],flag:[],bank:[],selector:['knob'],fader:[],dial:['knob'],
-    drum:[],vernier:[],lock:[],hinge:[],rail:[],keybank:[],roller:[],folio:[],wheels:[],gems:['ruby']
+    aperture:[],jack:[],maltese:[],abacus:[],shutters:[],semaphore:[],signalbox:['emerald'],belt:[],
+    scrollwork:[],doors:[],filament:[],rosette:[],
+    drum:[],vernier:[],lock:[],hinge:[],rail:[],keybank:[],roller:[],folio:[],wheels:[],gems:['ruby'],
+    boiler:[],fulcrum:[],column:[],miles:[],flaps:[],punch:[],
+    telegraph:['knob'],shuttle:[],sign:[],keys:[],loupe:[],
+    reels:[],record:[],cylinder:[],prism:[],bulb:[],
+    calendar:[],stampdate:[],regulator:[],fliptime:[]
   }
   const files = {screw:theme==='gold'?'screw':theme+'-screw'}
   const id=instrumentScenes[kind].includes(scene)?scene:instrumentScenes[kind][0]
   for(const n of names[id])files[n]=n
   files.grain=theme+'-grain'
-  if(['pull','flag','fader','vernier','lock','rail','roller','wheels'].includes(id))files.pinion=theme+'-cog12'
+  if(['pull','flag','fader','vernier','lock','rail','roller','wheels','shuttle','miles','cylinder','stampdate'].includes(id))files.pinion=theme+'-cog12'
   return files
 }
 const hardwareCSS=`
@@ -30,10 +44,10 @@ const hardwareCSS=`
   :host([hidden]),[hidden]{display:none!important}
   *{box-sizing:border-box}
   :host([disabled]),:host(:disabled){opacity:.52}
-  button,input,summary{font:inherit;touch-action:manipulation;cursor:pointer}
+  button,input,select,summary{font:inherit;touch-action:manipulation;cursor:pointer}
   button{display:block;padding:0;border:0;background:none;color:inherit}
-  button:disabled,input:disabled{cursor:default}
-  :is(button,summary,input):focus-visible,.target:has(input:focus-visible){outline:3px solid #1881bb;outline-offset:4px}
+  button:disabled,input:disabled,select:disabled{cursor:default}
+  :is(button,summary,input,select):focus-visible,.target:has(:is(input,select):focus-visible){outline:3px solid #1881bb;outline-offset:4px}
   .face{background:var(--finish);box-shadow:inset 0 1px 1px #ffffff90,inset 0 -2px 2px #15060078,0 2px 0 var(--edge),0 4px 7px #17090332;position:relative}
   .well{background:linear-gradient(#181513,#302c28);color:#fff8e8;box-shadow:inset 0 2px 4px #090706bb,0 1px #fff6}
   .pin{background:var(--screw) center/contain no-repeat;width:11px;height:11px;display:block;flex:none}
@@ -67,6 +81,19 @@ class Instrument extends HTMLElement {
   disconnectedCallback(){
     this.version++
     this.measure?.disconnect()
+    this.disposeFace?.()
+    this.disposeFace=null
+  }
+  animatePart(el,keyframes,options,cleanup){
+    // CSS already respects reduced motion. Cancel any in-flight Web Animations
+    // as well if the visitor changes this preference while a number turns.
+    const media=matchMedia('(prefers-reduced-motion: reduce)')
+    if(media.matches||!el?.animate){cleanup?.();return}
+    const animation=el.animate(keyframes,options)
+    const stop=()=>animation.cancel()
+    const done=()=>{media.removeEventListener('change',stop);cleanup?.()}
+    media.addEventListener('change',stop)
+    animation.onfinish=animation.oncancel=done
   }
   rolling(track,distance){
     // The wheel travels on its pitch circle. Lengths are CSS pixels.
@@ -95,9 +122,14 @@ class Instrument extends HTMLElement {
   get $(){return s=>this.shadowRoot.querySelector(s)}
   init(){
     this.measure?.disconnect()
+    this.disposeFace?.()
+    this.disposeFace=null
     const options=instrumentScenes[this.kind],id=this.getAttribute('scene')
     this.scene=options.includes(id)?id:options[0]
-    const {css,view,label}=this.design()
+    // A custom face reuses the native input, event and form logic of its kind.
+    const layout=registry.faces?.[this.scene]?.(this.scene)??this.design()
+    const {css,view,label}=layout
+    this.drawFace=layout.draw
     this.fallback=label
     this.shadowRoot.innerHTML='<style>'+hardwareCSS+css+'</style><div class="unit '+this.scene+'">'+view+'</div>'
     this.container=this.$('.unit')
@@ -123,20 +155,21 @@ class Instrument extends HTMLElement {
       if(index===this.version)this.setAttribute('data-ready','')
     }catch{if(index===this.version)this.setAttribute('data-error','image')}
   }
-  get focusTarget(){return this.$('input:checked')||this.$('button:enabled,input,summary')}
+  get focusTarget(){return this.$('input:checked')||this.$('button:enabled,input,select,summary')}
   focus(opts){this.focusTarget?.focus(opts)}
   click(){if(!this.inactive)this.focusTarget?.click()}
   emit(type){this.dispatchEvent(new Event(type,{bubbles:true,composed:true}))}
   commit(){this.emit('input');this.emit('change')}
   sync(){
     const off=!!this.inactive
-    this.shadowRoot.querySelectorAll('button,input').forEach(el=>el.disabled=off)
+    this.shadowRoot.querySelectorAll('button,input,select').forEach(el=>el.disabled=off)
     this.container.classList.toggle('active',this.checked)
     const label=this.$('[data-label]')
     if(label)label.textContent=this.label
     this.render()
-    const check=this.kind==='contact'||this.kind==='check'
-    const ignored=off||['disclosure','pager','tabs'].includes(this.kind)||(this.kind==='rating'&&!this.value)
+    this.drawFace?.(this)
+    const check=['contact','check','playback'].includes(this.kind)
+    const ignored=off||['disclosure','pager','tabs','meter','counter'].includes(this.kind)||(this.kind==='rating'&&!this.value)
     this.api?.setFormValue(ignored?null:check?(this.checked?this.value:null):String(this.value))
   }
   formDisabledCallback(state){this.fieldDisabled=state;if(this.container)this.sync()}

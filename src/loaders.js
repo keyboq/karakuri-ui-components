@@ -5,11 +5,15 @@ const loaderArt = {
   spring: ['disk','plinth','key','wing','songbird','screw','cog12','cog18'],
   railway: ['bridge','engine','driver','screw'],
   watch: ['disk','dial','rim','screw','plinth','cog10','cog12','cog18'],
-  mesh: ['screw','cog12','cog18'], gauge: ['screw']
+  mesh: ['screw','cog12','cog18'], gauge: ['screw'],
+  planet: ['screw','cog18','cog12','ruby'],
+  parade: ['screw','cog18','mini-lantern','beam'],
+  postage: ['screw','cog18','mini-wax','mini-stamp','beam'],
+  yoke: ['screw','cog18','cog12']
 }
 function loaderFiles(name, theme, transparent = false) {
-  const names = ['factory','bird','train','watch']
-  const sky = names[Object.keys(loaderArt).indexOf(name)]
+  const sky = {factory:'factory',spring:'bird',railway:'train',watch:'watch',
+    planet:'watch',parade:'bird',postage:'factory',yoke:'train'}[name]
   const backing=transparent?{}:sky?{sky:'sky-'+sky}:{grain:theme+'-grain'}
   const hardware = ['screw','key','plinth','rim','driver','beam','crane']
   return { ...backing, ...Object.fromEntries(loaderArt[name].map(id =>

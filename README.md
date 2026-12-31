@@ -2,21 +2,29 @@
 
 **A collection of tiny working machines for the web, made in Japan by [KEYBOQ](https://keyboq.com/).**
 
-**[Try all 60 components](https://keyboq.com/products/karakuri-ui/?lang=en)** · **[Play the puppet theatre](https://keyboq.com/products/karakuri-ui/examples/theatre.html?lang=en&scene=bridge)** · [日本語](README.ja.md) · [API and examples](docs/reference.md) · [Contributing](CONTRIBUTING.md) · [MIT license](LICENSE)
+**[Open the gallery](https://keyboq.com/products/karakuri-ui/?lang=en)** · **[Play the puppet theatre](https://keyboq.com/products/karakuri-ui/examples/theatre.html?lang=en&scene=bridge)** · [日本語](README.ja.md) · [API and examples](docs/reference.md) · [Contributing](CONTRIBUTING.md) · [MIT license](LICENSE)
 
 [![A turtle works its flippers beside a turning coral reef. Red walks past a wolf. Both switches sit on a light page.](docs/automata.gif)](https://keyboq.com/products/karakuri-ui/?lang=en#demo=turtle&checked=1&background=clear)
 
 Roll a gear across a switch to open a miniature theatre. Reverse the switch halfway through and the characters retrace their steps. The switch and its scenery share one position, so the last wheel stops when the thumb arrives.
 
-**60 designs · 11 categories · 5 finishes.** Browse 28 simple controls, 16 mechanical scenes such as Gear Town, 12 fairy tales and 4 myths and legends. Every design uses HTML custom elements. The runtime has no framework, tracking, external image service or build dependency.
+**120 designs · 19 categories · 5 finishes.** Browse 60 simple controls, 36 mechanical scenes such as Gear Town, 18 fairy tales and 6 myths and legends. Every design uses HTML custom elements. The runtime has no framework, tracking, external image service or build dependency.
+
+## New in 0.4.0
+
+![A submarine dives, a crane weaves cloth, Thumbelina emerges from a flower and a biplane lifts off.](docs/clockwork.webp)
+
+Choose **New** in the gallery to try the 60 additions. Follow a flying shuttle or a blacksmith’s hammer with the switch. Try the wax seal press, seven lanterns on offset cranks and [controls for search, dates, playback and live readings](docs/reference.md#instruments-and-pickers). Drive a scissor lift with a slider or advance a six-slot Geneva wheel a single step. The same controls work offline.
 
 ## A collection of mechanical tales
 
 [![A tanuki on a tightrope, Pegasus opening a spring, a tree bursting into bloom and the bridge of the Star Festival.](docs/legends.gif)](https://keyboq.com/products/karakuri-ui/examples/theatre.html?lang=en&scene=kettle)
 
-Try a [fairy tale](https://keyboq.com/products/karakuri-ui/?lang=en&style=tale) or a [myth](https://keyboq.com/products/karakuri-ui/?lang=en&style=myth). Open **Theatre** to choose the cast, change the finish, slow the action and inspect the mechanism. **Use this switch** takes those settings back to the gallery. [Watch four classic tales](docs/stories.gif) · [View all sixteen stories and sources](docs/sources.md)
+Try a [fairy tale](https://keyboq.com/products/karakuri-ui/?lang=en&style=tale) or a [myth](https://keyboq.com/products/karakuri-ui/?lang=en&style=myth). Open **Theatre** to choose the cast, change the finish, slow the action and inspect the mechanism. **Use this switch** takes those settings back to the gallery. [Watch four classic tales](docs/stories.gif) · [View all 24 stories and sources](docs/sources.md)
 
 ## Try it locally
+
+For a single portable HTML file, run `node tools/onefile.mjs` in this repository with Node 20 or later. Move `preview/Karakuri-UI.html` anywhere and open it in your browser. The gallery starts on **New**. Choose **All** for every design. The theatre, materials and HTML exporter work offline.
 
 Download the **Karakuri-UI** ZIP from [Releases](https://github.com/keyboq/karakuri-ui-components/releases/latest), extract it and open `index.html`. The offline copy can export HTML without installing anything.
 
@@ -49,7 +57,7 @@ Place [karakuri.js](karakuri.js) and [assets/](assets/) together. Load the scrip
 </script>
 ```
 
-All 60 designs export with a transparent surround by default. Select **With background** to keep the scenery or backing panel. On a switch, the case and track remain visible in both modes. When writing HTML by hand, add `transparent` to `karakuri-stage` or `karakuri-loader` to let your page show through. Omit it to keep the original background. Re-export older self-contained snippets to use these options.
+All 120 designs export with a transparent surround by default. Select **With background** to keep the scenery or backing panel. On a switch, the case and track remain visible in both modes. When writing HTML by hand, add `transparent` to `karakuri-stage` or `karakuri-loader` to let your page show through. Omit it to keep the original background. Re-export older self-contained snippets to use these options.
 
 Omit the stage for a compact switch. Choose `gold`, `silver`, `copper`, `maple` or `walnut`. The optional `duration` sets the full travel time in milliseconds. Motion respects the visitor's reduced-motion setting.
 

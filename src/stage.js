@@ -5,9 +5,10 @@ const storyArt = {
   garden: [585.72, 790, 332.62, 349], fair: [0, 0, 1254, 1150], sky: [0, 30, 1254, 1146],
   mill: [0, 0, 1254, 569], wind: [0, 565, 1254, 689],
   train: [0, 0, 1254, 608], cuckoo: [0, 575, 1254, 668],
-  ...Object.fromEntries(Object.keys(fables).map(id => [id, []]))
+  ...Object.fromEntries([...Object.keys(fables),...Object.keys(quarter)].map(id => [id, []]))
 };
 function storyFiles(mode, theme, transparent=false) {
+  if (Object.hasOwn(quarter,mode)) return quarterFiles(mode,theme,transparent);
   const files=transparent ? {} : { sky: 'backdrop-' + mode };
   if (Object.hasOwn(fables, mode)) return Object.assign(files,taleFiles(mode, theme));
   files.art='story-' + mode;
@@ -55,7 +56,8 @@ class Story extends HTMLElement {
     const town = mode === 'town';
     const clear = this.transparent;
     const tale = Object.hasOwn(fables, mode);
-    const render = tale ? t => fables[mode](illustration, t) :
+    const render = Object.hasOwn(quarter, mode) ? t => quarterFrame(illustration, t, mode) :
+      tale ? t => fables[mode](illustration, t) :
       {town:village,port:voyage,air:voyage,garden,fair,sky:astro,mill,wind,train,cuckoo}[mode];
     const [cropX, cropY, cropW, cropH] = storyArt[mode];
     shadow.innerHTML = `<style>

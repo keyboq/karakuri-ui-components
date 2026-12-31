@@ -132,6 +132,24 @@
       ['frog','かえるの王さま','The Frog Prince',
        'かえるは後ろ足を曲げて井戸の縁へ。金のまりを支える細い棒が半回転して、まりをお姫さまの手に届けます。',
        'The frog folds its hind leg on the way up. A slender arm then makes a half-turn to deliver the golden ball to the princess.'],
+      ['loom','鶴の恩返し','The Grateful Crane',
+       '鶴の羽と織機を見比べてください。左の歯車は棒を引いて羽を動かし、右の歯車のピンは縦の溝を押して糸巻きを左右に送ります。',
+       'Follow the rod from the left wheel to the wing. A pin farther right slides in a vertical slot to carry the shuttle from side to side.'],
+      ['bowl','一寸法師','The Inch-High Hero',
+       'お椀を運ぶ横棒と、箸の下の小さな車輪を見てください。横棒は右へ進み、車輪のピンは箸を前後に揺らします。',
+       'The toothed bar carries the bowl towards the gate. A tiny crank below the traveller’s hand rocks the chopstick like an oar.'],
+      ['grapes','キツネとぶどう','The Fox and the Grapes',
+       '足元の歯車が一回転するたび、台が一度上下します。別の棒で揺れるぶどうと、鼻先の間のわずかな距離に注目してください。',
+       'One turn of the wheel lifts and lowers the fox once. Watch the grapes swing on their own linkage just beyond its nose.'],
+      ['singer','ナイチンゲール','The Nightingale',
+       '小鳥の肩と、かごをつるす軸。二つの軸に別々の棒をつなぐと、同じ歯車列でも揺れる幅が変わります。',
+       'Two rods run from one gear train to the wing and the cage. Their different pivot distances give them different arcs.'],
+      ['petal','おやゆび姫','Thumbelina',
+       '花の根元に二つの軸があります。左右の花びらが反対向きに開く間に、中央の小さな台が姫を押し上げます。',
+       'Two pivots at the base of the flower turn the petals in opposite directions. The small central platform lifts the princess into view.'],
+      ['soldier','くるみ割り人形','The Nutcracker',
+       '中央の小さな歯車は、両端の大きな歯車より速く回ります。太鼓のばちが二度動く間に、あごは三度上下します。',
+       'The small wheel in the middle turns faster than the large wheels at the ends. Count three jaw movements for every two drumbeats.'],
       ['cave','天岩戸','The Sun Behind the Rock',
        '大きな歯車の上を滑る岩戸と、奥から上がる鏡を見比べてください。岩戸が少し開いてから、鏡と天照大御神が上がり始めます。',
        'Follow the door along the rail, then look behind it. A second lift brings the mirror and Amaterasu into view after the door starts to move.'],
@@ -141,6 +159,12 @@
       ['pegasus','ペガサスの泉','The Spring of Pegasus',
        '二枚の翼は同じ肩の軸を使います。翼を動かす棒の長さと動くタイミングが違うので、羽ばたきに少しずれが生まれます。',
        'Both wings pivot on the same shoulder. Their levers have different lengths and their cranks turn slightly out of step, so the wings sweep apart.'],
+      ['icarus','イカロスの翼','The Wings of Icarus',
+       '雲の上の人物は、横に進む台に取り付けられています。背中にある小さな車輪と棒が、翼の付け根を動かします。',
+       'The carriage travels above the clouds. A wheel and rod on the figure’s back rock the wing at its root.'],
+      ['jade','嫦娥と月のうさぎ','Chang’e and the Jade Rabbit',
+       '右端の歯車から、杵の下まで伸びた棒に注目。付け根は円を描いているのに、杵はまっすぐ上下します。',
+       'Trace the rod from the rightmost wheel. Its lower pin travels in a circle while the pestle moves straight up and down.'],
       ['solar','太陽神の舟','The Solar Barque',
        '船底の二本の腕が同じ向きに回るので、舟が上下しても甲板は水平です。ハスの花は、一つの軸を中心に五枚の花びらが開きます。',
        'Equal arms turn together to keep the deck level as the boat rises and falls. Each lotus unfolds five petals around a single pivot.']
@@ -152,7 +176,7 @@
     const folder=location.protocol==='file:'?'../index.html':'../'
     const language=tr('ja','en')
     const pager=$('page'),speed=$('speed'),repertoire=$('repertoire')
-    const myths=new Set(['cave','bridge','pegasus','solar'])
+    const myths=new Set(['cave','bridge','pegasus','icarus','jade','solar'])
     const mythGroup=document.createElement('optgroup')
     const taleGroup=document.createElement('optgroup')
     mythGroup.label=tr('神話・伝説','Myths & legends')

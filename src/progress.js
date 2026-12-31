@@ -28,7 +28,18 @@ class KarakuriLoader extends HTMLElement {
       :host([transparent]){color:inherit}
       :host([transparent]) .stage,:host([transparent]) .plate{background:transparent}
       :host([transparent]) .track{background:color-mix(in srgb,currentColor 22%,transparent)}
-      @media(forced-colors:active){.line{background:Canvas;color:CanvasText}.track,.fill{forced-color-adjust:none}.track{background:GrayText}.fill{background:Highlight}}
+      /* Bare silver and pale wood accents can disappear on white pages. Use
+         the host's ink as a base and let an explicit accent take precedence. */
+      :host([transparent]) .fill{background:var(--karakuri-accent,currentColor)}
+      @supports(background:color-mix(in srgb,red,blue)){
+        :host([transparent]) .fill{background:var(--karakuri-accent,color-mix(in srgb,currentColor 80%,var(--metal,#f6c776)))}
+      }
+      @media(forced-colors:active){
+        .line{background:Canvas;color:CanvasText}
+        .track,.fill{forced-color-adjust:none}
+        .track,:host([transparent]) .track{background:Canvas;outline:1px solid CanvasText;outline-offset:-1px}
+        .fill,:host([transparent]) .fill{background:CanvasText}
+      }
     </style>
     <div part="stage" class="stage" role="progressbar">
       <canvas width="720" height="420" aria-hidden="true"></canvas>

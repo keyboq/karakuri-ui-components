@@ -59,8 +59,8 @@ h1 i {font-family:inherit;color:var(--brass);letter-spacing:-.08em}
 .search:focus-within {outline:2px solid #12728e;outline-offset:1px}
 .workspace {display:grid;grid-template-columns:clamp(190px,16vw,223px) minmax(0,1fr);gap:clamp(26px,3.5vw,56px);
   border-top:1px solid var(--line);padding-top:21px;align-items:start}
-aside {position:sticky;top:20px}
-@media(max-height:835px){aside {position:static}}
+aside {position:sticky;top:16px;max-height:calc(100dvh - 32px);overflow-y:auto;scrollbar-width:thin;scrollbar-color:var(--line) transparent}
+@media(max-width:894px){aside {position:static;max-height:none;overflow:visible}}
 .sideTitle {padding:10px 12px 1px;font-size:13px;color:var(--muted);letter-spacing:.08em}
 #categories {margin-top:17px;flex-direction:column;gap:3px}
 #categories button {width:100%;padding:0 12px;border-radius:10px;justify-content:start;gap:12px;text-align:left;font-size:14px;
@@ -77,7 +77,7 @@ aside {position:sticky;top:20px}
 .library {min-width:0}
 #toolbar,#styles,#finishes,#materials,#switchTypes,.results {display:flex;align-items:center}
 #toolbar {justify-content:space-between;gap:14px;flex-wrap:wrap;scroll-margin-top:20px}
-#styles {gap:3px}
+#styles {gap:3px;flex-wrap:wrap}
 #styles button {padding:0 clamp(9px,1vw,15px);min-height:41px;border-radius:40px;color:var(--muted);font-size:14px}
 #styles [aria-pressed=true] {color:#663919;background:#ebdeca}
 #materials {gap:10px}
@@ -170,6 +170,8 @@ article p {color:var(--muted);font-size:14px;line-height:1.8;margin:4px 0 0;text
 .demo {gap:13px;margin-top:10px;padding:1px 3px 1px 0;border-block:1px solid var(--line)}
 .play {font-size:13px;gap:5px;border-radius:18px;min-width:76px;min-height:40px}
 .play svg {height:16px;width:16px}
+.testValue {font-size:13px;color:var(--muted)}
+.testValue input {accent-color:var(--brass)}
 .demo input {flex:1;min-width:45px;margin:0;cursor:pointer;width:0;height:44px}
 .demo input:disabled {opacity:.45;cursor:default}
 .demo .auto {gap:4px;font-size:13px;color:var(--muted);border-radius:18px;padding:0 8px;min-height:36px}

@@ -11,8 +11,8 @@
   let subtype=kind==='switch'?selected(switches,'switch','all'):'all'
   const hash=new URLSearchParams(url.hash.slice(1))
   const solo=items.find(entry=>entry.id===hash.get('demo'))
-  const numeric=new Set(['loader','slider','stepper','choice','tabs','pager','rating'])
-  const checks=new Set(['switch','contact','check'])
+  const numeric=new Set(['meter','counter','select','loader','slider','stepper','choice','tabs','pager','rating'])
+  const checks=new Set(['switch','contact','check','playback'])
   const bounded=(entry,n)=>{
     const [min,max]=KarakuriExport.limits(entry.kind)
     return Number.isFinite(n)?Math.round(Math.min(max,Math.max(min,n))):entry.value
@@ -29,6 +29,14 @@
     choice:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4" fill="currentColor"/>',
     slider:'<path d="M3 7h4m5 0h9M3 17h9m5 0h4"/><circle cx="9.5" cy="7" r="2.5"/><circle cx="14.5" cy="17" r="2.5"/>',
     stepper:'<rect x="2" y="5" width="20" height="14" rx="4"/><path d="M5 12h4m6 0h4m-2-2v4"/>',
+    meter:'<path d="M3 17a9.3 9.3 0 1 1 18 0H3Zm9-3 4-6M5 12h1m12 0h1M12 5v2"/><circle cx="12" cy="14" r="1"/>',
+    counter:'<rect x="2" y="5" width="20" height="14" rx="3"/><path d="M7 10h1v5m6-5h3v2l-3 2v1h3M11 5v14"/>',
+    select:'<rect x="2" y="5" width="20" height="14" rx="3"/><path d="M6 12h4m3-1 2.5 3 2.5-3"/>',
+    search:'<circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/>',
+    playback:'<path d="M4 5v14l9-7-9-7Zm12 1v12m4-12v12"/>',
+    color:'<path d="M12 2c-2 5-7 9-7 13a7 7 0 0 0 14 0c0-4-5-8-7-13ZM9 15c0 2 1 3 3 3"/>',
+    date:'<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4m8-4v4M3 10h18m-13 4h3m4 0h1m-8 3h3"/>',
+    time:'<circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/>',
     tabs:'<rect x="2" y="4" width="20" height="16" rx="3"/><path d="M2 10h20M9 4v6m6-6v6"/>',
     pager:'<path d="m7 8-4 4 4 4m10-8 4 4-4 4M12 8v8"/>',
     rating:'<path d="m12 3 3 6 6.5 1-4.8 4.7 1.2 6.5-5.9-3.1-5.9 3.1 1.2-6.5L2.5 10 9 9Z"/>',
@@ -99,7 +107,7 @@
   }
   const categoryID=entry=>entry.category
   const matchesKind=entry=>kind==='all'||(entry.category===kind&&(subtype==='all'||entry.subtype===subtype))
-  const matchesStyle=entry=>style==='all'||entry.style===style
+  const matchesStyle=entry=>style==='all'||entry.style===style||(style==='new'&&entry.isNew)
   const normal=s=>s.normalize('NFKC').toLowerCase().replace(/[ァ-ヶ]/g,c=>String.fromCharCode(c.charCodeAt(0)-96))
   function queryMatch(){
     const terms=normal(query.value).trim().split(/\s+/)
@@ -162,10 +170,21 @@
     setMaterial(theme)
   }
   function updateFilters(entries,match){
+    // Category totals describe the active series and search, independent of
+    // the selected type. An empty series can still lead to the full category.
+    const counts=new Map(),available=new Set(['all'])
+    for(const entry of items){
+      if(!matchesStyle(entry))continue
+      const id=categoryID(entry)
+      available.add(id)
+      if(!match(entry))continue
+      for(const key of ['all',id])counts.set(key,(counts.get(key)||0)+1)
+    }
     for(const b of $('categories').children){
       const id=b.dataset.kind
-      const n=items.filter(e=>(id==='all'||categoryID(e)===id)&&match(e)).length
-      b.lastElementChild.textContent=n
+      b.lastElementChild.textContent=available.has(id)?counts.get(id)||0:'–'
+      if(available.has(id))b.removeAttribute('title')
+      else b.title=tr('このシリーズにはありません。全シリーズから表示します。','No designs in this series. Opens this category across all series.')
       pressed(b,id===kind)
     }
     for(const b of $('styles').children)pressed(b,b.dataset.style===style)
@@ -328,6 +347,19 @@
     }
     sync()
     for(const event of ['input','change','toggle'])control.addEventListener(event,sync)
+    if(kind==='meter'||kind==='counter'){
+      const demo=document.createElement('label')
+      demo.className='demo testValue'
+      const field=document.createElement('input')
+      field.type='range'
+      field.min=0
+      field.max=kind==='counter'?Math.max(2500,control.value):100
+      field.value=control.value
+      field.setAttribute('aria-label',entry.name()+tr('の値を試す',' test value'))
+      field.oninput=()=>{control.value=field.valueAsNumber;sync()}
+      demo.append(tr('数値を試す','Try a value'),field)
+      container.append(demo)
+    }
     if(kind==='loader'&&!solo)container.append(demo(control,i,entry.name()))
     if(kind==='loader'&&solo) {
       const progress=button('outlined',tr('進捗デモを試す','Run progress demo'),()=>{
@@ -451,6 +483,11 @@
   function hint(kind){
     if(kind==='loader')return tr('初期値が空なら進捗が不明なときの表示になります。進捗がわかる場合は、処理に合わせて <code>document.querySelector("karakuri-loader").value = 75</code> のように更新します。',
       'Leave the value blank to loop. For known progress, update <code>document.querySelector("karakuri-loader").value = 75</code> as work advances.')
+    if(['counter','meter'].includes(kind))return tr('表示専用の部品です。<code>value</code> に数値を入れると動きます。下のスライダーは見本用です。','Set <code>value</code> to update this readout. The test slider is only in the gallery.')
+    if(kind==='search')return tr('<code>input</code> で文字を、Enter キーの <code>search</code> で検索の合図を受け取れます。入力した文字は見本URLに入りません。','Use <code>input</code> for edits and <code>search</code> for Enter. The demo URL omits your query.')
+    if(kind==='select')return tr('<code>options</code> に選択肢を | 区切りで指定します。<code>change</code> で先頭を0とする番号を取得できます。','Separate choices in <code>options</code> with | and read the zero-based index on <code>change</code>.')
+    if(['color','time','date'].includes(kind))return tr('初期値は HTML の <code>value</code> で指定します。<code>change</code> で選んだ値を取得できます。','Set the initial <code>value</code> in the HTML. On <code>change</code>, read <code>event.target.value</code>.')
+    if(kind==='playback')return tr('音や映像は含まれません。<code>change</code> で <code>checked</code> を読み、プレーヤーと連動させます。','This button is silent. On <code>change</code>, use <code>checked</code> to control your player.')
     if(checks.has(kind))return tr('<code>change</code> イベントで <code>event.target.checked</code> を読むと、オンかオフかがわかります。',
       'Listen for <code>change</code> and read <code>event.target.checked</code> for the new state.')
     if(kind==='button')return tr('実際の動作は <code>click</code> に登録します。部品が自動で送信や撮影を行うことはありません。',
@@ -470,11 +507,11 @@
     bundle=null
     const initial=preset(entry)
     $('exportTitle').textContent=entry.name()
-    $('labelTitle').textContent=['switch','contact','choice','tabs','pager'].includes(entry.kind)?tr('読み上げ用の名前','Accessible name'):tr('表示名','Label')
+    $('labelTitle').textContent=['switch','contact','choice','tabs','pager','select'].includes(entry.kind)?tr('読み上げ用の名前','Accessible name'):tr('表示名','Label')
     $('customLabel').value=captionFor(entry)
     $('customLabel').placeholder=entry.label()
     $('preset').hidden=!numeric.has(entry.kind)
-    $('presetTitle').textContent=entry.kind==='loader'?tr('初期値（%）','Start (%)'):entry.kind==='choice'?tr('初期位置（0〜2）','Position (0–2)'):tr('初期値','Start value')
+    $('presetTitle').textContent=entry.kind==='loader'?tr('初期値（%）','Start (%)'):['choice','select'].includes(entry.kind)?tr('初期位置（0〜2）','Position (0–2)'):tr('初期値','Start value')
     const [min,max]=KarakuriExport.limits(entry.kind)
     $('initialValue').min=min
     $('initialValue').max=max

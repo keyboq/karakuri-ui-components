@@ -2,21 +2,29 @@
 
 **スイッチを押すと、歯車が回り、小さな物語が動き出す。[KEYBOQ](https://keyboq.com/) のWebコンポーネント集です。**
 
-**[60種類の部品を試す](https://keyboq.com/products/karakuri-ui/)** · **[からくり小劇場で遊ぶ](https://keyboq.com/products/karakuri-ui/examples/theatre.html?scene=bridge)** · [English](README.md) · [仕様と使用例](docs/reference.md) · [設計の背景](docs/research.ja.md) · [MITライセンス](LICENSE)
+**[部品を試す](https://keyboq.com/products/karakuri-ui/)** · **[からくり小劇場で遊ぶ](https://keyboq.com/products/karakuri-ui/examples/theatre.html?scene=bridge)** · [English](README.md) · [仕様と使用例](docs/reference.md) · [設計の背景](docs/research.ja.md) · [MITライセンス](LICENSE)
 
 [![カメがひれを動かす浦島太郎と、オオカミの前を歩く赤ずきん。どちらも背景なしの動作見本です。](docs/automata.gif)](https://keyboq.com/products/karakuri-ui/#demo=turtle&checked=1&background=clear)
 
 赤ずきんが森を通ると、木の陰からオオカミが顔を出します。つまみを途中で押し戻すと、人形も歯車も、その位置から引き返します。つまみが端に着くと、物語の動きも止まります。
 
-**11分類・60種類・5素材**。シンプルな部品28種類、ギアタウンなどのオリジナルの物語16種類、童話・昔話12種類、神話・伝説4種類を収録しています。HTMLで使えて、フレームワークや外部の画像サービスは必要ありません。
+**19分類・120種類・5素材**。シンプルな部品60種類、ギアタウンなどのオリジナルの物語36種類、童話・昔話18種類、神話・伝説6種類を収録しています。HTMLで使えて、フレームワークや外部の画像サービスは必要ありません。
 
-## 歯車で動く16の演目
+## 0.4.0で追加した60種類
+
+![深海の探査艇、鶴の恩返し、おやゆび姫、朝焼けの飛行場が一斉に動く様子](docs/clockwork.webp)
+
+歯車を転がすと鶴が布を織り、鍛冶屋の金づちが鉄を打ちます。封蝋を押すボタン、七つの提灯が波打つ読み込み表示、[検索や日時の入力、再生ボタン、計器の使い方](docs/reference.md#instruments-and-pickers)も追加しました。カメラの絞りや、ピンが一周すると星形の車が6分の1回転するゼネバ機構も動かせます。一覧の「新着」で追加分だけを試せます。
+
+## 歯車で動く24の演目
 
 [![分福茶釜、ペガサスの泉、花咲かじいさん、七夕の橋の動作見本](docs/legends.gif)](https://keyboq.com/products/karakuri-ui/examples/theatre.html?scene=kettle)
 
 [童話・昔話](https://keyboq.com/products/karakuri-ui/?style=tale) や [神話・伝説](https://keyboq.com/products/karakuri-ui/?style=myth) で気になる部品を見つけたら「小劇場で見る」を開いてください。素材と動く時間を選び、歯車がどこにつながっているかをゆっくり見られます。「この設定で使う」から選んだ状態のままHTMLを書き出せます。[4演目の動作見本](docs/stories.gif) と [全演目と参考資料](docs/sources.md) もご覧ください。
 
 ## 手元で試す
+
+HTML一つで持ち運ぶには、ソースのルートでNode.js 20以降を使って `node tools/onefile.mjs` を実行します。`preview/Karakuri-UI.html` を開くと新着60点が並びます。「すべて」で全120点に戻れます。小劇場、素材の変更、HTMLの書き出しはオフラインでも使えます。
 
 [リリースページ](https://github.com/keyboq/karakuri-ui-components/releases/latest) の「Karakuri-UI」で始まるZIPを展開し、`index.html` をブラウザで開いてください。インストール不要で、オフラインでもHTMLを書き出せます。
 
@@ -57,7 +65,7 @@
 </script>
 ```
 
-全60種類とも、初期設定は「背景なし」です。トグルの枠やつまみ、枠の内側はそのままで、周囲に設置先の背景が透けて見えます。背景の絵や台紙も一緒に使うには「背景あり」を選びます。古いHTMLはもう一度書き出すと、新しい動きに切り替わります。
+全120種類とも、初期設定は「背景なし」です。トグルの枠やつまみ、枠の内側はそのままで、周囲に設置先の背景が透けて見えます。背景の絵や台紙も一緒に使うには「背景あり」を選びます。古いHTMLはもう一度書き出すと、新しい動きに切り替わります。
 
 自分でタグを書く場合は、上の例のように `karakuri-stage` または `karakuri-loader` に `transparent` を付けます。省略すると従来の背景が出ます。
 

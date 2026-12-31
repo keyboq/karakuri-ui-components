@@ -14,13 +14,21 @@ window.KarakuriCatalogue = function catalogue(tr) {
     ['choice','ラジオボタン','Radio groups','単一選択 三択 セグメント radio group segmented choice'],
     ['slider','スライダー','Sliders','音量 大きさ 数値 調整 範囲 range slider volume'],
     ['stepper','ステッパー','Steppers','増減 個数 数量 数値 入力 スピンボタン stepper counter number spinbutton'],
+    ['meter','メーター','Meters','メーター 計器 残量 水位 温度 圧力 針 gauge meter levels indicator'],
+    ['counter','カウンター','Counters','数 走行距離 来場者 記録 odometer counter ticker count display'],
+    ['select','プルダウン','Select menus','選択 セレクト ドロップダウン リスト dropdown select menu combobox'],
+    ['search','検索欄','Search fields','検索 フォーム 検索ボックス search box input field'],
+    ['playback','再生・一時停止','Play / pause','再生 一時停止 音楽 映像 ボタン メディア transport media video player audio pause'],
+    ['color','色の選択','Colour pickers','色 カラー ピッカー RGB hex color picker swatch'],
+    ['date','日付の選択','Date pickers','カレンダー 日付 入力 date picker calendar'],
+    ['time','時刻の選択','Time pickers','時計 時刻 時間 入力 time picker clock'],
     ['tabs','タブ','Tabs','切替 セクション 見出し タブ切り替え tab panel navigation'],
     ['pager','ページ送り','Pagination','ページネーション ページング 前へ 次へ ページャー pagination page previous next'],
     ['rating','評価','Rating','星 レビュー お気に入り 五段階 評点 採点 review star rating'],
     ['disclosure','開閉パネル','Disclosures','アコーディオン 折りたたみ 詳細 faq accordion collapse disclosure details']
   ]
   const styles = [
-    ['all','すべて','All'],['simple','シンプル','Simple'],['story','物語','Stories'],['tale','童話・昔話','Fairy tales'],
+    ['all','すべて','All'],['new','新着','New'],['simple','シンプル','Simple'],['story','物語','Stories'],['tale','童話・昔話','Fairy tales'],
     ['myth','神話・伝説','Myths & legends']
   ]
   const switches = [
@@ -31,6 +39,40 @@ window.KarakuriCatalogue = function catalogue(tr) {
     ['pull','引き鎖','Pull chain','引きひも 紐 引く チェーン cord string pull']
   ]
   const labels = {
+    boiler:['圧力','Pressure'],
+    aperture:['絞りの開き','Aperture'],
+    jack:['台の高さ','Lift height'],
+    shutters:['選択する','Select'],
+    semaphore:['確認しました','I have checked'],
+    signalbox:['信号で速度を選ぶ','Speed signal'],
+    belt:['ベルトで速度を選ぶ','Belt speed selector'],
+    maltese:['送り数','Index'],
+    abacus:['個数','Quantity'],
+    filament:['評価','Rating'],
+    rosette:['満足度','Satisfaction'],
+    scrollwork:['続きを読む','Read more'],
+    doors:['中を見る','Look inside'],
+    fulcrum:['負荷','Load'],
+    column:['水位','Water level'],
+    miles:['走行距離','Distance'],
+    flaps:['来場者数','Visitors'],
+    punch:['発行枚数','Tickets issued'],
+    telegraph:['速度を選ぶ','Choose speed'],
+    shuttle:['速度を選ぶ','Choose speed'],
+    sign:['速度を選ぶ','Choose speed'],
+    keys:['作品を検索','Search projects'],
+    loupe:['部品を検索','Search parts'],
+    reels:['再生・一時停止','Play / pause'],
+    record:['再生・一時停止','Play / pause'],
+    cylinder:['再生・一時停止','Play / pause'],
+    prism:['色を選ぶ','Pick a colour'],
+    bulb:['光の色','Light colour'],
+    calendar:['日付を選ぶ','Choose a date'],
+    stampdate:['発行日','Issue date'],
+    regulator:['開始時刻','Start time'],
+    fliptime:['終了時刻','End time'],
+    seal:['確定する','Confirm'],call:['呼び出す','Call'],turbine:['始める','Start'],
+    explore:['探す','Explore'],rewind:['元に戻す','Undo'],light:['点灯する','Light up'],
     press:['決定','Confirm'],windup:['起動する','Start'],camera:['撮影する','Capture'],letter:['送信する','Send'],
     rail:['歯車で切り替える資料','Geared reference tabs'],keybank:['鍵盤で切り替える資料','Key bank reference tabs'],
     roller:['巻き送りのページ選択','Feed roller pagination'],folio:['小窓のページ選択','Flap pagination'],
@@ -39,9 +81,70 @@ window.KarakuriCatalogue = function catalogue(tr) {
     bank:['ボタンで速度を選ぶ','Speed buttons'],selector:['つまみで速度を選ぶ','Speed selector'],fader:['明るさ','Brightness'],dial:['音量','Volume'],
     drum:['個数','Quantity'],vernier:['枚数','Copies'],lock:['仕組みを見る','How it works'],hinge:['使い方を見る','Instructions']
   }
-  const tales=['riding','bamboo','peach','coach','turtle','bear','bloom','kettle','race','bremen','bean','frog']
-  const myths=['cave','bridge','pegasus','solar']
+  const tales=['loom','bowl','grapes','singer','petal','soldier','riding','bamboo','peach','coach','turtle','bear','bloom','kettle','race','bremen','bean','frog']
+  const myths=['icarus','jade','cave','bridge','pegasus','solar']
+  const latest=new Set('loom bowl grapes singer petal soldier icarus jade abyss luna ballet airfield belfry water koi matsuri forge acorn seal call turbine explore rewind light planet parade postage yoke aperture jack shutters semaphore signalbox belt maltese abacus filament rosette scrollwork doors boiler fulcrum column miles flaps punch telegraph shuttle sign keys loupe reels record cylinder prism bulb calendar stampdate regulator fliptime'.split(' '))
   const entries=[
+    ['slider','aperture','八枚羽根の絞り','Eight-Blade Iris','つまみに合わせて八枚の羽根が同時に開き、レンズに光が入ります。','Eight overlapping blades pivot together to let more light through the lens.'],
+    ['slider','jack','パンタジャッキ','Scissor Lift','ねじを締めると、交差した二本の腕が起きて台を持ち上げます。','Drawing the feet together raises the platform on two crossed arms.'],
+    ['check','shutters','よろい戸のチェック','Venetian Check','細い羽根が一斉に回り、奥に隠れたチェックが見えます。','Four hinged slats turn edge-on to reveal a check mark.'],
+    ['check','semaphore','腕木のチェック','Semaphore Check','長さの違う二本の腕木が、折れ曲がってチェックの形になります。','Two arms of different lengths pivot into a check mark.'],
+    ['choice','signalbox','信号機の選択盤','Signal Box','選んだ位置の遮光板が上がり、緑のレンズが光ります。','The selected shutter lifts and its green lens lights up.'],
+    ['choice','belt','ベルト送りの選択盤','Belt Selector','二つの滑車が回り、選んだ位置にベルトの目印が移ります。','Two pulleys move the marker along a belt to the selected stop.'],
+    ['stepper','maltese','星形の間欠送り','Geneva Stepper','ピンが円を一周する間に、星形の車が六分の一回転します。','Each full turn of the pin moves the slotted wheel by one sixth of a turn.'],
+    ['stepper','abacus','三段の数え板','Counting Frame','上から百、十、一の位。左に寄った珠の数で値を読み取れます。','The beads on the left show hundreds, tens and units from top to bottom.'],
+    ['rating','filament','五つの電球','Filament Lights','評価の数だけ、台から電球がせり上がり、暖かな光をともします。','One bulb rises from its socket and glows for each point awarded.'],
+    ['rating','rosette','花の勲章','Flower Medals','中央の留めねじを軸に、八枚の花びらが開きます。','Eight petals unfold around a central pin on each selected medal.'],
+    ['disclosure','scrollwork','巻物の見出し','Scroll Case','軸が回り、巻き取られた紙が手前からほどけます。','Twin rollers unwind a sheet of paper to reveal the text.'],
+    ['disclosure','doors','観音開きの扉','Double Doors','左右の扉が同時に開き、しまっていた説明が現れます。','Two doors open in opposite directions to reveal the contents.'],
+    ['switch','loom','鶴の恩返し','The Grateful Crane','鶴が羽を広げると、織機の中を糸巻きが往復し、錦が織り上がります。','A crane moves its wing and a shuttle weaves a length of brocade.','rack'],
+    ['switch','bowl','一寸法師','The Inch-High Hero','お椀を舟に、箸をかいにして、小さな旅人が鳥居へ向かいます。','An inch-high traveller paddles a lacquer bowl towards a shrine gate.','rack'],
+    ['switch','grapes','キツネとぶどう','The Fox and the Grapes','しっぽを振って跳び上がるキツネ。ぶどうの房は鼻先をすり抜けます。','A fox springs up as a bunch of grapes swings just out of reach.','rack'],
+    ['switch','singer','ナイチンゲール','The Nightingale','宮殿のそばで青い小鳥が羽ばたき、金の鳥かごが揺れます。','A blue songbird flutters beside a swinging golden cage.','rack'],
+    ['switch','petal','おやゆび姫','Thumbelina','左右の花びらが開き、チョウの間に小さな姫が現れます。','Two petals open to reveal a tiny princess between the butterflies.','rack'],
+    ['switch','soldier','くるみ割り人形','The Nutcracker','太鼓とラッパに合わせて、兵隊のあごがくるみを持ち上げます。','A toy soldier lifts a walnut in its jaw while the drumstick and trumpet swing.','rack'],
+    ['switch','icarus','イカロスの翼','The Wings of Icarus','白い神殿を離れ、二色の羽を揺らしながら太陽を目指します。','An ivory and gold wing carries Icarus from a temple towards the sun.','rack'],
+    ['switch','jade','嫦娥と月のうさぎ','Chang’e and the Jade Rabbit','雲に乗って月に昇る嫦娥。そのそばで、うさぎの杵が上下します。','Chang’e rises to the moon as a jade pestle moves beside the rabbit.','rack'],
+    ['meter','boiler','蒸気圧計','Steam Gauge','半円の目盛りに沿って、赤い針が測定値を指します。','A vermilion needle follows the reading across an enamel dial.'],
+    ['meter','fulcrum','分銅の天びん','Balance Beam','分銅が移った側へさおが傾き、中間で水平になります。','A sliding weight tips the beam. It balances at the midpoint.'],
+    ['meter','column','ガラスの水位計','Sight Glass','丸いガラス管の中を、青緑の液面が目盛りに沿って動きます。','A blue-green column slides along a graduated glass tube.'],
+    ['counter','miles','旅の積算計','Trip Counter','端の歯車が回り、桁が変わったドラムだけが送られます。','Side wheels turn and only the digits that change roll into place.'],
+    ['counter','flaps','駅の反転表示板','Station Flaps','駅の案内板のように、数字の板が手前に倒れて切り替わります。','Individual number plates flip over like a railway departures board.'],
+    ['counter','punch','紙テープの記録計','Paper Tape','両端に送り穴のある紙テープに数字を打ち出します。','Fresh digits slide onto a strip of perforated paper.'],
+    ['select','telegraph','船の速力指示器','Engine Telegraph','速さを選ぶと、丸いつまみがその段へ回ります。','The brass pointer swings to the selected speed.'],
+    ['select','shuttle','ラックの変速機','Rack Selector','選んだ段に合わせて歯車が回り、右のラックを上下させます。','The pinion raises or lowers a toothed bar with each selection.'],
+    ['select','sign','吊り下げ式の番号札','Hanging Sign','選択を変えると小さな札が揺れて、選んだ番号を示します。','A swinging sign displays the number of the selected option.'],
+    ['search','keys','活字のキーボード','Typewriter','入力に合わせて小さな丸いキーがひとつずつ沈みます。','Tiny circular keys dip with each edit to the search field.'],
+    ['search','loupe','動く虫眼鏡','Travelling Loupe','文字を増やしたり消したりすると、レンズが行をたどります。','A small magnifier travels across the page as you type and erase.'],
+    ['playback','reels','オープンリール','Tape Deck','二つのリールを回したり、好きな位置で止めたりできます。','Start or pause two tape reels. Connect the button to your own player.'],
+    ['playback','record','レコードプレーヤー','Turntable','再生すると針が盤に降り、一時停止でアームが戻ります。','A tonearm swings over the spinning record and lifts away on pause.'],
+    ['playback','cylinder','手回しオルゴール','Music Box','側面の歯車と一緒に、ピンの並ぶ円筒がくし歯の上で回ります。','A pinned cylinder turns above the comb in step with the side wheel.'],
+    ['color','prism','絞りの色見本','Iris Swatch','絞りが開くと、レンズの中心に選んだ色が現れます。','The aperture opens to reveal the selected colour.'],
+    ['color','bulb','工房の試験灯','Test Lamp','電球の光を好きな色に変えて、カラーコードを確認できます。','Choose a light colour and read its hex code beside the bulb.'],
+    ['date','calendar','日めくり暦','Tear-off Calendar','日付を変えると紙がめくれ、新しい日が現れます。','A page turns to show the day of the selected date.'],
+    ['date','stampdate','日付印の歯車','Date Stamp','数字の輪が回り、小窓に選んだ日を押し出します。','A wheel turns behind the stamp to set the selected day.'],
+    ['time','regulator','懐中時計','Pocket Watch','選んだ時刻に合わせて短針と長針が回ります。','Hour and minute hands move to the time you choose.'],
+    ['time','fliptime','パタパタ時計','Flip Clock','時と分を別々の反転板で表示します。','The hour and minute flaps turn independently.'],
+    ['button','seal','封蝋のスタンプ','Wax Seal','印を押すと、赤い封蝋に星の模様が浮かびます。','The stamp presses a star into a red wax seal.'],
+    ['button','call','呼び鈴','Service Bell','鐘と中の振り子がずれて揺れます。音は出ません。','The bell swings past its clapper. Silent.'],
+    ['button','turbine','四枚羽根の始動機','Four-Blade Starter','十字に組んだ羽根が回り、元の位置で止まります。','The crossed blades spin up, then settle at their starting angle.'],
+    ['button','explore','遠見の望遠鏡','Spyglass','支点を中心に望遠鏡が空を探ります。','The telescope scans the horizon on its pivot.'],
+    ['button','rewind','時を戻す時計','Turn Back Time','小さな文字盤の針を巻き戻します。','Wind the hands back on a tiny clock.'],
+    ['button','light','灯りをともす','Light the Lantern','提灯が揺れながら、ふわっと明るくなります。','A paper lantern lights up and swings on its hook.'],
+    ['loader','planet','遊星歯車','Planetary Gears','中心の歯車に沿って、三つの小さな歯車が巡ります。','Three planets roll around a fixed sun gear.'],
+    ['loader','parade','七つの灯り','Seven Lights','ピンの位置が少しずつ違う七つの歯車が、提灯を波のように動かします。','Seven offset crank pins send a wave through a row of lanterns.'],
+    ['loader','postage','封蝋の郵便局','Wax Seal Post Office','送りが止まったところで印が下り、封筒を一通ずつ閉じます。','The feed stops for each letter while the press stamps it shut.'],
+    ['loader','yoke','往復するスコッチヨーク','Scotch Yoke','溝の中をピンが上下すると、左右の棒が一緒に往復します。','A crank pin slides in a vertical slot, pushing both rods from side to side.'],
+    ['switch','abyss','深海の探査艇','Deep Sea Expedition','小さな潜水艇が進むと、光る魚が尾びれを振って迎えます。','A miniature submarine spins its propeller and meets an anglerfish with a flicking tail.'],
+    ['switch','luna','三日月の観測所','Crescent Observatory','月を掲げた腕が揺れると、望遠鏡も月を追って向きを変えます。','The telescope follows a brass crescent carried by a rocking arm.'],
+    ['switch','ballet','オルゴールの踊り子','Music Box Ballet','歯車が足元のてこを動かし、踊り子がつま先で左右に揺れます。','A crank rocks the stage under a porcelain dancer balanced on her toes.'],
+    ['switch','airfield','朝焼けの飛行場','Dawn Airfield','赤い複葉機がプロペラを回し、吹き流しの上へ飛び立ちます。','A red biplane lifts off above the windsock as its propeller turns.'],
+    ['switch','belfry','双子の鐘楼','Twin Bell Tower','針が回り、二つの鐘が交互に揺れます。音は出ません。','As the clock advances, two bells swing in opposite directions. Silent.'],
+    ['switch','water','竹のししおどし','Bamboo Fountain','竹筒が傾き、石灯籠のそばで水をこぼします。','A crank tips the bamboo spout by a glowing stone lantern.'],
+    ['switch','koi','錦鯉と紅葉橋','Koi at Maple Bridge','背中の車輪で尾びれを振り、錦鯉が朱塗りの橋を渡ります。','A tiny crank works the tail of a pearl koi as it swims past a red bridge.'],
+    ['switch','matsuri','宵祭りの提灯','Lantern Parade','四つの車輪のピンを少しずつずらし、提灯を波のように持ち上げます。','Four staggered crank pins lift vermilion lanterns in a travelling wave.'],
+    ['switch','forge','小さな鍛冶屋','The Little Forge','棒がハンマーを持ち上げ、金床の上の鉄を二度たたきます。','A connecting rod lifts the hammer for two blows on the hot iron.'],
+    ['switch','acorn','リスの貯蔵庫','Squirrel Pantry','リスがしっぽを揺らし、どんぐりを木のうろまで運びます。','A squirrel swishes its tail as a fork carries an acorn to the hollow oak.'],
     ['switch','riding','赤ずきん','Little Red Riding Hood','赤い靴が交互に動きます。木を通り過ぎると、オオカミが顔を出します。','Red takes one step after another. As she passes the fir, the wolf peeks out.'],
     ['switch','bamboo','かぐや姫','The Bamboo Princess','歯車が左右の竹を開き、月明かりの下に小さな姫が現れます。','The gears part two bamboo stems, revealing a tiny princess in the moonlight.'],
     ['switch','peach','桃太郎','Momotaro','桃がぱかっと割れると、桃太郎と旅のお供が現れます。','A peach splits open to reveal Momotaro and his companions.'],
@@ -103,17 +206,25 @@ window.KarakuriCatalogue = function catalogue(tr) {
     ['button','camera','小さな暗箱','Pocket Camera','押すとレンズの絞りが閉じ、光がひとすじ差し込みます。','Press to close the iris, then catch a glint of light as it opens.'],
     ['button','letter','封蝋のポスト','The Letterpress','封をした手紙がローラーに吸い込まれ、次の一通が届きます。','The rollers draw in a sealed envelope and a new one slides into place.']
   ]
-  const order='riding town bamboo bridge rack walnut lever rocker rotary pull signal turn garden pegasus spring factory bear turtle windup press peach coach bloom kettle bremen race cave solar frog bean port train wind mill cuckoo fair air sky railway watch mesh gauge letter camera flag bolt bank selector dial fader drum vernier rail keybank roller folio wheels gems lock hinge'.split(' ')
+  const order='riding town loom bowl abyss jade luna grapes airfield petal ballet singer forge soldier koi icarus belfry water matsuri acorn seal call turbine explore rewind light planet parade postage yoke aperture jack shutters semaphore signalbox belt maltese abacus filament rosette scrollwork doors boiler fulcrum column miles flaps punch telegraph shuttle sign keys loupe reels record cylinder prism bulb calendar stampdate regulator fliptime bamboo bridge rack walnut lever rocker rotary pull signal turn garden pegasus spring factory bear turtle windup press peach coach bloom kettle bremen race cave solar frog bean port train wind mill cuckoo fair air sky railway watch mesh gauge letter camera flag bolt bank selector dial fader drum vernier rail keybank roller folio wheels gems lock hinge'.split(' ')
   const items=entries.map(([kind,scene,ja,en,detailJa,detailEn,type])=>{
     const id=scene||type
     const category=kind==='contact'?'switch':kind
     const subtype=kind==='contact'?id:kind==='switch'?'slide':''
     const style=tales.includes(id)?'tale':myths.includes(id)?'myth':
-      (kind==='switch'&&scene)||['spring','factory','watch','railway','camera','letter'].includes(id)?'story':'simple'
+      (kind==='switch'&&scene)||['spring','factory','watch','railway','camera','letter','planet','parade','postage','yoke','seal','call','explore','light','rewind','turbine'].includes(id)?'story':'simple'
     const family=kinds.find(row=>row[0]===category)
     const sub=switches.find(row=>row[0]===subtype)
     const group=styles.find(row=>row[0]===style)
     const extra={
+      loom:'つる おんがえし 織物 日本 昔話 tsuru loom weaving',
+      bowl:'いっすんぼうし 日本 昔話 おわん 小舟 issun boshi',
+      grapes:'狐 きつね 葡萄 イソップ 寓話 aesop',
+      singer:'アンデルセン うぐいす 小鳥 夜鳴きうぐいす hans christian andersen',
+      petal:'親指姫 アンデルセン ちょうちょ 花 andersen tulip butterfly',
+      soldier:'胡桃割り人形 兵隊 クリスマス Hoffmann nutcracker soldier christmas',
+      icarus:'ギリシャ 神話 ギリシア 大空 飛行 greek mythology daedalus',
+      jade:'じょうが 中国 神話 うさぎ 玉兎 餅つき chinese myth change chang e moon rabbit',
       riding:'赤頭巾 狼 あかずきん オオカミ グリム 世界 靴 オートマタ wolf grimms automata',
       bamboo:'竹取物語 かぐやひめ 日本 昔話 kaguya japan',
       peach:'ももたろう キジ きじ 犬 日本 昔話 japan',coach:'シンデレラ 南瓜 世界 cinderella',
@@ -132,17 +243,19 @@ window.KarakuriCatalogue = function catalogue(tr) {
       garden:'庭 蜂 はち bee',rack:'ピニオン 真鍮 歯車 gear brass',walnut:'木製 ウッド wood'
     }
     return {
-      kind,id,scene,category,subtype,style,type:type||'rack',
+      kind,id,scene,category,subtype,style,isNew:latest.has(id),type:type||'rack',
       name:()=>tr(ja,en),detail:()=>tr(detailJa,detailEn),
       family:()=>tr(family[1],family[2]),
       sub:()=>sub?tr(sub[1],sub[2]):tr(family[1],family[2]),
       label:()=>kind==='loader'?tr('読み込み中','Loading'):labels[id]?tr(...labels[id]):tr(ja,en),
-      body:()=>id==='lock'?tr('留め具が回ると、パネルに隠れていた説明が読めます。','The turning latch reveals a panel with these details.'):
+      body:()=>id==='doors'?tr('左右の扉は中央で合わさります。もう一度押すと閉じます。','The doors meet in the centre. Press again to close them.'):
+        id==='scrollwork'?tr('読み終えたら、見出しを押すと紙を巻き取れます。','Press the heading again to wind the paper back in.'):
+        id==='lock'?tr('留め具が回ると、パネルに隠れていた説明が読めます。','The turning latch reveals a panel with these details.'):
         tr('もう一度押すと、ふたが閉じます。','Press the button again to close the lid.'),
       options:()=>kind==='tabs'?tr('材料|加工|組立','Stock|Cut|Fit'):tr('低速|標準|高速','Slow|Normal|Fast'),
       panels:()=>tr(['木の板と丸棒を用意します。','歯車を切り出し、中心に穴を開けます。','軸に歯車を通して、軽く回します。'],
         ['Choose a board and a dowel.','Cut the wheel and drill its centre.','Fit the wheel to the shaft.']),
-      value:({slider:42,choice:1,stepper:3,tabs:0,pager:2,rating:3})[kind],
+      value:({meter:68,counter:1286,select:1,slider:42,choice:1,stepper:3,tabs:0,pager:2,rating:3})[kind],
       search:[id,ja,en,detailJa,detailEn,...family,...(sub||[]),...group,...(labels[id]||[]),extra[id]||''].join(' ')
     }
   }).sort((a,b)=>order.indexOf(a.id)-order.indexOf(b.id))

@@ -5,12 +5,19 @@ import { fileURLToPath } from 'node:url'
 
 process.chdir(fileURLToPath(new URL('.', import.meta.url)))
 const read = name => readFileSync(name, 'utf8').replaceAll('\r\n','\n').trim()
-const source = ['core', 'mechanics', 'automata', 'tales', 'folk', 'world', 'myths', 'switch', 'stage', 'loaders', 'progress', 'button',
-  'instrument', 'contact', 'choose', 'adjust', 'disclosure', 'navigation', 'rating', 'manifest']
+const source = ['core', 'mechanics', 'automata', 'tales', 'folk', 'world', 'myths', 'quarter', 'plays', 'switch', 'stage', 'loaders', 'machines', 'progress', 'actions', 'button',
+  'instrument', 'precision', 'signals', 'cabinet', 'contact', 'choose', 'numeric', 'adjust', 'readouts', 'fields', 'selection', 'tint', 'pickers', 'playback', 'disclosure', 'navigation', 'rating', 'manifest']
 const banner = '/*! Karakuri UI · KEYBOQ\n' + read('LICENSE') + '\n*/'
 const code = banner + '\n;(() => {\n"use strict"\n' +
   source.map(name => '/* @part ' + name + ' */\n' + read('src/' + name + '.js')).join('\n\n') +
   '\n/* @part end */\n})()\n'
+// A classic script has one function scope. A duplicate declaration would
+// silently change an older scene when the full gallery is loaded.
+const declarations=new Set()
+for(const [,name] of code.matchAll(/^function (\w+)\(/gm)){
+  if(declarations.has(name))throw Error('Duplicate top-level function: '+name)
+  declarations.add(name)
+}
 writeFileSync('karakuri.js', code)
 
 if (process.argv.includes('--portable')) {

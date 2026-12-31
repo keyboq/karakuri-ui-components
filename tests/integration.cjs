@@ -68,7 +68,7 @@ async function checkFolder(browser,folder){
   page.on('request',r=>{
     if(!r.url().startsWith('data:')&&!r.url().startsWith(pathToFileURL(folder+path.sep).href))errors.push(r.url().slice(0,80))
   })
-  for(const kind of ['loader','button','switch','contact','check','choice','slider','stepper','tabs','pager','rating','disclosure']){
+  for(const kind of ['loader','button','switch','contact','check','choice','slider','stepper','tabs','pager','rating','disclosure','meter','counter','playback','select','search','color','date','time']){
     extract(folder,kind)
     for(const file of [kind+'-standalone.html',kind+'/index.html']){
       await page.goto(pathToFileURL(path.join(folder,file)).href)
@@ -91,6 +91,28 @@ async function checkFolder(browser,folder){
         const el=page.locator('karakuri-'+kind)
         await el.evaluate(x=>x.click())
         assert(await el.evaluate(x=>x.checked))
+      }
+      if(kind==='select'){
+        await page.locator('select').selectOption('2')
+        assert.equal(await page.locator('karakuri-select').evaluate(el=>el.value),2)
+      }
+      if(kind==='playback'){
+        const b=page.getByRole('button')
+        await b.click()
+        assert.equal(await b.getAttribute('aria-pressed'),'true')
+      }
+      if(kind==='search'){
+        await page.getByRole('searchbox').fill('gearbox')
+        assert.equal(await page.locator('karakuri-search').evaluate(x=>x.value),'gearbox')
+      }
+      if(kind==='meter'||kind==='counter'){
+        assert.equal(await page.locator('karakuri-'+kind).evaluate(x=>x.value=11),11)
+        assert.equal(await page.locator('karakuri-'+kind).evaluate(x=>x.value),11)
+      }
+      if(['date','time','color'].includes(kind)){
+        const value={date:'2028-02-29',time:'14:25',color:'#804521'}[kind]
+        await page.locator('karakuri-'+kind).evaluate((x,v)=>x.value=v,value)
+        assert.equal(await page.locator('input').inputValue(),value)
       }
       if(kind==='choice'){
         const last=page.getByRole('radio').last()
@@ -126,7 +148,7 @@ async function checkFolder(browser,folder){
       }
     }
   }
-  console.log('Downloads: twelve extracted ZIPs + twelve self-contained files OK')
+  console.log('Downloads: twenty extracted ZIPs + twenty self-contained files OK')
   await page.close()
 }
 async function theatre(browser,width){
@@ -176,8 +198,8 @@ async function theatre(browser,width){
     assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))
   }
   const menu=page.locator('#repertoire')
-  assert.equal(await menu.locator('option').count(),16)
-  for(const scene of ['turtle','bear','bloom','kettle','race','bremen','bean','frog','cave','bridge','pegasus','solar']){
+  assert.equal(await menu.locator('option').count(),24)
+  for(const scene of ['turtle','bear','bloom','kettle','race','bremen','bean','frog','cave','bridge','pegasus','loom','bowl','grapes','singer','petal','soldier','icarus','jade','solar']){
     await menu.selectOption(scene)
     await page.locator('karakuri-stage[scene='+scene+'][data-ready]').waitFor()
     assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))
@@ -192,7 +214,7 @@ async function theatre(browser,width){
   await page.locator('karakuri-stage[scene=solar][data-ready]').waitFor()
   assert.equal(await menu.inputValue(),'solar')
   assert.equal(await page.locator('karakuri-stage').evaluate(e=>e.transparent),true)
-  assert.equal(await page.locator('#page').evaluate(p=>p.value),16)
+  assert.equal(await page.locator('#page').evaluate(p=>p.value),24)
   assert.equal(await page.locator('#page').locator('[part=next]').isDisabled(),true)
   assert.equal(await page.locator('#use').getAttribute('href').then(s=>s.includes('duration=600')),true)
   await menu.selectOption('coach')
@@ -215,7 +237,7 @@ async function theatre(browser,width){
   assert(await page.locator('#export').evaluate(el=>el.scrollWidth<=el.clientWidth))
   if(process.env.KARAKURI_TEST_ROOT)await page.screenshot({path:path.join(process.env.KARAKURI_TEST_ROOT,'timing-'+width+'.png')})
   await page.close()
-  console.log('Theatre:',width,'sixteen stories, timing, material, demo URL and matching HTML OK')
+  console.log('Theatre:',width,'twenty-four stories, timing, material, demo URL and matching HTML OK')
 }
 async function fallback(browser){
   const page=await browser.newPage({viewport:{width:320,height:640},reducedMotion:'reduce'})

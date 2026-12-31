@@ -10,7 +10,7 @@ const root=fileURLToPath(new URL('..',import.meta.url))
 const read=file=>fs.readFileSync(path.join(root,file),'utf8').replaceAll('\r\n','\n')
 const source=read('karakuri.js')
 const definitions=new Map()
-const kernel=runInNewContext(source.replace(/\}\)\(\)\s*$/, 'return {fables,couplings,inspectRocker(fn){const solve=rocker;rocker=(...args)=>fn(solve(...args),...args);return ()=>{rocker=solve}},registry,themes,storyArt,loaderArt,instrumentScenes,tau,follower,trainCentres,pitchRadius,crank,scenes,painter} })()'),{
+const kernel=runInNewContext(source.replace(/\}\)\(\)\s*$/, 'return {apertureShape,jackPose,genevaPose,quarter,quarterFrame,hammerPose,fables,couplings,inspectRocker(fn){const solve=rocker;rocker=(...args)=>fn(solve(...args),...args);return ()=>{rocker=solve}},registry,themes,storyArt,loaderArt,instrumentScenes,tau,follower,trainCentres,pitchRadius,crank,scenes,painter} })()'),{
   document:{currentScript:null},
   HTMLElement:class{},
   customElements:{
@@ -27,15 +27,15 @@ test('Distribution contains the current source and MIT notice and is safe in a s
   assert.equal(source.split('/*@karakuri-assets*/ {}').length,2)
   assert(!/<\/script/i.test(source))
   assert(!/https?:\/\//i.test(source))
-  assert.equal(definitions.size,13)
+  assert.equal(definitions.size,21)
   console.log('Runtime',Buffer.byteLength(source),'bytes,',gzipSync(source).length,'bytes gzip')
 })
 const catalogue=runInNewContext(read('gallery/catalog.js')+';window.KarakuriCatalogue',{window:{}})
 const {items,kinds,finishes}=catalogue(ja=>ja)
 test('Catalogue is bilingual, with distinct IDs and declared interactions for each style',()=>{
-  assert.equal(items.length,60)
+  assert.equal(items.length,120)
   assert.equal(new Set(items.map(e=>e.id)).size,items.length)
-  assert.equal(kinds.length-1,11)
+  assert.equal(kinds.length-1,19)
   assert.deepEqual(Array.from(finishes,row=>row[0]),Array.from(kernel.themes))
   const other=catalogue((ja,en)=>en)
   for(const lang of [items,other.items])for(const kind of ['pager','tabs','choice']){
@@ -51,15 +51,64 @@ test('Catalogue is bilingual, with distinct IDs and declared interactions for ea
     if(item.kind==='switch'&&item.scene)assert(Object.hasOwn(kernel.storyArt,item.scene))
     if(kernel.instrumentScenes[item.kind])assert(kernel.instrumentScenes[item.kind].includes(item.scene))
   }
-  assert.equal(items.filter(e=>e.style==='tale').length,12)
-  assert.equal(items.filter(e=>e.style==='myth').length,4)
-  assert.equal(items.filter(e=>e.subtype==='slide').length,30)
-  assert.deepEqual(items.filter(e=>e.style==='tale'||e.style==='myth').map(e=>e.id).sort().join(),Object.keys(kernel.fables).sort().join())
-  assert.equal(items.filter(e=>e.style==='simple').length,28)
-  assert.equal(items.filter(e=>e.style==='story').length,16)
+  assert.equal(items.filter(e=>e.style==='tale').length,18)
+  assert.equal(items.filter(e=>e.style==='myth').length,6)
+  assert.equal(items.filter(e=>e.subtype==='slide').length,48)
+  assert.deepEqual(items.filter(e=>e.style==='tale'||e.style==='myth').map(e=>e.id).sort().join(),[...Object.keys(kernel.fables),'loom','bowl','grapes','singer','petal','soldier','icarus','jade'].sort().join())
+  assert.equal(items.filter(e=>e.style==='simple').length,60)
+  assert.equal(items.filter(e=>e.style==='story').length,36)
+  assert.equal(items.filter(e=>e.isNew).length,60)
   assert.equal(new Set(items.filter(e=>e.category==='switch').map(e=>e.subtype)).size,5)
 })
-test('All 60 components have five complete material sets with no unused WebPs',()=>{
+test('TypeScript exposes every registered tag, design and finish used by the gallery',()=>{
+  const declarations=read('karakuri.d.ts')
+  const variants=new Map([['Finish',Array.from(kernel.themes)]])
+  for(const {kind,scene,type} of items){
+    const name=kind==='switch'?(scene?'StageScene':'SwitchType'):kind[0].toUpperCase()+kind.slice(1)+'Scene'
+    if(!variants.has(name))variants.set(name,[])
+    variants.get(name).push(scene||type)
+  }
+  for(const [name,values] of variants){
+    const section=declarations.split('export type '+name+' = ')[1]?.split(/\nexport /)[0]
+    assert(section,name)
+    const declared=Array.from(section.matchAll(/'([a-z]+)'/g),match=>match[1])
+    assert.deepEqual(declared.sort(),values.sort(),name)
+  }
+  const tags=Array.from(declarations.matchAll(/'(karakuri-[a-z]+)':/g),match=>match[1])
+  assert.deepEqual(tags.sort(),[...definitions.keys()].sort())
+})
+test('The iris closes around one centre, the lift has two rigid bars, and the Geneva pin stays in its slot',()=>{
+  const {apertureShape,jackPose,genevaPose}=kernel
+  // 1001 independent samples include both limits, reverse indexing and the dwells.
+  for(let frame=0;frame<=1000;frame++){
+    const t=frame/1000
+    const blades=apertureShape(t)
+    assert.equal(blades.length,8)
+    for(const [i,b] of blades.entries()){
+      const a=blades[(i+7)%8]
+      near(Math.hypot(b.pinX,b.pinY),49)
+      // Each aperture edge must be tangent to the same clear circle.
+      const dx=b.x-a.x,dy=b.y-a.y
+      near(Math.abs(dx*a.y-dy*a.x)/Math.hypot(dx,dy),2+32*t)
+      near((b.pinX-a.x)*dy-(b.pinY-a.y)*dx,0)
+      assert(Math.hypot(a.x,a.y)<49)
+    }
+    const {left,right,top}=jackPose(t)
+    near((left+right)/2,110)
+    near(Math.hypot(right-left,118-top),113)
+    assert(left>31&&right<189&&top>10&&top<118)
+    const {output,driver}=genevaPose(t)
+    near(genevaPose(t-1).output,output-Math.PI/3)
+    const x=54-27*Math.cos(driver),y=-27*Math.sin(driver)
+    if(t>=1/3&&t<=2/3){
+      const angle=output-Math.PI/6
+      near(Math.cos(angle)*y-Math.sin(angle)*x,0)
+      assert(Math.hypot(x,y)>=27&&Math.hypot(x,y)<46.77)
+    }else near(output,t<.5?0:Math.PI/3)
+  }
+})
+
+test('All 120 components have five complete material sets with no unused WebPs',()=>{
   const used=new Set()
   let count=0
   for(const theme of kernel.themes)for(const {kind,scene,type} of items){
@@ -75,18 +124,18 @@ test('All 60 components have five complete material sets with no unused WebPs',(
     }
     count++
   }
-  assert.equal(count,300)
+  assert.equal(count,600)
   assert.deepEqual([...used].sort(),fs.readdirSync(path.join(root,'assets')).filter(f=>f.endsWith('.webp')).sort())
 })
 test('Transparent exports skip exactly the backdrop for each story and finish',()=>{
   const toggles=items.filter(e=>e.kind==='switch')
-  assert.equal(toggles.length,30)
+  assert.equal(toggles.length,48)
   for(const {kind,scene,type} of toggles)for(const theme of kernel.themes){
     const painted=kernel.registry.filesFor(kind,scene,theme,type)
     const clear=kernel.registry.filesFor(kind,scene,theme,type,true)
     assert.deepEqual(clear,painted.filter(file=>!file.startsWith('backdrop-')))
     assert.equal(painted.length-clear.length,scene?1:0)
-    if(scene)assert(painted.includes('backdrop-'+scene))
+    if(scene)assert(painted.includes('backdrop-'+(kernel.quarter[scene]?.[1]??scene)))
   }
 })
 test('Involute pitch circles are tangent. Tooth-to-gap phase is constant even on a moving carrier',()=>{
@@ -128,7 +177,7 @@ function stub(tag){
 }
 test('Each transparent loader keeps its mechanism without the sky or backing plate',()=>{
   const loaders=items.filter(e=>e.kind==='loader')
-  assert.equal(loaders.length,6)
+  assert.equal(loaders.length,10)
   for(const {kind,scene,type} of loaders)for(const theme of kernel.themes){
     const painted=kernel.registry.filesFor(kind,scene,theme,type)
     const clear=kernel.registry.filesFor(kind,scene,theme,type,true)
@@ -285,6 +334,93 @@ test('All sixteen puppet theatres stay coupled throughout their travel',testCont
   assert(links>=101*8,'Expected multiple articulated figures')
   console.log('Measured crank, rocker and rod lengths for',links,'linkage poses')
 })
+
+function tracingPainter(){
+  let depth=0
+  const gears=[],rods=[],sprites=[],firstShift=[]
+  const check=(...args)=>{
+    for(const n of args)if(typeof n==='number')assert(Number.isFinite(n),'Invalid geometry')
+  }
+  const record=list=>(...args)=>{check(...args);list.push(args)}
+  const c={save(){depth++},restore(){assert(--depth>=0)},clip:check,rect:check,
+    beginPath:check,arc:check,stroke:check,fill:check,fillRect:check,scale:check,rotate:check,
+    translate:record(firstShift),transform:check,moveTo:check,lineTo:check,closePath:check,roundRect:check}
+  return {
+    painter:{c,gear:record(gears),bar:record(rods),sprite:record(sprites),dot:check,halo:check,pin:check,
+      metal:check,colors:['#123','#234','#345','#456']},
+    gears,rods,sprites,firstShift,depth:()=>depth
+  }
+}
+test('Eighteen new stages rise from the housing with aligned gears and rigid rods',ctx=>{
+  let links=0, poses=0
+  ctx.after(kernel.inspectRocker((p,x,y,px,py,angle,throwRadius,arm)=>{
+    near(Math.hypot(p.u-x,p.v-y),throwRadius)
+    near(Math.hypot(p.a-px,p.b-py),arm)
+    near(Math.hypot(p.u-p.a,p.v-p.b),p.length)
+    links++
+    return p
+  }))
+  assert.equal(Object.keys(kernel.quarter).length,18)
+  for(const [id,[,,parts]] of Object.entries(kernel.quarter)){
+    const seen=new Set()
+    let last=Infinity
+    for(let frame=0;frame<=100;frame++){
+      const t=frame/100
+      const {painter,gears,sprites,depth,firstShift}=tracingPainter()
+      kernel.quarterFrame(painter,t,id)
+      assert.equal(depth(),0,id+' unbalanced saves')
+      for(const [key] of sprites)seen.add(key)
+      const lift=firstShift[0][1]
+      assert(lift<=last,id+' lift reversed')
+      if(frame===0)near(lift,260)
+      if(frame===100)near(lift,11)
+      last=lift
+      assert.equal(gears.length,7,id+' missing gear')
+      for(let i=1;i<gears.length;i++){
+        const [n,x,y,a,s]=gears[i-1],[m,u,v,b,k]=gears[i]
+        near(Math.hypot(u-x,v-y),s*kernel.pitchRadius(n)+k*kernel.pitchRadius(m))
+        near(Math.cos(-n*a+m*(Math.PI-b)),-1)
+      }
+      poses++
+    }
+    assert.deepEqual([...seen].sort(),parts.split(' ').sort(),id+' image inventory')
+  }
+  assert(links>=1500)
+  console.log('Measured',poses,'stage poses and',links,'new linkage configurations')
+})
+test('Hammer approaches the workpiece without swinging past its stop',()=>{
+  let top=-Infinity
+  for(let i=0;i<2000;i++){
+    const {angle}=kernel.hammerPose(kernel.tau*i/2000)
+    assert(angle<1e-8)
+    top=Math.max(top,angle)
+  }
+  near(top,0,1e-5)
+})
+test('New loaders keep their geometry at the loop seam and through completion',()=>{
+  for(const id of ['planet','parade','postage','yoke']){
+    const draw=(p,done,loop)=>{
+      const {painter,depth,gears,sprites,rods}=tracingPainter()
+      kernel.scenes[id](painter,p,done,loop)
+      assert.equal(depth(),0)
+      return {gears,sprites,rods}
+    }
+    const start=draw(1,0,0),end=draw(1,0,1)
+    assert.equal(end.gears.length,start.gears.length)
+    for(const [i,[tooth,x,y,angle,s]] of start.gears.entries()){
+      const [n,u,v,a,k]=end.gears[i]
+      assert.equal(tooth,n)
+      near(x,u);near(y,v);near(s,k);near(Math.cos(a-angle),1)
+    }
+    for(let i=0;i<=100;i++){
+      const t=i/100
+      draw(t,0,null)
+      draw(1,t,null)
+      draw(1,0,t)
+    }
+  }
+})
+
 test('Switch travel duration follows scene defaults and bounded author settings',()=>{
   const el=stub('karakuri-switch')
   el.closest=()=>null

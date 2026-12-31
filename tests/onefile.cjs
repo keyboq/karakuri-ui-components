@@ -1,0 +1,81 @@
+// Smoke test the single-file build with the network disabled. The runtime,
+// theatre, real image-loading demo and a saved widget cannot use sibling files.
+const {chromium}=require('playwright')
+const assert=require('node:assert/strict')
+const fs=require('node:fs'),path=require('node:path'),{pathToFileURL}=require('node:url')
+const root=process.env.KARAKURI_TEST_ROOT||path.resolve(__dirname,'../preview')
+const temp=fs.mkdtempSync(path.join(root,'one-file-'))
+const file=path.join(temp,'Karakuri UI 日本語.html')
+fs.copyFileSync(path.resolve(__dirname,'../preview/Karakuri-UI.html'),file)
+const source=pathToFileURL(file).href
+;(async()=>{
+ const browser=await chromium.launch({channel:process.env.BROWSER_CHANNEL||'chrome'})
+ const errors=[]
+ try{
+ for(const width of [1360,320]){
+  const mobile=width===320
+  const context=await browser.newContext({offline:true,hasTouch:mobile,isMobile:mobile,viewport:{width,height:mobile?740:900}})
+  const page=await context.newPage()
+  page.setDefaultTimeout(10000)
+  page.on('request',r=>{
+    if(!r.url().startsWith('data:')&&!r.url().startsWith('blob:')&&!r.url().startsWith(source)&&!r.url().endsWith('/aperture.html'))errors.push(r.url().slice(0,120))
+  })
+  page.on('pageerror',err=>errors.push(err.message))
+  const tap=q=>page.locator(q)[mobile?'tap':'click']()
+  const check=async()=>{
+    await page.evaluate(()=>document.fonts.ready)
+    assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1))
+    assert.equal(await page.locator('[data-error]').count(),0)
+    assert.deepEqual(errors,[])
+  }
+  await page.goto(source)
+  await page.locator('article[data-id=loom] karakuri-stage[data-ready]').waitFor()
+  assert.equal(await page.locator('article').count(),60)
+  for(const [key,total] of Object.entries({all:'60',switch:'18',button:'6',loader:'4',slider:'2',pager:'–'})){
+    assert.equal(await page.locator('#categories [data-kind="'+key+'"] small').textContent(),total)
+  }
+  await check()
+  await tap('#lang')
+  assert.equal(await page.locator('html').getAttribute('lang'),'en')
+  await tap('article[data-id=loom] .storyLink')
+  await page.locator('karakuri-stage[scene="loom"][data-ready]').waitFor()
+  await page.locator('#repertoire').selectOption('petal')
+  await page.locator('karakuri-stage[scene="petal"][data-ready]').waitFor()
+  await check()
+  await page.reload()
+  await page.locator('karakuri-stage[scene="petal"][data-ready]').waitFor()
+  await tap('#use')
+  await page.locator('article[data-id=petal] karakuri-stage[data-ready]').waitFor()
+  assert.equal(await page.locator('article').count(),1)
+  await check()
+  await page.goto(source+'?lang=en&style=all')
+  assert.equal(await page.locator('article').count(),120)
+  await tap('#how')
+  await tap('#guide a[href*="view=example"]')
+  await page.locator('#load button').waitFor()
+  await tap('#load button')
+  await page.waitForFunction(()=>document.querySelectorAll('figure img').length===15)
+  await check()
+  await tap('#back')
+  await page.locator('article[data-id=riding]').waitFor({state:'attached'})
+  assert.equal(await page.locator('article').count(),120)
+  await tap('footer a[href="LICENSE"]')
+  assert.match(await page.locator('dialog[open]').textContent(),/MIT License/)
+  await page.keyboard.press('Escape')
+  await page.goto(source+'?kind=slider&style=new')
+  await tap('article[data-id=aperture] .copyLink')
+  await page.locator('#save:enabled').waitFor()
+  const download=page.waitForEvent('download')
+  await tap('#save')
+  const widget=path.join(temp,'aperture.html')
+  await (await download).saveAs(widget)
+  await page.goto(pathToFileURL(widget).href)
+  await page.locator('karakuri-slider[scene=aperture][data-ready]').waitFor()
+  await page.getByRole('slider').press('End')
+  assert.equal(await page.locator('karakuri-slider').evaluate(e=>e.value),100)
+  await check()
+  console.log(width,'single file, renamed with spaces, new filter, languages, theatre, gallery, working loader, licenses and saved HTML OK')
+  await context.close()
+ }
+ }finally{await browser.close()}
+})()
