@@ -237,7 +237,7 @@ async function theatre(browser,width){
   assert(await page.locator('#export').evaluate(el=>el.scrollWidth<=el.clientWidth))
   if(process.env.KARAKURI_TEST_ROOT)await page.screenshot({path:path.join(process.env.KARAKURI_TEST_ROOT,'timing-'+width+'.png')})
   await page.close()
-  console.log('Theatre:',width,'twenty-four stories, timing, material, demo URL and matching HTML OK')
+  console.log('Theatre:',width,'28 stories, timing, material, demo URL and matching HTML OK')
 }
 async function fallback(browser){
   const page=await browser.newPage({viewport:{width:320,height:640},reducedMotion:'reduce'})
