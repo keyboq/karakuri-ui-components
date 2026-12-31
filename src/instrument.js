@@ -4,6 +4,8 @@ const instrumentScenes = {
   contact: ['lever','rocker','rotary','pull'],
   check: ['bolt','flag','shutters','semaphore','clasp','porthole'],
   choice: ['bank','selector','signalbox','belt','compass','pistons'],
+  compare: ['alloy','foliage','enamel','nocturne'],
+  range: ['calipers','bobbin','brackets','thermoscale'],
   slider: ['fader','dial','aperture','jack','crank','telescope'],
   stepper: ['drum','vernier','maltese','abacus','ratchet','stack'],
   disclosure: ['lock','hinge','scrollwork','doors','fan','drawer'],
@@ -21,6 +23,8 @@ const instrumentScenes = {
 }
 function controlFiles(kind, scene, theme) {
   const names = {
+    calipers:[],bobbin:[],brackets:[],thermoscale:[],
+    alloy:['gold-cog18','silver-cog18'],foliage:['mini-acer'],enamel:['mini-aka','ruby'],nocturne:['mini-snowhare'],
     clasp:[],porthole:[],compass:['knob'],pistons:[],stars:[],
     pearls:['ruby'],fan:[],drawer:[],crank:[],telescope:[],
     ratchet:[],stack:[],altitude:['mini-zeppelin'],pulley:[],needles:[],
@@ -42,7 +46,7 @@ function controlFiles(kind, scene, theme) {
   const id=instrumentScenes[kind].includes(scene)?scene:instrumentScenes[kind][0]
   for(const n of names[id])files[n]=n.startsWith('cog')?theme+'-'+n:n
   files.grain=theme+'-grain'
-  if(['crank','ratchet','gantry','flywheel','months','pull','flag','fader','vernier','lock','rail','roller','wheels','shuttle','miles','cylinder','stampdate'].includes(id))files.pinion=theme+'-cog12'
+  if(['alloy','foliage','enamel','nocturne','crank','ratchet','gantry','flywheel','months','pull','flag','fader','vernier','lock','rail','roller','wheels','shuttle','miles','cylinder','stampdate'].includes(id))files.pinion=theme+'-cog12'
   return files
 }
 const hardwareCSS=`

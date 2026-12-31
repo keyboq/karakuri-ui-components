@@ -68,7 +68,7 @@ async function checkFolder(browser,folder){
   page.on('request',r=>{
     if(!r.url().startsWith('data:')&&!r.url().startsWith(pathToFileURL(folder+path.sep).href))errors.push(r.url().slice(0,80))
   })
-  for(const kind of ['loader','button','switch','contact','check','choice','slider','stepper','tabs','pager','rating','disclosure','meter','counter','playback','select','search','color','date','time']){
+  for(const kind of ['loader','button','switch','contact','check','choice','slider','range','compare','stepper','tabs','pager','rating','disclosure','meter','counter','playback','select','search','color','date','time']){
     extract(folder,kind)
     for(const file of [kind+'-standalone.html',kind+'/index.html']){
       await page.goto(pathToFileURL(path.join(folder,file)).href)
@@ -91,6 +91,16 @@ async function checkFolder(browser,folder){
         const el=page.locator('karakuri-'+kind)
         await el.evaluate(x=>x.click())
         assert(await el.evaluate(x=>x.checked))
+      }
+      if(kind==='range'){
+        const pair=page.getByRole('slider')
+        await pair.first().press('Home')
+        await pair.last().press('End')
+        assert.deepEqual(await page.locator('karakuri-range').evaluate(el=>[el.value,el.end]),[0,100])
+      }
+      if(kind==='compare'){
+        await page.getByRole('slider').press('End')
+        assert.equal(await page.locator('karakuri-compare').evaluate(el=>el.value),100)
       }
       if(kind==='select'){
         await page.locator('select').selectOption('2')
@@ -148,7 +158,7 @@ async function checkFolder(browser,folder){
       }
     }
   }
-  console.log('Downloads: twenty extracted ZIPs + twenty self-contained files OK')
+  console.log('Downloads: 22 extracted ZIPs + 22 self-contained files OK')
   await page.close()
 }
 async function theatre(browser,width){

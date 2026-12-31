@@ -8,21 +8,24 @@
 
 Roll a gear across a switch to open a miniature theatre. Reverse the switch halfway through and the characters retrace their steps. The switch and its scenery share one position, so the last wheel stops when the thumb arrives.
 
-**180 designs · 19 categories · 5 finishes.** Browse 92 simple controls, 60 mechanical scenes such as Gear Town, 22 fairy tales and 6 myths and legends. Every design uses HTML custom elements. The runtime has no framework, tracking, external image service or build dependency.
+**200 designs · 21 categories · 5 finishes.** Browse 100 simple controls, 72 mechanical scenes such as Gear Town, 22 fairy tales and 6 myths and legends. Every design uses HTML custom elements. The runtime has no framework, tracking, external image service or build dependency.
 
-## New in 0.5.0
+## New in 0.6.0
 
-[![A tea-serving doll, a cat chasing yarn, three statues receiving hats and a river steamer.](docs/workshop.webp)](https://keyboq.com/products/karakuri-ui/?lang=en&style=new)
+[![A silk fan opening, a goldfish lifted from a bowl, a bamboo water chime and a snowman taking shape.](docs/seasons.webp)](https://keyboq.com/products/karakuri-ui/?lang=en&style=new)
 
-Send a tea-serving doll across a wooden stage. Lower straw hats onto three statues in the snow. Reverse the switch halfway and watch the gears carry the figures back.
+Open a cherry blossom fan, scoop a goldfish, tip a bamboo water chime or give a snowman a hat. Each of the four seasons has a switch, a button and a loader.
 
-[Try the 60 additions](https://keyboq.com/products/karakuri-ui/?lang=en&style=new) · [Names and examples](docs/workshop.md) · [Download offline demos](https://github.com/keyboq/karakuri-ui-components/releases/latest)
+- **Image comparison** adds four travelling dividers for your own photos.
+- **Range sliders** add four ways to set both limits with separate, keyboard-accessible handles.
 
-- 16 story switches, including four new folk tales and fables in the theatre.
-- 6 push buttons and 6 loaders. Bat a yarn ball with a cat’s paw or watch the cabins of a fairground wheel light up as work progresses.
-- 32 other controls and instruments across 16 categories. Extend a telescope, count with five pointers or turn a weekday dial by picking a date.
+[Try the 20 additions](https://keyboq.com/products/karakuri-ui/?lang=en&style=new) · [Examples and full list](docs/seasons.md) · [Download offline demos](https://github.com/keyboq/karakuri-ui-components/releases/latest)
 
 ## Earlier work
+
+[![Tea service, a mischievous cat, winter statues and a paddle steamer](docs/workshop.webp)](docs/workshop.md)
+
+[The 60 additions in 0.5.0](docs/workshop.md) include a tea-serving doll, four new folk tales and fables, mechanical instruments and form fields.
 
 ![A submarine dives, a crane weaves cloth, Thumbelina emerges from a flower and a biplane lifts off.](docs/clockwork.webp)
 
@@ -36,7 +39,7 @@ Try a [fairy tale](https://keyboq.com/products/karakuri-ui/?lang=en&style=tale) 
 
 ## Try it locally
 
-[Releases](https://github.com/keyboq/karakuri-ui-components/releases/latest) include the complete gallery (`Karakuri-UI-0.5.0.html`) and a motion inspector (`Karakuri-Studio-0.5.0.html`). In Studio, step through any of the 60 staged switches, reverse it or slow it down. Run `npm run studio` to build `preview/Karakuri-Studio.html` from source.
+[Releases](https://github.com/keyboq/karakuri-ui-components/releases/latest) include the complete gallery (`Karakuri-UI-0.6.0.html`) and a motion inspector (`Karakuri-Studio-0.6.0.html`). In Studio, step through any of the 64 staged switches, reverse it or slow it down. Run `npm run studio` to build `preview/Karakuri-Studio.html` from source.
 
 For a single portable HTML file, run `node tools/onefile.mjs` in this repository with Node 20 or later. Move `preview/Karakuri-UI.html` anywhere and open it in your browser. The gallery starts on **New**. Choose **All** for every design. The theatre, materials and HTML exporter work offline.
 
@@ -71,7 +74,7 @@ Place [karakuri.js](karakuri.js) and [assets/](assets/) together. Load the scrip
 </script>
 ```
 
-All 180 designs export with a transparent surround by default. Select **With background** to keep the scenery or backing panel. On a switch, the case and track remain visible in both modes. When writing HTML by hand, add `transparent` to `karakuri-stage` or `karakuri-loader` to let your page show through. Omit it to keep the original background. Re-export older self-contained snippets to use these options.
+All 200 designs export with a transparent surround by default. Select **With background** to keep the scenery or backing panel. On a switch, the case and track remain visible in both modes. When writing HTML by hand, add `transparent` to `karakuri-stage` or `karakuri-loader` to let your page show through. Omit it to keep the original background. Re-export older self-contained snippets to use these options.
 
 Omit the stage for a compact switch. Choose `gold`, `silver`, `copper`, `maple` or `walnut`. The optional `duration` sets the full travel time in milliseconds. Motion respects the visitor's reduced-motion setting.
 
@@ -81,11 +84,13 @@ Omit the stage for a compact switch. Choose `gold`, `silver`, `copper`, `maple` 
 
 | Category | Designs | Elements and examples |
 | --- | ---: | --- |
-| [Switches](https://keyboq.com/products/karakuri-ui/?lang=en&kind=switch) | 68 | 64 slide toggles and 4 other switches |
-| [Buttons](https://keyboq.com/products/karakuri-ui/?lang=en&kind=button) | 16 | `karakuri-button` · Treasure Basket · Card Printer |
-| [Loaders](https://keyboq.com/products/karakuri-ui/?lang=en&kind=loader) | 16 | `karakuri-loader` · Fairground Wheel · Paddle Engine |
+| [Switches](https://keyboq.com/products/karakuri-ui/?lang=en&kind=switch) | 72 | 68 slide toggles and 4 other switches |
+| [Buttons](https://keyboq.com/products/karakuri-ui/?lang=en&kind=button) | 20 | `karakuri-button` · Treasure Basket · Card Printer |
+| [Loaders](https://keyboq.com/products/karakuri-ui/?lang=en&kind=loader) | 20 | `karakuri-loader` · Fairground Wheel · Paddle Engine |
 | [Checkboxes](https://keyboq.com/products/karakuri-ui/?lang=en&kind=check) | 6 | `karakuri-check` · Twin Catches · Porthole Check |
 | [Radio groups](https://keyboq.com/products/karakuri-ui/?lang=en&kind=choice) | 6 | `karakuri-choice` · Three-Way Pointer · Three Pistons |
+| [Image comparison](https://keyboq.com/products/karakuri-ui/?lang=en&kind=compare) | 4 | `karakuri-compare` · Foundry Samples · Season Window |
+| [Range sliders](https://keyboq.com/products/karakuri-ui/?lang=en&kind=range) | 4 | `karakuri-range` · Caliper Stops · Bobbin Span |
 | [Sliders](https://keyboq.com/products/karakuri-ui/?lang=en&kind=slider) | 6 | `karakuri-slider` · Crank and Piston · Telescopic Slide |
 | [Steppers](https://keyboq.com/products/karakuri-ui/?lang=en&kind=stepper) | 6 | `karakuri-stepper` · Pawl and Index Wheel · Stacking Discs |
 | [Meters](https://keyboq.com/products/karakuri-ui/?lang=en&kind=meter) | 5 | `karakuri-meter` · Airship Altimeter · Pulley Gauge |

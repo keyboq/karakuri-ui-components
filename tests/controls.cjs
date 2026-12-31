@@ -76,11 +76,11 @@ async function materials(p,width){
       window.events=[]
       return {issues:result,count:window.list.length,width:document.documentElement.scrollWidth}
     })
-    assert.equal(report.count,180)
+    assert.equal(report.count,200)
     assert.deepEqual(report.issues,[],theme+' '+width+' '+JSON.stringify(report.issues))
     assert(report.width<=width)
   }
-  console.log(width,'180 designs × 5 finishes, stage sweeps, decoded artwork, host grid bounds OK')
+  console.log(width,'200 designs × 5 finishes, stage sweeps, decoded artwork, host grid bounds OK')
 }
 async function actions(p,width){
   const touch=width<500

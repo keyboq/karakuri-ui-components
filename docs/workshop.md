@@ -1,6 +1,6 @@
 # Karakuri UI 0.5.0 · 新作60点
 
-[新着をまとめて試す](https://keyboq.com/products/karakuri-ui/?style=new) · [Browse in English](https://keyboq.com/products/karakuri-ui/?lang=en&style=new) · [API reference](reference.md) · [MIT license](../LICENSE)
+[一覧を開く](https://keyboq.com/products/karakuri-ui/) · [Browse in English](https://keyboq.com/products/karakuri-ui/?lang=en) · [API reference](reference.md) · [MIT license](../LICENSE)
 
 作品名から、動く部品とHTMLを確認できます。色や背景を選ぶには「色を選ぶ・HTMLを取得」を開きます。
 Open any design to try its controls and read the HTML. Select **Choose a finish and get HTML** to change the material or background.

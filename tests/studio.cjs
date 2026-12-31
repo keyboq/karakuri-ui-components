@@ -18,8 +18,8 @@ const file=pathToFileURL(path.join(__dirname,'..','preview','Karakuri-Studio.htm
   await p.goto(file)
   await ready()
   await p.evaluate(()=>document.fonts.ready)
-  assert.equal(await p.locator('#list').evaluate(el=>el.choices.length),60)
-  assert.equal(await p.locator('karakuri-stage').getAttribute('scene'),'tea')
+  assert.equal(await p.locator('#list').evaluate(el=>el.choices.length),64)
+  assert.equal(await p.locator('karakuri-stage').getAttribute('scene'),'blossom')
   if(process.env.KARAKURI_TEST_ROOT)await p.screenshot({path:path.join(process.env.KARAKURI_TEST_ROOT,'studio-'+width+'.png'),fullPage:true})
   await fits()
   assert.equal(await current(),1)
@@ -59,7 +59,7 @@ const file=pathToFileURL(path.join(__dirname,'..','preview','Karakuri-Studio.htm
   assert.equal(await p.locator('#run').evaluate(el=>el.checked),false)
   await press('#prev')
   await ready()
-  assert.equal(await p.locator('#list').evaluate(el=>el.value),59)
+  assert.equal(await p.locator('#list').evaluate(el=>el.value),63)
   await press('#next')
   await ready()
   assert.equal(await p.locator('#list').evaluate(el=>el.value),0)
@@ -70,7 +70,7 @@ const file=pathToFileURL(path.join(__dirname,'..','preview','Karakuri-Studio.htm
   await press('#lang')
   await ready()
   await fits()
-  for(let i=0;i<60;i++){
+  for(let i=0;i<64;i++){
    await p.locator('#list select').selectOption(String(i))
    await ready();await fits()
    assert.equal(await p.locator('#name').innerText(),await p.locator('#list').evaluate(el=>el.choices[el.value]))
@@ -79,7 +79,7 @@ const file=pathToFileURL(path.join(__dirname,'..','preview','Karakuri-Studio.htm
   await press('#lang')
   await fits()
   assert.deepEqual(errors,[])
-  console.log(width,'OK: 60 stories, offline, keyboard seek, speed, step, pause, endpoints, 5 finishes and both languages')
+  console.log(width,'OK: 64 stories, offline, keyboard seek, speed, step, pause, endpoints, 5 finishes and both languages')
   await ctx.close()
  }
  }finally{await browser.close()}

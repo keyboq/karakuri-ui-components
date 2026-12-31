@@ -113,7 +113,8 @@ const root=process.env.KARAKURI_PREVIEW||path.resolve(__dirname,'..')
       const {items,finishes}=window.KarakuriCatalogue(ja=>ja)
       const ids=['rack','town','aperture','maltese','planet','shutters','signalbox',
         'boiler','flaps','telegraph','loupe','reels','prism','calendar','fliptime',
-        'rosette','seal','scrollwork','loom','loom','tea','crank','porthole','radar','regatta','chimes','weekday','flywheel','liftbox','fan']
+        'rosette','seal','scrollwork','loom','loom','tea','crank','porthole','radar','regatta','chimes','weekday','flywheel','liftbox','fan',
+        'sukui','jump','fishdance','calipers','bobbin','enamel','alloy','snowfall']
       const parts=await Promise.all(ids.map(async(id,i)=>{
         const item=items.find(row=>row.id===id)
         const theme=finishes[i%finishes.length][0]
@@ -151,12 +152,12 @@ const root=process.env.KARAKURI_PREVIEW||path.resolve(__dirname,'..')
           const switches=Array.from(doc.querySelectorAll('karakuri-switch'))
           const before=switches.map(el=>el.checked)
           switches[0].checked=!before[0]
-          if(switches.length!==5||switches.some((el,i)=>el.checked!==(i?before[i]:!before[i])))throw Error('Coupled switch states')
+          if(switches.length!==6||switches.some((el,i)=>el.checked!==(i?before[i]:!before[i])))throw Error('Coupled switch states')
           if(doc.documentElement.scrollWidth>doc.documentElement.clientWidth)throw Error('Mixed layout overflow')
         }finally{frame.remove()}
       }
     })
-    console.log('30 mixed snippets, both orders, independent controls OK')
+    console.log('38 mixed snippets, both orders, independent controls OK')
     assert(count>0 && materials.length>0)
     assert.equal(results.length,count*materials.length)
     assert.deepEqual(errors,[])

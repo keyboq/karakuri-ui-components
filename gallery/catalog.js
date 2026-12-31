@@ -13,6 +13,8 @@ window.KarakuriCatalogue = function catalogue(tr) {
     ['check','チェックボックス','Checkboxes','複数選択 選ぶ 同意 checkbox'],
     ['choice','ラジオボタン','Radio groups','単一選択 三択 セグメント radio group segmented choice'],
     ['slider','スライダー','Sliders','音量 大きさ 数値 調整 範囲 range slider volume'],
+    ['range','範囲の選択','Range sliders','下限 上限 二つのつまみ 絞り込み 価格 範囲 dual thumb interval minimum maximum filter'],
+    ['compare','画像比較','Image comparison','見比べる ビフォーアフター 写真 比較 画像 before after reveal image comparison slider'],
     ['stepper','ステッパー','Steppers','増減 個数 数量 数値 入力 スピンボタン stepper counter number spinbutton'],
     ['meter','メーター','Meters','メーター 計器 残量 水位 温度 圧力 針 gauge meter levels indicator'],
     ['counter','カウンター','Counters','数 走行距離 来場者 記録 odometer counter ticker count display'],
@@ -39,6 +41,11 @@ window.KarakuriCatalogue = function catalogue(tr) {
     ['pull','引き鎖','Pull chain','引きひも 紐 引く チェーン cord string pull']
   ]
   const labels = {
+    flourish:['開く','Reveal'],jump:['もう一度','Try again'],dewdrop:['更新する','Refresh'],bound:['次へ','Next'],
+    calipers:['寸法の範囲','Size range'],bobbin:['価格の範囲','Price range'],
+    brackets:['ページの範囲','Page range'],thermoscale:['温度の範囲','Temperature range'],
+    alloy:['仕上げを比較','Compare finishes'],foliage:['季節を比較','Compare seasons'],
+    enamel:['色を比較','Compare colours'],nocturne:['明るさを比較','Compare lighting'],
     gift:['開ける','Open'],
     imprint:['印刷する','Print'],
     pounce:['いいね','Like'],
@@ -121,8 +128,28 @@ window.KarakuriCatalogue = function catalogue(tr) {
   }
   const tales=['hats','treasure','north','axes','loom','bowl','grapes','singer','petal','soldier','riding','bamboo','peach','coach','turtle','bear','bloom','kettle','race','bremen','bean','frog']
   const myths=['icarus','jade','cave','bridge','pegasus','solar']
-  const latest=new Set('tea cat hats steam treasure ink alpine coffee north ice roundabout axes blimp woodpecker hoist cinema gift imprint pounce sunrise screening liftbox ferris regatta filmstrip chimes freight roastery clasp porthole compass pistons stars pearls fan drawer crank telescope ratchet stack altitude pulley needles studs gantry folders splice waypoint flywheel metronome junction liftgate radar typebar vial kaleido weekday months dayarc timebars'.split(' '))
+  const latest=new Set('blossom sukui sozu snowman flourish jump dewdrop bound silkgauge fishdance watermill snowfall alloy foliage enamel nocturne calipers bobbin brackets thermoscale'.split(' '))
   const entries=[
+    ['switch','blossom','桜扇と蝶','Sakura Fan','つまみと一緒に九枚の扇の骨が開き、枝のそばの蝶が羽を傾けます。','Nine ribs unfold from a single pin as a little butterfly tilts over the cherry blossom.','rack'],
+    ['switch','sukui','金魚すくい','Goldfish Scooping','ちょうちんが揺れる屋台で、ポイが水に潜り、赤い金魚を一匹すくい上げます。','A paper scoop dips into a festival bowl and lifts a red goldfish beneath a swinging lantern.','rack'],
+    ['switch','sozu','紅葉のししおどし','Maple Water Chime','竹筒に青いしずくが落ち、歯車につながった腕が筒を傾けます。音は出ません。','A glass drop falls into the bamboo. A crank tips the tube towards the moss. This water chime is silent.','walnut'],
+    ['switch','snowman','雪だるまの仕上げ','One Last Snowball','赤い帽子の雪玉を台車で運び、マフラーの上にそっと載せます。','A little hoist carries the snowman’s head along the rail and sets it on the scarf.','rack'],
+    ['button','flourish','花開く扇','A Flourish','押すと桜の扇がぱっと開き、花の留め具が一回転します。','A cherry fan opens with a flick as its flower-shaped rivet makes one turn.'],
+    ['button','jump','跳ねる金魚','Goldfish Leap','押すと、赤い金魚が鉢の縁を越えて跳ね、水の中に戻ります。','Tap to send a red goldfish up over the rim and back into the bowl.'],
+    ['button','dewdrop','ひとしずく','A Drop of Dew','竹筒を傾けて一滴落とし、次のしずくを受け止めます。','The bamboo tips out a glass bead and returns to catch the next drop.'],
+    ['button','bound','雪うさぎのひと跳び','Snow Hare Hop','雪の結晶が回り、ゼンマイ仕掛けのうさぎがひと跳びします。','A porcelain wind-up hare hops once beside a spinning snow crystal.'],
+    ['loader','silkgauge','桜の開き具合','Silk Fan Gauge','読み込みが進むほど、桜を描いた扇が大きく開きます。','Eleven silk leaves spread wider as more of the task completes.'],
+    ['loader','fishdance','金魚の追いかけっこ','Lantern Pond','二本のクランクが半回転ずれて回り、赤と黒の金魚が交互に水面へ上がります。','A pair of cranks, half a turn apart, lift the red and black fish in turn.'],
+    ['loader','watermill','紅葉の水車','Autumn Waterwheel','紅葉の下で回る水車が、長い棒を通して竹筒を上下に揺らします。','A waterwheel under the maple drives a rocking bamboo spout through a connecting rod.'],
+    ['loader','snowfall','雪の歯車列','Snow Crystal Train','五枚の歯車が雪の結晶を回し、二匹の雪うさぎを上下に運びます。','Five meshed wheels spin three crystals and lift two clockwork hares.'],
+    ['compare','alloy','金属の仕上げ見本','Foundry Samples','歯車のつまみを左右に動かして、同じ形の歯車を真鍮と鋼で見比べます。','Roll the pinion across matching brass and steel gears to compare their finishes.'],
+    ['compare','foliage','季節の窓','Season Window','窓の境目を動かして、同じ鉢の緑の葉と紅葉を見比べます。','Slide the window to compare summer green and autumn red on the same miniature maple.'],
+    ['compare','enamel','七宝の色合わせ','Enamel Proof','仕切りを動かし、金魚の朱色と青色を同じ位置で見比べます。','Move the divider to compare vermilion and blue enamel on the same fish.'],
+    ['compare','nocturne','雪明かりの切り替え','Day and Dusk','小さなレバーで境目をずらして、雪うさぎの昼と夕暮れを見比べます。','Pull the lever to compare daylight and dusk on a porcelain hare.'],
+    ['range','calipers','二つの測定爪','Caliper Stops','左右の測定爪を動かして、選びたい寸法の下限と上限を決めます。','Slide the two jaws to set the smallest and largest dimensions to include.'],
+    ['range','bobbin','糸巻きの幅','Bobbin Span','二つの糸巻きを動かし、間に張った赤い糸の長さで範囲を確かめます。','Move the spools to mark a range with the red thread stretched between them.'],
+    ['range','brackets','活版の仕切り','Type Case','左右の金具で目盛りを挟んで、必要な範囲だけを残します。','Set the two brass brackets to frame the section of the scale you need.'],
+    ['range','thermoscale','温度の目安','Thermometer Band','青と赤の指針で、温度などの下限と上限を選びます。','Set a lower and upper limit with the blue and red pointers on a glass scale.'],
     ['switch','tea','茶運び人形','Tea-Serving Doll','歯車が歯ざおを送ると、人形がお盆の茶碗を盆栽のそばまで運びます。','A rack and pinion carries a doll and a tea bowl towards a miniature pine.','rack'],
     ['switch','cat','猫と毛糸玉','Cat and Yarn','連結棒が前足を動かすと、赤い毛糸玉がころころと転がります。','A connecting rod swings the cat’s paw and a red ball of yarn rolls away.','rack'],
     ['switch','hats','笠地蔵','Hats for the Jizō','雪の中を歩く笠売りの前で、お地蔵さまの頭に一つずつ笠が下ります。','A hat seller arrives in the snow. Straw hats settle on the three statues, one by one.','rack'],
@@ -304,17 +331,19 @@ window.KarakuriCatalogue = function catalogue(tr) {
     ['button','camera','小さな暗箱','Pocket Camera','押すとレンズの絞りが閉じ、光がひとすじ差し込みます。','Press to close the iris, then catch a glint of light as it opens.'],
     ['button','letter','封蝋のポスト','The Letterpress','封をした手紙がローラーに吸い込まれ、次の一通が届きます。','The rollers draw in a sealed envelope and a new one slides into place.']
   ]
-  const order='riding town tea cat hats steam treasure ink alpine coffee north ice roundabout axes blimp woodpecker hoist cinema gift imprint pounce sunrise screening liftbox ferris regatta filmstrip chimes freight roastery clasp porthole compass pistons stars pearls fan drawer crank telescope ratchet stack altitude pulley needles studs gantry folders splice waypoint flywheel metronome junction liftgate radar typebar vial kaleido weekday months dayarc timebars loom bowl abyss jade luna grapes airfield petal ballet singer forge soldier koi icarus belfry water matsuri acorn seal call turbine explore rewind light planet parade postage yoke aperture jack shutters semaphore signalbox belt maltese abacus filament rosette scrollwork doors boiler fulcrum column miles flaps punch telegraph shuttle sign keys loupe reels record cylinder prism bulb calendar stampdate regulator fliptime bamboo bridge rack walnut lever rocker rotary pull signal turn garden pegasus spring factory bear turtle windup press peach coach bloom kettle bremen race cave solar frog bean port train wind mill cuckoo fair air sky railway watch mesh gauge letter camera flag bolt bank selector dial fader drum vernier rail keybank roller folio wheels gems lock hinge'.split(' ')
+  const order='riding town blossom sukui sozu snowman flourish jump dewdrop bound silkgauge fishdance watermill snowfall alloy foliage enamel nocturne calipers bobbin brackets thermoscale tea cat hats steam treasure ink alpine coffee north ice roundabout axes blimp woodpecker hoist cinema gift imprint pounce sunrise screening liftbox ferris regatta filmstrip chimes freight roastery clasp porthole compass pistons stars pearls fan drawer crank telescope ratchet stack altitude pulley needles studs gantry folders splice waypoint flywheel metronome junction liftgate radar typebar vial kaleido weekday months dayarc timebars loom bowl abyss jade luna grapes airfield petal ballet singer forge soldier koi icarus belfry water matsuri acorn seal call turbine explore rewind light planet parade postage yoke aperture jack shutters semaphore signalbox belt maltese abacus filament rosette scrollwork doors boiler fulcrum column miles flaps punch telegraph shuttle sign keys loupe reels record cylinder prism bulb calendar stampdate regulator fliptime bamboo bridge rack walnut lever rocker rotary pull signal turn garden pegasus spring factory bear turtle windup press peach coach bloom kettle bremen race cave solar frog bean port train wind mill cuckoo fair air sky railway watch mesh gauge letter camera flag bolt bank selector dial fader drum vernier rail keybank roller folio wheels gems lock hinge'.split(' ')
   const items=entries.map(([kind,scene,ja,en,detailJa,detailEn,type])=>{
     const id=scene||type
     const category=kind==='contact'?'switch':kind
     const subtype=kind==='contact'?id:kind==='switch'?'slide':''
     const style=tales.includes(id)?'tale':myths.includes(id)?'myth':
-      (kind==='switch'&&scene)||['gift','imprint','pounce','sunrise','screening','liftbox','ferris','regatta','filmstrip','chimes','freight','roastery','spring','factory','watch','railway','camera','letter','planet','parade','postage','yoke','seal','call','explore','light','rewind','turbine'].includes(id)?'story':'simple'
+      (kind==='switch'&&scene)||['flourish','jump','dewdrop','bound','silkgauge','fishdance','watermill','snowfall','gift','imprint','pounce','sunrise','screening','liftbox','ferris','regatta','filmstrip','chimes','freight','roastery','spring','factory','watch','railway','camera','letter','planet','parade','postage','yoke','seal','call','explore','light','rewind','turbine'].includes(id)?'story':'simple'
     const family=kinds.find(row=>row[0]===category)
     const sub=switches.find(row=>row[0]===subtype)
     const group=styles.find(row=>row[0]===style)
     const extra={
+      blossom:'春 桜 蝶 和風 日本 japan spring cherry butterfly sakura',sukui:'夏祭り きんぎょすくい 金魚 夏 和風 japan summer festival goldfish',
+      sozu:'秋 もみじ 鹿威し ししおどし 和風 竹 japan autumn shishi odoshi',snowman:'冬 雪だるま クリスマス christmas snow winter',
       hats:'かさじぞう かさ地蔵 笠じぞう 雪 日本 昔話 kasa jizo japan snow',
       treasure:'したきりすずめ 舌切り雀 日本 昔話 箱 葛籠 shita kiri suzume tongue cut sparrow japan',
       axes:'金の斧と銀の斧 正直な木こり ヘルメス イソップ 寓話 aesop mercury hermes woodman golden axe fable',
@@ -361,7 +390,8 @@ window.KarakuriCatalogue = function catalogue(tr) {
       options:()=>kind==='tabs'?tr('材料|加工|組立','Stock|Cut|Fit'):tr('低速|標準|高速','Slow|Normal|Fast'),
       panels:()=>tr(['木の板と丸棒を用意します。','歯車を切り出し、中心に穴を開けます。','軸に歯車を通して、軽く回します。'],
         ['Choose a board and a dowel.','Cut the wheel and drill its centre.','Fit the wheel to the shaft.']),
-      value:({meter:68,counter:1286,select:1,slider:42,choice:1,stepper:3,tabs:0,pager:2,rating:3})[kind],
+      end:kind==='range'?75:undefined,
+      value:({compare:50,range:25,meter:68,counter:1286,select:1,slider:42,choice:1,stepper:3,tabs:0,pager:2,rating:3})[kind],
       search:[id,ja,en,detailJa,detailEn,...family,...(sub||[]),...group,...(labels[id]||[]),extra[id]||''].join(' ')
     }
   }).sort((a,b)=>order.indexOf(a.id)-order.indexOf(b.id))

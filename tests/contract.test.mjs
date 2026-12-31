@@ -27,15 +27,15 @@ test('Distribution contains the current source and MIT notice and is safe in a s
   assert.equal(source.split('/*@karakuri-assets*/ {}').length,2)
   assert(!/<\/script/i.test(source))
   assert(!/https?:\/\//i.test(source))
-  assert.equal(definitions.size,21)
+  assert.equal(definitions.size,23)
   console.log('Runtime',Buffer.byteLength(source),'bytes,',gzipSync(source).length,'bytes gzip')
 })
 const catalogue=runInNewContext(read('gallery/catalog.js')+';window.KarakuriCatalogue',{window:{}})
 const {items,kinds,finishes}=catalogue(ja=>ja)
 test('Catalogue is bilingual, with distinct IDs and declared interactions for each style',()=>{
-  assert.equal(items.length,180)
+  assert.equal(items.length,200)
   assert.equal(new Set(items.map(e=>e.id)).size,items.length)
-  assert.equal(kinds.length-1,19)
+  assert.equal(kinds.length-1,21)
   assert.deepEqual(Array.from(finishes,row=>row[0]),Array.from(kernel.themes))
   const other=catalogue((ja,en)=>en)
   for(const lang of [items,other.items])for(const kind of ['pager','tabs','choice']){
@@ -53,15 +53,15 @@ test('Catalogue is bilingual, with distinct IDs and declared interactions for ea
   }
   assert.equal(items.filter(e=>e.style==='tale').length,22)
   assert.equal(items.filter(e=>e.style==='myth').length,6)
-  assert.equal(items.filter(e=>e.subtype==='slide').length,64)
+  assert.equal(items.filter(e=>e.subtype==='slide').length,68)
   assert.deepEqual(items.filter(e=>e.style==='tale'||e.style==='myth').map(e=>e.id).sort().join(),[...Object.keys(kernel.fables),'loom','bowl','grapes','singer','petal','soldier','icarus','jade','hats','treasure','north','axes'].sort().join())
-  assert.equal(items.filter(e=>e.style==='simple').length,92)
-  assert.equal(items.filter(e=>e.style==='story').length,60)
-  assert.equal(items.filter(e=>e.isNew).length,60)
+  assert.equal(items.filter(e=>e.style==='simple').length,100)
+  assert.equal(items.filter(e=>e.style==='story').length,72)
+  assert.equal(items.filter(e=>e.isNew).length,20)
   assert.equal(new Set(items.filter(e=>e.category==='switch').map(e=>e.subtype)).size,5)
 })
 test('Published guides cover each scene and the bilingual release matches the gallery',()=>{
-  const guide=read('docs/reference.md'),stories=read('docs/sources.md'),news=read('docs/workshop.md')
+  const guide=read('docs/reference.md'),stories=read('docs/sources.md'),news=read('docs/seasons.md')
   const {version}=JSON.parse(read('package.json'))
   for(const entry of items){
     assert(guide.includes('`'+entry.id+'`')||guide.includes('="'+entry.id+'"'),entry.id+' missing from API reference')
@@ -133,7 +133,7 @@ test('The iris closes around one centre, the lift has two rigid bars, and the Ge
   }
 })
 
-test('All 180 components have five complete material sets with no unused WebPs',()=>{
+test('All 200 components have five complete material sets with no unused WebPs',()=>{
   const used=new Set()
   let count=0
   for(const theme of kernel.themes)for(const {kind,scene,type} of items){
@@ -150,12 +150,12 @@ test('All 180 components have five complete material sets with no unused WebPs',
     }
     count++
   }
-  assert.equal(count,900)
+  assert.equal(count,1000)
   assert.deepEqual([...used].sort(),fs.readdirSync(path.join(root,'assets')).filter(f=>f.endsWith('.webp')).sort())
 })
 test('Transparent exports skip exactly the backdrop for each story and finish',()=>{
   const toggles=items.filter(e=>e.kind==='switch')
-  assert.equal(toggles.length,64)
+  assert.equal(toggles.length,68)
   for(const {kind,scene,type} of toggles)for(const theme of kernel.themes){
     const painted=kernel.registry.filesFor(kind,scene,theme,type)
     const clear=kernel.registry.filesFor(kind,scene,theme,type,true)
@@ -203,7 +203,7 @@ function stub(tag){
 }
 test('Each transparent loader keeps its mechanism without the sky or backing plate',()=>{
   const loaders=items.filter(e=>e.kind==='loader')
-  assert.equal(loaders.length,16)
+  assert.equal(loaders.length,20)
   for(const {kind,scene,type} of loaders)for(const theme of kernel.themes){
     const painted=kernel.registry.filesFor(kind,scene,theme,type)
     const clear=kernel.registry.filesFor(kind,scene,theme,type,true)
@@ -377,7 +377,7 @@ function tracingPainter(){
     gears,rods,sprites,firstShift,depth:()=>depth
   }
 }
-test('Thirty-four stages rise from the housing with aligned gears and rigid rods',ctx=>{
+test('Thirty-eight stages rise from the housing with aligned gears and rigid rods',ctx=>{
   let links=0, poses=0
   ctx.after(kernel.inspectRocker((p,x,y,px,py,angle,throwRadius,arm)=>{
     near(Math.hypot(p.u-x,p.v-y),throwRadius)
@@ -386,7 +386,7 @@ test('Thirty-four stages rise from the housing with aligned gears and rigid rods
     links++
     return p
   }))
-  assert.equal(Object.keys(kernel.quarter).length,34)
+  assert.equal(Object.keys(kernel.quarter).length,38)
   for(const [id,[,,parts]] of Object.entries(kernel.quarter)){
     const seen=new Set()
     let last=Infinity
@@ -445,7 +445,7 @@ test('The piston, rack, rolling yarn, carrier, cable and print head follow the d
 })
 
 test('Action and loader poses balance canvas state and the cyclic art is continuous',()=>{
-  for(const id of ['gift','imprint','pounce','sunrise','screening','liftbox']){
+  for(const id of ['gift','imprint','pounce','sunrise','screening','liftbox','flourish','jump','dewdrop','bound']){
     const record=t=>{
       const {painter,depth,sprites,rods}=tracingPainter()
       kernel.actions[id][3](painter,t)
@@ -485,6 +485,66 @@ test('Action and loader poses balance canvas state and the cyclic art is continu
   }
 })
 
+test('Fan hinge, net, travelling hoist and fish sliders stay registered over the full stroke',()=>{
+  for(let i=0;i<=160;i++){
+    const t=i/160
+    const frame=id=>{
+      const d=tracingPainter()
+      kernel.quarterFrame(d.painter,t,id)
+      return d.sprites
+    }
+    const ribs=frame('blossom').filter(([name])=>name==='rib')
+    assert.equal(ribs.length,9)
+    for(const [,x,y,w,h,a,px,py] of ribs){
+      near(x,324);near(y,155);near(px,.5);near(py,.93)
+    }
+    near(ribs[1][5]-ribs[0][5],2*(1.21*t+.055))
+    const fish=frame('sukui')
+    const [,x,y,,,angle]=fish.find(([k])=>k==='scoop')
+    const [,u,v]=fish.find(([k])=>k==='aka')
+    if(t>=.52){
+      near(u,x-128*Math.cos(angle))
+      near(v,y-128*Math.sin(angle)-8)
+    }
+    const ice=frame('snowman')
+    const head=ice.find(([k])=>k==='frosthead'),body=ice.find(([k])=>k==='frostbody')
+    near(head[1],240+15*7.2*t)
+    near(head[2],22+30*t)
+    if(t===1){
+      near(head[1],body[1])
+      assert(head[2]+head[4]>body[2]-body[4])
+    }
+    const d=tracingPainter()
+    kernel.scenes.fishdance(d.painter,t,0,null)
+    for(const part of d.sprites.filter(([k])=>k==='mini-aka'||k==='mini-kuro')){
+      const [,x,y]=part
+      const gear=d.gears.find(([,cx])=>cx===x)
+      const pin=kernel.crank(x,gear[2],34,gear[3])
+      near(Math.hypot(pin[0]-x,pin[1]-y),95)
+    }
+  }
+})
+
+test('Range ends share a step grid, clamp on contact and accept equal values',()=>{
+  const f=stub('karakuri-range')
+  f.min=-.7;f.max=1.33;f.step=.1
+  near(f.value,-.7);near(f.end,1.3)
+  f.end=1.04;f.value=.79
+  near(f.value,.8);near(f.end,1)
+  f.value=5
+  near(f.value,1);near(f.end,1)
+  f.value=-.36;f.end=-.41
+  near(f.value,-.4);near(f.end,-.4)
+  f.value=-100;f.end=100
+  near(f.value,-.7);near(f.end,1.3)
+  const photo=stub('karakuri-compare')
+  near(photo.value,50)
+  photo.value=130
+  near(photo.fraction,1)
+  photo.value=-30
+  near(photo.fraction,0)
+})
+
 test('Hammer approaches the workpiece without swinging past its stop',()=>{
   let top=-Infinity
   for(let i=0;i<2000;i++){
@@ -495,7 +555,7 @@ test('Hammer approaches the workpiece without swinging past its stop',()=>{
   near(top,0,1e-5)
 })
 test('New loaders keep their geometry at the loop seam and through completion',()=>{
-  for(const id of ['planet','parade','postage','yoke','ferris','regatta','filmstrip','chimes','freight','roastery']){
+  for(const id of ['planet','parade','postage','yoke','ferris','regatta','filmstrip','chimes','freight','roastery','silkgauge','fishdance','watermill','snowfall']){
     const draw=(p,done,loop)=>{
       const {painter,depth,gears,sprites,rods}=tracingPainter()
       kernel.scenes[id](painter,p,done,loop)

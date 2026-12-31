@@ -3,7 +3,8 @@ export type Finish = 'gold' | 'silver' | 'copper' | 'maple' | 'walnut'
 export type SwitchType = 'rack' | 'walnut' | 'signal' | 'turn'
 export type ContactScene = 'lever' | 'rocker' | 'rotary' | 'pull'
 export type LoaderScene = 'factory' | 'spring' | 'railway' | 'watch' | 'mesh' | 'gauge' | 'planet' | 'parade' | 'postage' | 'yoke' |
-  'ferris' | 'regatta' | 'filmstrip' | 'chimes' | 'freight' | 'roastery'
+  'ferris' | 'regatta' | 'filmstrip' | 'chimes' | 'freight' | 'roastery' |
+  'silkgauge' | 'fishdance' | 'watermill' | 'snowfall'
 export type StageScene = 'town' | 'train' | 'mill' | 'cuckoo' | 'wind' | 'port' | 'air' |
   'garden' | 'fair' | 'sky' | 'riding' | 'bamboo' | 'peach' | 'coach' |
   'turtle' | 'bear' | 'bloom' | 'kettle' | 'race' | 'bremen' | 'bean' | 'frog' |
@@ -11,12 +12,16 @@ export type StageScene = 'town' | 'train' | 'mill' | 'cuckoo' | 'wind' | 'port' 
   'abyss' | 'luna' | 'ballet' | 'airfield' | 'belfry' | 'water' | 'koi' | 'matsuri' | 'forge' | 'acorn' |
   'loom' | 'bowl' | 'grapes' | 'singer' | 'petal' | 'soldier' | 'icarus' | 'jade' | 'tea' |
   'cat' | 'hats' | 'steam' | 'treasure' | 'ink' | 'alpine' | 'coffee' | 'north' | 'ice' |
-  'roundabout' | 'axes' | 'blimp' | 'woodpecker' | 'hoist' | 'cinema'
+  'roundabout' | 'axes' | 'blimp' | 'woodpecker' | 'hoist' | 'cinema' |
+  'blossom' | 'sukui' | 'sozu' | 'snowman'
 export type ButtonScene = 'camera' | 'letter' | 'press' | 'windup' |
   'seal' | 'call' | 'turbine' | 'explore' | 'rewind' | 'light' | 'gift' | 'imprint' | 'pounce' |
-  'sunrise' | 'screening' | 'liftbox'
+  'sunrise' | 'screening' | 'liftbox' |
+  'flourish' | 'jump' | 'dewdrop' | 'bound'
 export type CheckScene = 'bolt' | 'flag' | 'shutters' | 'semaphore' | 'clasp' | 'porthole'
 export type ChoiceScene = 'bank' | 'selector' | 'signalbox' | 'belt' | 'compass' | 'pistons'
+export type RangeScene = 'calipers' | 'bobbin' | 'brackets' | 'thermoscale'
+export type CompareScene = 'alloy' | 'foliage' | 'enamel' | 'nocturne'
 export type SliderScene = 'fader' | 'dial' | 'aperture' | 'jack' | 'crank' | 'telescope'
 export type StepperScene = 'drum' | 'vernier' | 'maltese' | 'abacus' | 'ratchet' | 'stack'
 export type TabsScene = 'rail' | 'keybank' | 'gantry' | 'folders'
@@ -63,6 +68,10 @@ export interface KarakuriRangeElement extends KarakuriNumericElement {
   max: number
   step: number
 }
+export interface KarakuriIntervalElement extends KarakuriRangeElement {
+  /** Inclusive upper value. The lower value is read from value. */
+  end: number
+}
 export interface KarakuriChoiceElement extends KarakuriNumericElement {
   /** Three labels. Set them via the options attribute, separated by |. */
   readonly options: string[]
@@ -96,6 +105,8 @@ declare global {
     'karakuri-button': KarakuriButtonElement
     'karakuri-check': KarakuriCheckElement
     'karakuri-choice': KarakuriChoiceElement
+    'karakuri-compare': KarakuriRangeElement
+    'karakuri-range': KarakuriIntervalElement
     'karakuri-slider': KarakuriRangeElement
     'karakuri-stepper': KarakuriRangeElement
     'karakuri-tabs': KarakuriChoiceElement

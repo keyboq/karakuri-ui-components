@@ -44,7 +44,7 @@ const exportCode=change(change(read('gallery/export.js'),
   "new URL('../', document.currentScript.src)","new URL('./', location.href)"),
   "if (location.protocol === 'file:')", "if (window.__karakuriOffline)")
 // The exporter prints closing script tags as part of two JS strings.
-gallery.js=change(exportCode,'</script>','<\\/script>')+'\n;'+read('gallery/catalog.js')+'\n;'+read('gallery/app.js')
+gallery.js=change(exportCode,'</script>','<\\/script>')+'\n;'+read('gallery/catalog.js')+'\n;'+read('gallery/photos.js')+'\n;'+read('gallery/app.js')
 gallery.js=change(gallery.js,"'examples/theatre.html?lang=","'?view=theatre&lang=")
 gallery.js=change(gallery.js,"'examples/connected.html?lang=","'?view=example&lang=")
 // A bare file opens on the new collection. An explicit All survives refresh.

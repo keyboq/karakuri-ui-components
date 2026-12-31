@@ -26,10 +26,15 @@ window.KarakuriExport = (() => {
     if (kind==='choice'||kind==='tabs'||kind==='select') attr+=' options="'+escape(entry.options())+'"'
     const example={date:'2027-01-15',time:'10:08',color:'#dc663b'}[kind]
     if(example)attr+=' value="'+example+'"'
-    if (['select','meter','counter','choice','slider','stepper','tabs','pager','rating'].includes(kind)) {
+    if (['select','meter','counter','choice','compare','range','slider','stepper','tabs','pager','rating'].includes(kind)) {
       const [min,max]=limits(kind)
       const value=Number.isFinite(options.value)?options.value:entry.value
-      attr+=' value="'+Math.max(min,Math.min(max,Math.round(value)))+'"'
+      const initial=Math.max(min,Math.min(max,Math.round(value)))
+      attr+=' value="'+initial+'"'
+      if(kind==='range'){
+        const end=Number.isFinite(options.end)?options.end:entry.end
+        attr+=' end="'+Math.max(initial,Math.min(max,Math.round(end)))+'"'
+      }
     }
     if (kind === 'loader') {
       if(options.transparent)attr+=' transparent'
@@ -138,12 +143,14 @@ window.KarakuriExport = (() => {
     if(groups.length<3 || groups.at(-2)!=='end')return code
     const needs = {
       // The first registered loader must understand later embeds on the same page.
-      loader:['mechanics','automata','loaders','machines','carnival','progress'],
-      switch:entry.scene?['mechanics','automata','tales','folk','world','myths','quarter','plays','workshop','switch','stage']:['switch'],
-      button:['mechanics','actions','button'],
+      loader:['mechanics','automata','loaders','machines','carnival','displays','progress'],
+      switch:entry.scene?['mechanics','automata','tales','folk','world','myths','quarter','plays','workshop','seasons','switch','stage']:['switch'],
+      button:['mechanics','actions','souvenirs','button'],
       contact:['mechanics','instrument','contact'],
       check:['mechanics','instrument','choose'],
       choice:['mechanics','instrument','choose'],
+      compare:['mechanics','instrument','numeric','compare'],
+      range:['mechanics','instrument','numeric','range'],
       slider:['mechanics','instrument','numeric','adjust'],
       stepper:['mechanics','instrument','numeric','adjust'],
       disclosure:['mechanics','instrument','disclosure'],

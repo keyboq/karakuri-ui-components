@@ -194,11 +194,13 @@ dialog h2 {padding-right:24px;font-size:25px}
 .params label:first-child {flex:1;min-width:0}
 .params input:not([type=checkbox]) {width:100%;background:white;border-radius:8px;
   border:1px solid #bcb6a8;padding:8px 10px;color:var(--ink);font-size:16px;min-height:44px}
-#preset {width:min(38%,132px)}
+#preset,#upperPreset {width:min(38%,132px)}
+.params:has(#upperPreset:not([hidden])) :is(#preset,#upperPreset){width:min(27%,120px)}
 #timing {width:98px}
 @media(max-width:528px){
   .params {flex-wrap:wrap}
-  .params:has(#timing:not([hidden])) label:first-child {flex:1 1 100%}
+  .params:has(#upperPreset:not([hidden])) :is(#preset,#upperPreset){flex:1}
+  .params:has(:is(#timing,#upperPreset):not([hidden])) label:first-child {flex:1 1 100%}
 }
 #togglePreset {flex-direction:row;align-items:center;min-height:44px;cursor:pointer}
 #startOn {width:19px;height:19px}

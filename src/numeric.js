@@ -17,6 +17,9 @@ class NumericInstrument extends Instrument {
   get value(){
     const n=Number(this.getAttribute('value'))
     const q=Number.isFinite(n)&&this.hasAttribute('value')?n:this.min
+    return this.quantize(q)
+  }
+  quantize(q){
     const ticks=Math.min(Math.round((q-this.min)/this.step),Math.floor((this.max-this.min)/this.step+1e-9))
     // Round on the declared decimal grid. Significant figures alone keep
     // cancellation noise at zero, e.g. -1.2 + 12 * 0.1.

@@ -8,21 +8,25 @@
 
 赤ずきんが森を通ると、木の陰からオオカミが顔を出します。つまみを途中で押し戻すと、人形も歯車も、その位置から引き返します。つまみが端に着くと、物語の動きも止まります。
 
-**19分類・180種類・5素材**。シンプルな部品92種類、ギアタウンなどのオリジナルの物語60種類、童話・昔話22種類、神話・伝説6種類を収録しています。HTMLで使えて、フレームワークや外部の画像サービスは必要ありません。
+**21分類・200種類・5素材**。シンプルな部品100種類、ギアタウンなどのオリジナルの物語72種類、童話・昔話22種類、神話・伝説6種類を収録しています。HTMLで使えて、フレームワークや外部の画像サービスは必要ありません。
 
-## 0.5.0の新着60点
+## 0.6.0の新着20点
 
-[![茶運び人形、猫と毛糸玉、笠地蔵、川を渡る蒸気船のスイッチ](docs/workshop.webp)](https://keyboq.com/products/karakuri-ui/?style=new)
+[![扇に寄る蝶、金魚すくい、竹のししおどし、雪だるまの組み立て](docs/seasons.webp)](https://keyboq.com/products/karakuri-ui/?style=new)
 
-茶運び人形がお茶を届け、雪の中でお地蔵さまの頭に笠が一つずつ下ります。途中で押し戻すと、歯車も人形もそこから引き返します。
+春は扇が開き、夏は金魚が一匹すくい上げられます。秋は青いしずくで竹が傾き、冬は雪だるまの頭がマフラーの上に収まります。
 
-[新着を試す](https://keyboq.com/products/karakuri-ui/?style=new) · [60点の名前と使い方](docs/workshop.md) · [オフライン版を入手](https://github.com/keyboq/karakuri-ui-components/releases/latest)
+- 四季のトグル、押しボタン、ローディングを各4点追加しました。
+- **画像比較**では、仕切りを動かしてお手元の写真を見比べられます。
+- **範囲の選択**では、二つのつまみで寸法や価格の下限と上限を指定できます。
 
-- 物語のトグル16点。笠地蔵、舌切りすずめ、北風と太陽、金の斧、銀の斧も小劇場に加わりました。
-- 猫の前足が毛糸玉を転がす押しボタンなど6点と、観覧車の明かりで進み具合を示すローディング表示など6点。
-- 伸びる望遠鏡のスライダー、曜日が切り替わる日付欄など、16分類に2点ずつ、計32点の操作部品と計器。
+[新着20点を試す](https://keyboq.com/products/karakuri-ui/?style=new) · [使い方とサンプル](docs/seasons.md) · [オフライン版を入手](https://github.com/keyboq/karakuri-ui-components/releases/latest)
 
 ## これまでの作品から
+
+[![茶運び人形、猫と毛糸、笠地蔵、蒸気船](docs/workshop.webp)](docs/workshop.md)
+
+[0.5.0で加わった60点](docs/workshop.md)には、笠地蔵や舌切りすずめ、茶運び人形のほか、計器や入力欄もあります。
 
 ![深海の探査艇、鶴の恩返し、おやゆび姫、朝焼けの飛行場が一斉に動く様子](docs/clockwork.webp)
 
@@ -36,9 +40,9 @@
 
 ## 手元で試す
 
-[リリースページ](https://github.com/keyboq/karakuri-ui-components/releases/latest) で、`Karakuri-UI-0.5.0.html` を選ぶと一覧を、`Karakuri-Studio-0.5.0.html` を選ぶと「からくり映写室」を開けます。映写室は物語が動く60点のトグルを、コマ送り、逆再生、速度変更でじっくり見られるHTMLです。ソースからは `npm run studio` で作れます。
+[リリースページ](https://github.com/keyboq/karakuri-ui-components/releases/latest) で、`Karakuri-UI-0.6.0.html` を選ぶと一覧を、`Karakuri-Studio-0.6.0.html` を選ぶと「からくり映写室」を開けます。映写室は物語が動く64点のトグルを、コマ送り、逆再生、速度変更でじっくり見られるHTMLです。ソースからは `npm run studio` で作れます。
 
-HTML一つで持ち運ぶには、ソースのルートでNode.js 20以降を使って `node tools/onefile.mjs` を実行します。`preview/Karakuri-UI.html` を開くと新着60点が並びます。「すべて」で全180点に戻れます。小劇場、素材の変更、HTMLの書き出しはオフラインでも使えます。
+HTML一つで持ち運ぶには、ソースのルートでNode.js 20以降を使って `node tools/onefile.mjs` を実行します。`preview/Karakuri-UI.html` を開くと新着20点が並びます。「すべて」で全200点に戻れます。小劇場、素材の変更、HTMLの書き出しはオフラインでも使えます。
 
 [リリースページ](https://github.com/keyboq/karakuri-ui-components/releases/latest) の「Karakuri-UI」で始まるZIPを展開し、`index.html` をブラウザで開いてください。インストール不要で、オフラインでもHTMLを書き出せます。
 
@@ -79,7 +83,7 @@ HTML一つで持ち運ぶには、ソースのルートでNode.js 20以降を使
 </script>
 ```
 
-全180種類とも、初期設定は「背景なし」です。トグルの枠やつまみ、枠の内側はそのままで、周囲に設置先の背景が透けて見えます。背景の絵や台紙も一緒に使うには「背景あり」を選びます。古いHTMLはもう一度書き出すと、新しい動きに切り替わります。
+全200種類とも、初期設定は「背景なし」です。トグルの枠やつまみ、枠の内側はそのままで、周囲に設置先の背景が透けて見えます。背景の絵や台紙も一緒に使うには「背景あり」を選びます。古いHTMLはもう一度書き出すと、新しい動きに切り替わります。
 
 自分でタグを書く場合は、上の例のように `karakuri-stage` または `karakuri-loader` に `transparent` を付けます。省略すると従来の背景が出ます。
 
@@ -91,11 +95,13 @@ HTML一つで持ち運ぶには、ソースのルートでNode.js 20以降を使
 
 | 分類 | 種類 | 例 |
 | --- | ---: | --- |
-| [スイッチ](https://keyboq.com/products/karakuri-ui/?kind=switch) | 68 | 左右に動くトグル64種類と、レバーなど4種類 |
-| [押しボタン](https://keyboq.com/products/karakuri-ui/?kind=button) | 16 | つづらの宝物、蝶のカード印刷 |
-| [ローディング](https://keyboq.com/products/karakuri-ui/?kind=loader) | 16 | 夜の観覧車、外輪船の機関室 |
+| [スイッチ](https://keyboq.com/products/karakuri-ui/?kind=switch) | 72 | 左右に動くトグル68種類と、レバーなど4種類 |
+| [押しボタン](https://keyboq.com/products/karakuri-ui/?kind=button) | 20 | つづらの宝物、蝶のカード印刷 |
+| [ローディング](https://keyboq.com/products/karakuri-ui/?kind=loader) | 20 | 夜の観覧車、外輪船の機関室 |
 | [チェックボックス](https://keyboq.com/products/karakuri-ui/?kind=check) | 6 | 両開きの留め金、丸窓のチェック |
 | [ラジオボタン](https://keyboq.com/products/karakuri-ui/?kind=choice) | 6 | 三方の指針、三つの押し棒 |
+| [画像比較](https://keyboq.com/products/karakuri-ui/?kind=compare) | 4 | 金属の仕上げ見本、季節の窓 |
+| [範囲の選択](https://keyboq.com/products/karakuri-ui/?kind=range) | 4 | 二つの測定爪、糸巻きの幅 |
 | [スライダー](https://keyboq.com/products/karakuri-ui/?kind=slider) | 6 | クランクとピストン、伸びる望遠鏡 |
 | [ステッパー](https://keyboq.com/products/karakuri-ui/?kind=stepper) | 6 | 爪車の送り、円板を重ねる |
 | [メーター](https://keyboq.com/products/karakuri-ui/?kind=meter) | 5 | 飛行船の高度計、滑車のメーター |

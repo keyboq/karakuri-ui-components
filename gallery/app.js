@@ -11,7 +11,7 @@
   let subtype=kind==='switch'?selected(switches,'switch','all'):'all'
   const hash=new URLSearchParams(url.hash.slice(1))
   const solo=items.find(entry=>entry.id===hash.get('demo'))
-  const numeric=new Set(['meter','counter','select','loader','slider','stepper','choice','tabs','pager','rating'])
+  const numeric=new Set(['compare','range','meter','counter','select','loader','slider','stepper','choice','tabs','pager','rating'])
   const checks=new Set(['switch','contact','check','playback'])
   const bounded=(entry,n)=>{
     const [min,max]=KarakuriExport.limits(entry.kind)
@@ -27,6 +27,8 @@
     loader:'<path d="M21 12a9 9 0 1 1-9-9m4 1 1 .5m3 3 .5 1"/><path d="M12 12l4-4"/>',
     check:'<rect x="3" y="3" width="18" height="18" rx="5"/><path d="m7 12 3.5 3.5L17 9"/>',
     choice:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4" fill="currentColor"/>',
+    compare:'<path d="M12 2v20M9 5H3v14h6m6-14h6v14h-6M8 10l-2 2 2 2m8-4 2 2-2 2"/>',
+    range:'<path d="M3 12h18M6 5v14M18 5v14M4 5h4m8 14h4"/>',
     slider:'<path d="M3 7h4m5 0h9M3 17h9m5 0h4"/><circle cx="9.5" cy="7" r="2.5"/><circle cx="14.5" cy="17" r="2.5"/>',
     stepper:'<rect x="2" y="5" width="20" height="14" rx="4"/><path d="M5 12h4m6 0h4m-2-2v4"/>',
     meter:'<path d="M3 17a9.3 9.3 0 1 1 18 0H3Zm9-3 4-6M5 12h1m12 0h1M12 5v2"/><circle cx="12" cy="14" r="1"/>',
@@ -83,6 +85,7 @@
     if(Number.isFinite(options.duration))params.set('duration',String(options.duration))
     if(options.open)params.set('open','1')
     if(Number.isFinite(options.value))params.set('value',options.value)
+    if(entry.kind==='range'&&Number.isFinite(options.end))params.set('end',options.end)
     copy.hash=params.toString()
     return copy.href
   }
@@ -320,6 +323,10 @@
     }
     if(entry.kind==='disclosure')options.open=!!solo&&hash.get('open')==='1'
     if(numeric.has(entry.kind))options.value=solo&&hash.has('value')?bounded(entry,Number(hash.get('value'))):entry.value
+    if(entry.kind==='range'){
+      const end=solo&&hash.has('end')?Number(hash.get('end')):entry.end
+      options.end=Math.max(options.value,Number.isFinite(end)?bounded(entry,end):entry.end)
+    }
     return options
   }
   function attach(entry,stage,container,i,link){
@@ -342,6 +349,7 @@
       if(checks.has(kind))options.checked=control.checked
       else if(kind==='disclosure')options.open=control.open
       else if(numeric.has(kind)&&kind!=='loader')options.value=control.value
+      if(kind==='range')options.end=control.end
       state.set(entry.id,options)
       link.refresh()
     }
@@ -360,6 +368,7 @@
       demo.append(tr('数値を試す','Try a value'),field)
       container.append(demo)
     }
+    if(kind==='compare'&&solo)disposePhotos=window.KarakuriPhotoTrial(control,container)
     if(kind==='loader'&&!solo)container.append(demo(control,i,entry.name()))
     if(kind==='loader'&&solo) {
       const progress=button('outlined',tr('進捗デモを試す','Run progress demo'),()=>{
@@ -368,8 +377,10 @@
       container.append(progress)
     }
   }
-  let observe
+  let observe,disposePhotos
   function renderCollection(){
+    disposePhotos?.()
+    disposePhotos=null
     demos.forEach(d=>d.suspend())
     demos.clear()
     observe?.disconnect()
@@ -415,8 +426,14 @@
       link.refresh()
       const summary=document.createElement('p')
       summary.textContent=entry.detail()
+      if(entry.kind==='compare'&&!solo){
+        link.textContent=tr('自分の写真で試す →','Try your photos →')
+        link.setAttribute('aria-label',entry.name()+tr('を自分の写真で試す',' · Try your photos'))
+        link.className='storyLink'
+        kicker.append(link)
+      }
       title.append(heading)
-      if(!solo)title.append(link)
+      if(!solo&&entry.kind!=='compare')title.append(link)
       title.append(copy)
       if(inTheatre(entry)){
         const story=document.createElement('a')
@@ -467,6 +484,10 @@
     }
     if(current.kind==='disclosure')options.open=$('startOn').checked
     if(numeric.has(current.kind))options.value=bounded(current,$('initialValue').valueAsNumber)
+    if(current.kind==='range'){
+      const end=$('initialEnd').valueAsNumber
+      options.end=Math.max(options.value,Number.isFinite(end)?bounded(current,end):current.end)
+    }
     options.transparent=transparent
     $('openDemo').href=demoURL(current,caption,options)
     bundle?.customize(caption,options)
@@ -481,6 +502,10 @@
       tr('<body> 内に貼り付けてください。','Paste inside <body>.')
   }
   function hint(kind){
+    if(kind==='range')return tr('上のつまみで下限、下のつまみで上限を選びます。<code>value</code> と <code>end</code> で取得できます。範囲は <code>min</code> と <code>max</code>、刻みは <code>step</code> で指定します。',
+      'Use the upper handle for the minimum and the lower handle for the maximum. Read <code>value</code> and <code>end</code>. Set the scale with <code>min</code>, <code>max</code> and <code>step</code>.')
+    if(kind==='compare')return tr('自分の写真を見比べるには、タグの内側に <code>&lt;img slot="before" src="before.jpg" alt="変更前"&gt;</code> と <code>&lt;img slot="after" src="after.jpg" alt="変更後"&gt;</code> を入れます。写真が別ファイルの場合は、HTMLと一緒に配置してください。',
+      'To compare your photos, place <code>&lt;img slot="before" src="before.jpg" alt="Before"&gt;</code> and <code>&lt;img slot="after" src="after.jpg" alt="After"&gt;</code> inside the element. Keep the image files alongside the HTML.')
     if(kind==='loader')return tr('初期値が空なら進捗が不明なときの表示になります。進捗がわかる場合は、処理に合わせて <code>document.querySelector("karakuri-loader").value = 75</code> のように更新します。',
       'Leave the value blank to loop. For known progress, update <code>document.querySelector("karakuri-loader").value = 75</code> as work advances.')
     if(['counter','meter'].includes(kind))return tr('表示専用の部品です。<code>value</code> に数値を入れると動きます。下のスライダーは見本用です。','Set <code>value</code> to update this readout. The test slider is only in the gallery.')
@@ -516,6 +541,10 @@
     $('initialValue').min=min
     $('initialValue').max=max
     if(['rating','pager','tabs'].includes(entry.kind))$('presetTitle').textContent=tr('初期値','Start')+' ('+min+'–'+max+')'
+    $('upperPreset').hidden=entry.kind!=='range'
+    if(entry.kind==='range')$('presetTitle').textContent=tr('下限','From')
+    $('endTitle').textContent=tr('上限','To')
+    $('initialEnd').value=initial.end??''
     $('initialValue').value=initial.value??''
     $('initialValue').placeholder=entry.kind==='loader'?tr('進捗不明','Unknown'):String(entry.value??'')
     $('togglePreset').hidden=!checks.has(entry.kind)&&entry.kind!=='disclosure'
@@ -571,14 +600,21 @@
     bundle=null
     $('fallback').value=''
   })
-  for(const field of ['customLabel','initialValue','startOn','seconds'])$(field).addEventListener('input',()=>updateExport(delivery))
+  for(const field of ['customLabel','initialValue','initialEnd','startOn','seconds'])$(field).addEventListener('input',()=>updateExport(delivery))
   $('seconds').addEventListener('change',()=>{
     const n=$('seconds').valueAsNumber
     $('seconds').value=Number.isFinite(n)?String(Math.max(.1,Math.min(10,Math.round(n*1000)/1000))):''
     updateExport(delivery)
   })
   $('initialValue').addEventListener('change',()=>{
-    $('initialValue').value=bounded(current,$('initialValue').valueAsNumber)??''
+    const value=bounded(current,$('initialValue').valueAsNumber)
+    $('initialValue').value=value??''
+    if(current.kind==='range'&&value>$('initialEnd').valueAsNumber)$('initialEnd').value=value
+    updateExport(delivery)
+  })
+  $('initialEnd').addEventListener('change',()=>{
+    const end=$('initialEnd').valueAsNumber
+    $('initialEnd').value=Math.max(bounded(current,$('initialValue').valueAsNumber),Number.isFinite(end)?bounded(current,end):current.end)
     updateExport(delivery)
   })
   $('unpainted').onclick=()=>{if(!transparent)prepareExport(true)}
