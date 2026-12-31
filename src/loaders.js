@@ -14,7 +14,8 @@ const loaderArt = {
 function loaderFiles(name, theme, transparent = false) {
   const sky = {factory:'factory',spring:'bird',railway:'train',watch:'watch',
     planet:'watch',parade:'bird',postage:'factory',yoke:'train'}[name]
-  const backing=transparent?{}:sky?{sky:'sky-'+sky}:{grain:theme+'-grain'}
+  const stage={ferris:'fair',chimes:'town',regatta:'port',filmstrip:'sky',freight:'train',roastery:'cuckoo'}[name]
+  const backing=transparent?{}:stage?{sky:'backdrop-'+stage}:sky?{sky:'sky-'+sky}:{grain:theme+'-grain'}
   const hardware = ['screw','key','plinth','rim','driver','beam','crane']
   return { ...backing, ...Object.fromEntries(loaderArt[name].map(id =>
     [id, id.startsWith('cog') || (theme!=='gold' && hardware.includes(id)) ? theme+'-'+id : id])) }

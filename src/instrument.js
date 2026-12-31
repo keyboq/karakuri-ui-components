@@ -2,25 +2,32 @@
 // descendants and native focus behavior, including form reset and field values.
 const instrumentScenes = {
   contact: ['lever','rocker','rotary','pull'],
-  check: ['bolt','flag','shutters','semaphore'],
-  choice: ['bank','selector','signalbox','belt'],
-  slider: ['fader','dial','aperture','jack'],
-  stepper: ['drum','vernier','maltese','abacus'],
-  disclosure: ['lock','hinge','scrollwork','doors'],
-  tabs: ['rail','keybank'],
-  pager: ['roller','folio'],
-  rating: ['wheels','gems','filament','rosette'],
-  meter: ['boiler','fulcrum','column'],
-  counter: ['miles','flaps','punch'],
-  select: ['telegraph','shuttle','sign'],
-  search: ['keys','loupe'],
-  playback: ['reels','record','cylinder'],
-  color: ['prism','bulb'],
-  date: ['calendar','stampdate'],
-  time: ['regulator','fliptime']
+  check: ['bolt','flag','shutters','semaphore','clasp','porthole'],
+  choice: ['bank','selector','signalbox','belt','compass','pistons'],
+  slider: ['fader','dial','aperture','jack','crank','telescope'],
+  stepper: ['drum','vernier','maltese','abacus','ratchet','stack'],
+  disclosure: ['lock','hinge','scrollwork','doors','fan','drawer'],
+  tabs: ['rail','keybank','gantry','folders'],
+  pager: ['roller','folio','splice','waypoint'],
+  rating: ['wheels','gems','filament','rosette','stars','pearls'],
+  meter: ['boiler','fulcrum','column','altitude','pulley'],
+  counter: ['miles','flaps','punch','needles','studs'],
+  select: ['telegraph','shuttle','sign','junction','liftgate'],
+  search: ['keys','loupe','radar','typebar'],
+  playback: ['reels','record','cylinder','flywheel','metronome'],
+  color: ['prism','bulb','vial','kaleido'],
+  date: ['calendar','stampdate','weekday','months'],
+  time: ['regulator','fliptime','dayarc','timebars']
 }
 function controlFiles(kind, scene, theme) {
   const names = {
+    clasp:[],porthole:[],compass:['knob'],pistons:[],stars:[],
+    pearls:['ruby'],fan:[],drawer:[],crank:[],telescope:[],
+    ratchet:[],stack:[],altitude:['mini-zeppelin'],pulley:[],needles:[],
+    studs:[],gantry:[],folders:[],splice:[],waypoint:[],
+    flywheel:['cog18'],metronome:[],junction:[],liftgate:[],radar:[],
+    typebar:[],vial:[],kaleido:[],weekday:[],months:[],
+    dayarc:[],timebars:[],
     lever:['ruby','emerald'],rocker:['ruby','emerald'],rotary:['knob'],pull:['emerald'],
     bolt:[],flag:[],bank:[],selector:['knob'],fader:[],dial:['knob'],
     aperture:[],jack:[],maltese:[],abacus:[],shutters:[],semaphore:[],signalbox:['emerald'],belt:[],
@@ -33,9 +40,9 @@ function controlFiles(kind, scene, theme) {
   }
   const files = {screw:theme==='gold'?'screw':theme+'-screw'}
   const id=instrumentScenes[kind].includes(scene)?scene:instrumentScenes[kind][0]
-  for(const n of names[id])files[n]=n
+  for(const n of names[id])files[n]=n.startsWith('cog')?theme+'-'+n:n
   files.grain=theme+'-grain'
-  if(['pull','flag','fader','vernier','lock','rail','roller','wheels','shuttle','miles','cylinder','stampdate'].includes(id))files.pinion=theme+'-cog12'
+  if(['crank','ratchet','gantry','flywheel','months','pull','flag','fader','vernier','lock','rail','roller','wheels','shuttle','miles','cylinder','stampdate'].includes(id))files.pinion=theme+'-cog12'
   return files
 }
 const hardwareCSS=`

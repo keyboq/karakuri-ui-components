@@ -8,15 +8,27 @@
 
 赤ずきんが森を通ると、木の陰からオオカミが顔を出します。つまみを途中で押し戻すと、人形も歯車も、その位置から引き返します。つまみが端に着くと、物語の動きも止まります。
 
-**19分類・120種類・5素材**。シンプルな部品60種類、ギアタウンなどのオリジナルの物語36種類、童話・昔話18種類、神話・伝説6種類を収録しています。HTMLで使えて、フレームワークや外部の画像サービスは必要ありません。
+**19分類・180種類・5素材**。シンプルな部品92種類、ギアタウンなどのオリジナルの物語60種類、童話・昔話22種類、神話・伝説6種類を収録しています。HTMLで使えて、フレームワークや外部の画像サービスは必要ありません。
 
-## 0.4.0で追加した60種類
+## 0.5.0の新着60点
+
+[![茶運び人形、猫と毛糸玉、笠地蔵、川を渡る蒸気船のスイッチ](docs/workshop.webp)](https://keyboq.com/products/karakuri-ui/?style=new)
+
+茶運び人形がお茶を届け、雪の中でお地蔵さまの頭に笠が一つずつ下ります。途中で押し戻すと、歯車も人形もそこから引き返します。
+
+[新着を試す](https://keyboq.com/products/karakuri-ui/?style=new) · [60点の名前と使い方](docs/workshop.md) · [オフライン版を入手](https://github.com/keyboq/karakuri-ui-components/releases/latest)
+
+- 物語のトグル16点。笠地蔵、舌切りすずめ、北風と太陽、金の斧、銀の斧も小劇場に加わりました。
+- 猫の前足が毛糸玉を転がす押しボタンなど6点と、観覧車の明かりで進み具合を示すローディング表示など6点。
+- 伸びる望遠鏡のスライダー、曜日が切り替わる日付欄など、16分類に2点ずつ、計32点の操作部品と計器。
+
+## これまでの作品から
 
 ![深海の探査艇、鶴の恩返し、おやゆび姫、朝焼けの飛行場が一斉に動く様子](docs/clockwork.webp)
 
-歯車を転がすと鶴が布を織り、鍛冶屋の金づちが鉄を打ちます。封蝋を押すボタン、七つの提灯が波打つ読み込み表示、[検索や日時の入力、再生ボタン、計器の使い方](docs/reference.md#instruments-and-pickers)も追加しました。カメラの絞りや、ピンが一周すると星形の車が6分の1回転するゼネバ機構も動かせます。一覧の「新着」で追加分だけを試せます。
+歯車を転がすと鶴が布を織り、鍛冶屋の金づちが鉄を打ちます。封蝋を押すボタン、七つの提灯が波打つ読み込み表示、[検索や日時の入力、再生ボタン、計器の使い方](docs/reference.md#instruments-and-pickers)も追加しました。カメラの絞りや、ピンが一周すると星形の車が6分の1回転するゼネバ機構も動かせます。
 
-## 歯車で動く24の演目
+## 歯車で動く28の演目
 
 [![分福茶釜、ペガサスの泉、花咲かじいさん、七夕の橋の動作見本](docs/legends.gif)](https://keyboq.com/products/karakuri-ui/examples/theatre.html?scene=kettle)
 
@@ -24,7 +36,9 @@
 
 ## 手元で試す
 
-HTML一つで持ち運ぶには、ソースのルートでNode.js 20以降を使って `node tools/onefile.mjs` を実行します。`preview/Karakuri-UI.html` を開くと新着60点が並びます。「すべて」で全120点に戻れます。小劇場、素材の変更、HTMLの書き出しはオフラインでも使えます。
+[リリースページ](https://github.com/keyboq/karakuri-ui-components/releases/latest) で、`Karakuri-UI-0.5.0.html` を選ぶと一覧を、`Karakuri-Studio-0.5.0.html` を選ぶと「からくり映写室」を開けます。映写室は物語が動く60点のトグルを、コマ送り、逆再生、速度変更でじっくり見られるHTMLです。ソースからは `npm run studio` で作れます。
+
+HTML一つで持ち運ぶには、ソースのルートでNode.js 20以降を使って `node tools/onefile.mjs` を実行します。`preview/Karakuri-UI.html` を開くと新着60点が並びます。「すべて」で全180点に戻れます。小劇場、素材の変更、HTMLの書き出しはオフラインでも使えます。
 
 [リリースページ](https://github.com/keyboq/karakuri-ui-components/releases/latest) の「Karakuri-UI」で始まるZIPを展開し、`index.html` をブラウザで開いてください。インストール不要で、オフラインでもHTMLを書き出せます。
 
@@ -65,7 +79,7 @@ HTML一つで持ち運ぶには、ソースのルートでNode.js 20以降を使
 </script>
 ```
 
-全120種類とも、初期設定は「背景なし」です。トグルの枠やつまみ、枠の内側はそのままで、周囲に設置先の背景が透けて見えます。背景の絵や台紙も一緒に使うには「背景あり」を選びます。古いHTMLはもう一度書き出すと、新しい動きに切り替わります。
+全180種類とも、初期設定は「背景なし」です。トグルの枠やつまみ、枠の内側はそのままで、周囲に設置先の背景が透けて見えます。背景の絵や台紙も一緒に使うには「背景あり」を選びます。古いHTMLはもう一度書き出すと、新しい動きに切り替わります。
 
 自分でタグを書く場合は、上の例のように `karakuri-stage` または `karakuri-loader` に `transparent` を付けます。省略すると従来の背景が出ます。
 
@@ -75,19 +89,27 @@ HTML一つで持ち運ぶには、ソースのルートでNode.js 20以降を使
 
 ## 収録内容
 
-| 種類 | 数 | 選べる部品 |
+| 分類 | 種類 | 例 |
 | --- | ---: | --- |
-| スイッチ | 34 | 左右に動くトグル30種類、レバー、ロッカー、ロータリー、引き鎖 |
-| 押しボタン | 4 | 押し込み、巻き上げ、カメラの絞り、手紙の送り込み |
-| ローディング | 6 | 歯車工場、ゼンマイの鳥、機関車、時計、二つの歯車、針のメーター |
-| チェックボックス | 2 | 留め具、旗 |
-| ラジオボタン | 2 | 三つの押しボタン、回転つまみ |
-| スライダー | 2 | 直線、ダイヤル |
-| ステッパー | 2 | 数字のドラム、歯車の送り |
-| タブ | 2 | レール、鍵盤 |
-| ページ送り | 2 | 歯車、ページ番号 |
-| 評価 | 2 | 歯車、宝石 |
-| 開閉パネル | 2 | 留め具、ちょうつがい |
+| [スイッチ](https://keyboq.com/products/karakuri-ui/?kind=switch) | 68 | 左右に動くトグル64種類と、レバーなど4種類 |
+| [押しボタン](https://keyboq.com/products/karakuri-ui/?kind=button) | 16 | つづらの宝物、蝶のカード印刷 |
+| [ローディング](https://keyboq.com/products/karakuri-ui/?kind=loader) | 16 | 夜の観覧車、外輪船の機関室 |
+| [チェックボックス](https://keyboq.com/products/karakuri-ui/?kind=check) | 6 | 両開きの留め金、丸窓のチェック |
+| [ラジオボタン](https://keyboq.com/products/karakuri-ui/?kind=choice) | 6 | 三方の指針、三つの押し棒 |
+| [スライダー](https://keyboq.com/products/karakuri-ui/?kind=slider) | 6 | クランクとピストン、伸びる望遠鏡 |
+| [ステッパー](https://keyboq.com/products/karakuri-ui/?kind=stepper) | 6 | 爪車の送り、円板を重ねる |
+| [メーター](https://keyboq.com/products/karakuri-ui/?kind=meter) | 5 | 飛行船の高度計、滑車のメーター |
+| [カウンター](https://keyboq.com/products/karakuri-ui/?kind=counter) | 5 | 五連の指針、ピンの数え板 |
+| [プルダウン](https://keyboq.com/products/karakuri-ui/?kind=select) | 5 | 切り替え線路、昇降窓の選択盤 |
+| [検索欄](https://keyboq.com/products/karakuri-ui/?kind=search) | 4 | 回転アンテナの検索欄、活字の検索欄 |
+| [再生・一時停止](https://keyboq.com/products/karakuri-ui/?kind=playback) | 5 | はずみ車の再生ボタン、拍子を刻む振り子 |
+| [色の選択](https://keyboq.com/products/karakuri-ui/?kind=color) | 4 | 色の小瓶、万華鏡の色見本 |
+| [日付の選択](https://keyboq.com/products/karakuri-ui/?kind=date) | 4 | 曜日の回転盤、十二か月の暦 |
+| [時刻の選択](https://keyboq.com/products/karakuri-ui/?kind=time) | 4 | 一日の文字盤、時と分の送り棒 |
+| [タブ](https://keyboq.com/products/karakuri-ui/?kind=tabs) | 4 | 天井レールのタブ、引き上げ式のタブ |
+| [ページ送り](https://keyboq.com/products/karakuri-ui/?kind=pager) | 4 | フィルム送り、道しるべのページ送り |
+| [評価](https://keyboq.com/products/karakuri-ui/?kind=rating) | 6 | 裏返る星、五つの宝玉 |
+| [開閉パネル](https://keyboq.com/products/karakuri-ui/?kind=disclosure) | 6 | 扇の見出し、道具箱の引き出し |
 
 ![素材を変えた12種類の小さな操作部品](docs/controls.webp)
 

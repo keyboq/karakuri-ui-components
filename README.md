@@ -8,21 +8,35 @@
 
 Roll a gear across a switch to open a miniature theatre. Reverse the switch halfway through and the characters retrace their steps. The switch and its scenery share one position, so the last wheel stops when the thumb arrives.
 
-**120 designs · 19 categories · 5 finishes.** Browse 60 simple controls, 36 mechanical scenes such as Gear Town, 18 fairy tales and 6 myths and legends. Every design uses HTML custom elements. The runtime has no framework, tracking, external image service or build dependency.
+**180 designs · 19 categories · 5 finishes.** Browse 92 simple controls, 60 mechanical scenes such as Gear Town, 22 fairy tales and 6 myths and legends. Every design uses HTML custom elements. The runtime has no framework, tracking, external image service or build dependency.
 
-## New in 0.4.0
+## New in 0.5.0
+
+[![A tea-serving doll, a cat chasing yarn, three statues receiving hats and a river steamer.](docs/workshop.webp)](https://keyboq.com/products/karakuri-ui/?lang=en&style=new)
+
+Send a tea-serving doll across a wooden stage. Lower straw hats onto three statues in the snow. Reverse the switch halfway and watch the gears carry the figures back.
+
+[Try the 60 additions](https://keyboq.com/products/karakuri-ui/?lang=en&style=new) · [Names and examples](docs/workshop.md) · [Download offline demos](https://github.com/keyboq/karakuri-ui-components/releases/latest)
+
+- 16 story switches, including four new folk tales and fables in the theatre.
+- 6 push buttons and 6 loaders. Bat a yarn ball with a cat’s paw or watch the cabins of a fairground wheel light up as work progresses.
+- 32 other controls and instruments across 16 categories. Extend a telescope, count with five pointers or turn a weekday dial by picking a date.
+
+## Earlier work
 
 ![A submarine dives, a crane weaves cloth, Thumbelina emerges from a flower and a biplane lifts off.](docs/clockwork.webp)
 
-Choose **New** in the gallery to try the 60 additions. Follow a flying shuttle or a blacksmith’s hammer with the switch. Try the wax seal press, seven lanterns on offset cranks and [controls for search, dates, playback and live readings](docs/reference.md#instruments-and-pickers). Drive a scissor lift with a slider or advance a six-slot Geneva wheel a single step. The same controls work offline.
+Follow a flying shuttle or a blacksmith’s hammer with the switch. Try the wax seal press, seven lanterns on offset cranks and [controls for search, dates, playback and live readings](docs/reference.md#instruments-and-pickers). Drive a scissor lift with a slider or advance a six-slot Geneva wheel a single step. The same controls work offline.
 
 ## A collection of mechanical tales
 
 [![A tanuki on a tightrope, Pegasus opening a spring, a tree bursting into bloom and the bridge of the Star Festival.](docs/legends.gif)](https://keyboq.com/products/karakuri-ui/examples/theatre.html?lang=en&scene=kettle)
 
-Try a [fairy tale](https://keyboq.com/products/karakuri-ui/?lang=en&style=tale) or a [myth](https://keyboq.com/products/karakuri-ui/?lang=en&style=myth). Open **Theatre** to choose the cast, change the finish, slow the action and inspect the mechanism. **Use this switch** takes those settings back to the gallery. [Watch four classic tales](docs/stories.gif) · [View all 24 stories and sources](docs/sources.md)
+Try a [fairy tale](https://keyboq.com/products/karakuri-ui/?lang=en&style=tale) or a [myth](https://keyboq.com/products/karakuri-ui/?lang=en&style=myth). Open **Theatre** to choose the cast, change the finish, slow the action and inspect the mechanism. **Use this switch** takes those settings back to the gallery. [Watch four classic tales](docs/stories.gif) · [View all 28 stories and sources](docs/sources.md)
 
 ## Try it locally
+
+[Releases](https://github.com/keyboq/karakuri-ui-components/releases/latest) include the complete gallery (`Karakuri-UI-0.5.0.html`) and a motion inspector (`Karakuri-Studio-0.5.0.html`). In Studio, step through any of the 60 staged switches, reverse it or slow it down. Run `npm run studio` to build `preview/Karakuri-Studio.html` from source.
 
 For a single portable HTML file, run `node tools/onefile.mjs` in this repository with Node 20 or later. Move `preview/Karakuri-UI.html` anywhere and open it in your browser. The gallery starts on **New**. Choose **All** for every design. The theatre, materials and HTML exporter work offline.
 
@@ -57,7 +71,7 @@ Place [karakuri.js](karakuri.js) and [assets/](assets/) together. Load the scrip
 </script>
 ```
 
-All 120 designs export with a transparent surround by default. Select **With background** to keep the scenery or backing panel. On a switch, the case and track remain visible in both modes. When writing HTML by hand, add `transparent` to `karakuri-stage` or `karakuri-loader` to let your page show through. Omit it to keep the original background. Re-export older self-contained snippets to use these options.
+All 180 designs export with a transparent surround by default. Select **With background** to keep the scenery or backing panel. On a switch, the case and track remain visible in both modes. When writing HTML by hand, add `transparent` to `karakuri-stage` or `karakuri-loader` to let your page show through. Omit it to keep the original background. Re-export older self-contained snippets to use these options.
 
 Omit the stage for a compact switch. Choose `gold`, `silver`, `copper`, `maple` or `walnut`. The optional `duration` sets the full travel time in milliseconds. Motion respects the visitor's reduced-motion setting.
 
@@ -65,19 +79,27 @@ Omit the stage for a compact switch. Choose `gold`, `silver`, `copper`, `maple` 
 
 ## Find the right control
 
-| Interaction | Designs | Elements |
+| Category | Designs | Elements and examples |
 | --- | ---: | --- |
-| Switch a setting | 34 | `karakuri-switch` with an optional `karakuri-stage`, or `karakuri-contact` for a lever, rocker, rotary switch or pull chain |
-| Trigger an action | 4 | `karakuri-button` |
-| Show progress | 6 | `karakuri-loader` |
-| Check an option | 2 | `karakuri-check` |
-| Choose one of three | 2 | `karakuri-choice` |
-| Set a level | 2 | `karakuri-slider` |
-| Adjust a count | 2 | `karakuri-stepper` |
-| Switch panels | 2 | `karakuri-tabs` |
-| Change pages | 2 | `karakuri-pager` |
-| Give a score | 2 | `karakuri-rating` |
-| Reveal details | 2 | `karakuri-disclosure` |
+| [Switches](https://keyboq.com/products/karakuri-ui/?lang=en&kind=switch) | 68 | 64 slide toggles and 4 other switches |
+| [Buttons](https://keyboq.com/products/karakuri-ui/?lang=en&kind=button) | 16 | `karakuri-button` · Treasure Basket · Card Printer |
+| [Loaders](https://keyboq.com/products/karakuri-ui/?lang=en&kind=loader) | 16 | `karakuri-loader` · Fairground Wheel · Paddle Engine |
+| [Checkboxes](https://keyboq.com/products/karakuri-ui/?lang=en&kind=check) | 6 | `karakuri-check` · Twin Catches · Porthole Check |
+| [Radio groups](https://keyboq.com/products/karakuri-ui/?lang=en&kind=choice) | 6 | `karakuri-choice` · Three-Way Pointer · Three Pistons |
+| [Sliders](https://keyboq.com/products/karakuri-ui/?lang=en&kind=slider) | 6 | `karakuri-slider` · Crank and Piston · Telescopic Slide |
+| [Steppers](https://keyboq.com/products/karakuri-ui/?lang=en&kind=stepper) | 6 | `karakuri-stepper` · Pawl and Index Wheel · Stacking Discs |
+| [Meters](https://keyboq.com/products/karakuri-ui/?lang=en&kind=meter) | 5 | `karakuri-meter` · Airship Altimeter · Pulley Gauge |
+| [Counters](https://keyboq.com/products/karakuri-ui/?lang=en&kind=counter) | 5 | `karakuri-counter` · Five Register Dials · Pin Register |
+| [Select menus](https://keyboq.com/products/karakuri-ui/?lang=en&kind=select) | 5 | `karakuri-select` · Rail Junction · Lift Indicator |
+| [Search fields](https://keyboq.com/products/karakuri-ui/?lang=en&kind=search) | 4 | `karakuri-search` · Radar Search · Typewriter Search |
+| [Play / pause](https://keyboq.com/products/karakuri-ui/?lang=en&kind=playback) | 5 | `karakuri-playback` · Flywheel Player · Pendulum Player |
+| [Colour pickers](https://keyboq.com/products/karakuri-ui/?lang=en&kind=color) | 4 | `karakuri-color` · Ink Vial · Kaleidoscope |
+| [Date pickers](https://keyboq.com/products/karakuri-ui/?lang=en&kind=date) | 4 | `karakuri-date` · Weekday Dial · Month Register |
+| [Time pickers](https://keyboq.com/products/karakuri-ui/?lang=en&kind=time) | 4 | `karakuri-time` · Day and Night Dial · Hour and Minute Slides |
+| [Tabs](https://keyboq.com/products/karakuri-ui/?lang=en&kind=tabs) | 4 | `karakuri-tabs` · Gantry Tabs · File Lift Tabs |
+| [Pagination](https://keyboq.com/products/karakuri-ui/?lang=en&kind=pager) | 4 | `karakuri-pager` · Film Gate · Waypoint Dial |
+| [Rating](https://keyboq.com/products/karakuri-ui/?lang=en&kind=rating) | 6 | `karakuri-rating` · Turning Stars · Five Jewels |
+| [Disclosures](https://keyboq.com/products/karakuri-ui/?lang=en&kind=disclosure) | 6 | `karakuri-disclosure` · Folding Fan · Tool Drawer |
 
 ![Twelve compact controls with wood grain, metal plates, levers, dials and gear teeth](docs/controls.webp)
 

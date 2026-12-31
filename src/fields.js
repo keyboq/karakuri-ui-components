@@ -3,7 +3,8 @@
 class KarakuriField extends Instrument {
   design(){
     const kind=this.kind
-    const {art,style,label}=this.ornament()
+    const {art,style,label,update}=registry.ornaments?.[this.scene]?.(this.scene)??this.ornament()
+    this.readout=update??this.update
     const control=kind==='select'?'<select></select>':'<input type="'+kind+'">'
     const css=`
       :host{--size:284px}
@@ -77,7 +78,7 @@ class KarakuriField extends Instrument {
     }
     const n=this.value
     if(!this.reading&&input.value!==String(n))input.value=n
-    this.update(n,this.previous)
+    this.readout(n,this.previous)
     this.previous=n
     if(this.api?.setValidity){
       if(input.validity.valid||this.inactive)this.api.setValidity({})

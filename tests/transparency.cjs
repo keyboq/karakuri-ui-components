@@ -169,7 +169,7 @@ const report=process.env.KARAKURI_TEST_ROOT
    }
    return rows
   })
-  assert.equal(results.length,44)
+  assert.equal(results.length,60)
   assert.deepEqual(unexpected,[])
   if(report)fs.writeFileSync(path.join(report,'scenery-sizes.json'),JSON.stringify(results,null,2))
   console.log('Offline:',results.length,'scenes, both backgrounds, no requests.')

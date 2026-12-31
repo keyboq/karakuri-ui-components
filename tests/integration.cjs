@@ -198,8 +198,8 @@ async function theatre(browser,width){
     assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))
   }
   const menu=page.locator('#repertoire')
-  assert.equal(await menu.locator('option').count(),24)
-  for(const scene of ['turtle','bear','bloom','kettle','race','bremen','bean','frog','cave','bridge','pegasus','loom','bowl','grapes','singer','petal','soldier','icarus','jade','solar']){
+  assert.equal(await menu.locator('option').count(),28)
+  for(const scene of ['turtle','bear','bloom','kettle','race','bremen','bean','frog','cave','bridge','pegasus','loom','bowl','grapes','singer','petal','soldier','icarus','jade','hats','treasure','north','axes','solar']){
     await menu.selectOption(scene)
     await page.locator('karakuri-stage[scene='+scene+'][data-ready]').waitFor()
     assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))
@@ -214,7 +214,7 @@ async function theatre(browser,width){
   await page.locator('karakuri-stage[scene=solar][data-ready]').waitFor()
   assert.equal(await menu.inputValue(),'solar')
   assert.equal(await page.locator('karakuri-stage').evaluate(e=>e.transparent),true)
-  assert.equal(await page.locator('#page').evaluate(p=>p.value),24)
+  assert.equal(await page.locator('#page').evaluate(p=>p.value),28)
   assert.equal(await page.locator('#page').locator('[part=next]').isDisabled(),true)
   assert.equal(await page.locator('#use').getAttribute('href').then(s=>s.includes('duration=600')),true)
   await menu.selectOption('coach')

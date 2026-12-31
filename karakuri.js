@@ -1557,6 +1557,378 @@ function jadeMoon(d,t){
   pin(...p,5);pin(axis,top,5)
 }
 
+/* @part workshop */
+// Moving miniatures. The travelling stage, ornamental mechanisms and switch
+// thumb share one reversible input. Nothing runs on a second timer.
+Object.assign(quarter,{
+  tea:       [teaService, 'bamboo','server teacup bonsai', .28],
+  ink:       [butterflyPress, 'mill','headstock pressbed printcard', .25],
+  coffee:    [morningRoast, 'cuckoo','grinder mug roast', .29],
+  steam:     [riverQueen, 'port','steamer paddlewheel tidal', .29],
+  alpine:    [mountainLift, 'sky','gondola peaks chalet', .28],
+  blimp:     [airMail, 'air','zeppelin mast airprop cloud', .29],
+  cat:       [tangledThread, 'cuckoo','tabby catpaw yarn', .27],
+  ice:       [iceDance, 'turtle','skater flipper icearch', .28],
+  woodpecker:[forestKnock, 'garden','pecker crest trunk', .28],
+  hoist:     [dockCrane, 'port','derrick boom crate', .26],
+  roundabout:[gallop, 'fair','canopy pony kelpie', .27],
+  cinema:    [pictureHouse, 'town','projector spool screen pony', .27],
+  hats:      [winterKindness, 'bamboo','jizo straw merchant snowpine', .29],
+  treasure:  [sparrowGift, 'garden','sparrow sparwing basket lid coins', .29],
+  north:     [northWind, 'air','boreas sunface traveler cape', .27],
+  axes:      [woodcutter, 'turtle','logger spirit goldaxe silveraxe ironaxe tidal', .27]
+})
+
+// An equal-diameter pair can feed another wheel on the same shaft.
+function workshopDrive(d,x,y,u,v,r,a){
+  belt(d,x,y,u,v,r)
+  balance(d,x,y,r,a)
+  balance(d,u,v,r,a)
+}
+function teaService(d,t){
+  const {sprite,bar,pin}=d
+  const a=tau*t, x=208+quartersR*a*.77
+  sprite('bonsai',477,181,126,134,0,.5,1)
+  bar(413,182,520,182,10)
+  quarterRunner(d,a*.77,208)
+  // The cup is seated on the tray. Its base must never separate on reversal.
+  bar(x-31,153,x+37,153,7)
+  sprite('server',x,155,130,150,0,.45,1)
+  sprite('teacup',x+40,75,42,31,0,.5,.97)
+  for(const side of [-1,1])pin(x+side*21,156,5,a)
+}
+
+function butterflyPress(d,t){
+  const {sprite,bar,pin,c,halo}=d
+  const x=quartersX[2],a=tau*(t-.25), throwPin=crank(x,198,15,a)
+  const bottom=sliderHeight(...throwPin,x,119)+15
+  const feed=sweep(t,.54,.96)
+  for(const side of [-1,1]){
+    postAt(d,x+side*78,25)
+    bar(x+side*78,71,x,71,4)
+  }
+  bar(x-78,25,x+78,25,11)
+  bar(x+69,149,504,149,10)
+  postAt(d,494,149)
+  // The sliding print is revealed by the mouth of the press, after contact.
+  c.save()
+  c.beginPath();c.rect(x+60,53,204,100);c.clip()
+  sprite('printcard',x+153*feed,107,124,82)
+  c.restore()
+  sprite('pressbed',x,109,155,86,0,.5,.023)
+  bar(x,22,x,bottom-37,10)
+  sprite('headstock',x,bottom,100,78,0,.5,.98)
+  halo(x,109,63,.44*Math.max(0,(bottom-103)/6))
+  movement(d,a)
+  rod(d,...throwPin,x,bottom-15,6)
+  // A wrist pin drives the head through the lower edge of the guide.
+  pin(...throwPin,5);bearing(d,x,bottom-15,7)
+}
+
+function morningRoast(d,t){
+  const {sprite,bar,pin,c}=d
+  const x=261, y=42, a=t*tau*2
+  postAt(d,x,y)
+  sprite('grinder',x,181,126,156,0,.5,1)
+  // A horizontal handle projects as an ellipse in the elevation view.
+  const hx=x+53*Math.cos(a),hy=y+7*Math.sin(a)
+  bar(x,y,x,28,9)
+  rod(d,x,28,hx,hy-14,5)
+  bar(hx,hy-13,hx,hy-23,10)
+  pin(x,28,4,a)
+  const trayX=397+47*sweep(t,.3,.93)
+  bar(346,171,510,171,10)
+  postAt(d,475,171)
+  bar(trayX-52,163,trayX+54,163,8)
+  sprite('mug',trayX,163,105,93,0,.5,1)
+  // A chute fixed to the mill supports each rolling bean up to the hopper.
+  rod(d,304,58,432,24,7)
+  rod(d,314,56,318,94,6)
+  rod(d,377,39,318,94,4)
+  pin(318,94,5);pin(377,39,4)
+  c.save();c.beginPath();c.rect(302,-4,153,68);c.clip()
+  for(let i=0;i<3;i++){
+    const f=clamp((t-.13*i)*1.56)
+    const pos=380+i*29-(109+i*29)*f
+    sprite('roast',pos,44-(pos-304)*34/128,26,22,(pos-380)/12+i)
+  }
+  c.restore()
+  movement(d,a)
+  workshopDrive(d,quartersX[2],198,x,145,12,a)
+}
+
+function riverQueen(d,t){
+  const {sprite,bar,pin}=d, a=tau*t
+  // A drive shaft emerges through the hull at the paddle hub.
+  const x=quartersX[2],y=128
+  for(let i=0;i<3;i++)sprite('tidal',207+i*131+8*Math.cos(2*a+i*2),185,175,69,0,.5,1)
+  postAt(d,x,y)
+  bar(190,164,484,164,9)
+  sprite('steamer',344,164,272,159,0,.5,1)
+  movement(d,a)
+  belt(d,x,198,x,y,13,3)
+  sprite('paddlewheel',x,y,83,83,a)
+  balance(d,x,198,13,a)
+  pin(x,y,6,a)
+  const [u,v]=crank(x,198,13,a),[w,z]=crank(x,y,13,a)
+  rod(d,u,v,w,z,4)
+  pin(u,v,4);pin(w,z,4)
+}
+
+function mountainLift(d,t){
+  const {sprite,bar,pin}=d
+  const left=quartersX[0],right=quartersX[6],y=31,r=16
+  const a=t*183/r
+  sprite('peaks',332,165,294,178,0,.5,.88)
+  for(const x of [left,right])postAt(d,x,y)
+  sprite('chalet',476,183,122,96,0,.5,1)
+  movement(d,a)
+  workshopDrive(d,left,198,left,y,r,a)
+  belt(d,left,y,right,y,r)
+  balance(d,right,y,r,a)
+  const x=227+r*a
+  sprite('gondola',x,y-r,105,110,0,.5,.083)
+  bar(x-9,y-r,x+9,y-r,5)
+  pin(x,y-r,5)
+}
+
+function airMail(d,t){
+  const {c,sprite,bar,pin}=d, a=t*tau,x=241+quartersR*a
+  const y=102-28*sweep(t,.21,.74), propY=y-19
+  bar(346,190,346,52,4)
+  sprite('cloud',349,47,119,66)
+  sprite('mast',181,182,86,165,0,.5,1)
+  bar(x,164,x,y+19,6);bar(x,162,x,128,12)
+  sprite('zeppelin',x,y,173,121)
+  c.save()
+  c.translate(x-86,propY)
+  c.transform(1,0,.12*Math.sin(5*a),Math.cos(5*a),0,0)
+  sprite('airprop',0,0,16,76)
+  c.restore()
+  pin(x-86,propY,5)
+  quarterRunner(d,a,241)
+}
+
+function tangledThread(d,t){
+  const {sprite,bar,pin}=d
+  const a=t*tau+.7, x=284,y=90
+  const paw=rocker(quartersX[2],198,x,y,a,14,25,-1)
+  const roll=90*sweep(t,.358,.87)
+  bar(194,167,503,167,9)
+  sprite('tabby',x,y,161,157,0,.714,.55)
+  sprite('catpaw',x,y,77,75,paw.tilt-.14,.167,.206)
+  movement(d,a)
+  couple(d,paw,4)
+  // Roll one arc length for each unit of travel along the upper rail.
+  const r=35
+  sprite('yarn',377+roll,163-r,2*r,2*r,roll/r)
+  pin(377+roll,163-r,4,roll/r)
+}
+
+function iceDance(d,t){
+  const {sprite,bar,pin}=d, a=t*tau
+  sprite('icearch',340,182,235,178,0,.5,1)
+  const x=quarterRunner(d,a), y=82
+  const f=rocker(x+3,151,x-8,y,a*2,8,19)
+  bar(x-26,153,x+30,153,6)
+  sprite('skater',x-8,y,84,132,0,.40,.40)
+  sprite('flipper',x-8,y,44,63,.21+f.tilt,.80,.12)
+  balance(d,x+3,151,12,2*a)
+  couple(d,f,3)
+  pin(x-8,y,5)
+}
+
+function forestKnock(d,t){
+  const {sprite,bar,pin}=d, a=t*tau*2-.23
+  const x=296,y=67
+  const head=rocker(quartersX[2],198,x,y,a,12,28,1)
+  postAt(d,217,157)
+  bar(196,162,408,162,12)
+  sprite('trunk',411,182,159,174,0,.50,1)
+  sprite('pecker',x,y,105,123,0,.814,.074)
+  sprite('crest',x,y,107,72,head.tilt+.10,.33,.875)
+  movement(d,a)
+  couple(d,head,4)
+  pin(x,y,5,head.tilt)
+}
+
+function dockCrane(d,t){
+  const {sprite,bar,pin}=d
+  const x=228,y=30, axle=quartersX[6],r=14
+  const a=4.12*t, hook=117-r*a
+  // The hauling drum and both sheaves take up the same length of rope.
+  const left=quartersX[0]
+  bar(left,198,left,y,5)
+  bar(axle+r,y,axle+r,hook,3)
+  rod(d,x,112,351,y+5,6)
+  sprite('derrick',x,y,106,171,0,.5,.066)
+  sprite('boom',x,y,301,71,0,.058,.49)
+  movement(d,-a)
+  bar(left-r,198,left-r,y,3)
+  bar(left,y-r,axle,y-r,3)
+  for(const [u,v] of [[left,198],[left,y],[axle,y]])balance(d,u,v,r,-a)
+  sprite('crate',axle+r,hook,40,78,0,.5,.052)
+  pin(axle+r,hook,3)
+}
+
+function gallop(d,t){
+  const {sprite,bar,pin,halo}=d, a=t*tau*1.75
+  const mounts=[]
+  bar(206,182,474,182,11)
+  for(const x of [220,460]){
+    bar(x,68,x,182,6)
+    for(const y of [71,164])pin(x,y,5)
+  }
+  postAt(d,340,48)
+  for(const i of [2,4]){
+    const x=quartersX[i], p=a+(i===2?0:Math.PI)
+    const from=crank(x,198,14,p), y=sliderHeight(...from,x,54)
+    bar(x,46,x,168,6)
+    bar(x-6,y,x+6,y,8)
+    const horse=i===2
+    sprite(horse?'pony':'kelpie',x,y+3,horse?86:68,horse?74:78,0,.5,.96)
+    mounts.push({x,y,from})
+  }
+  sprite('canopy',340,73,270,88,0,.5,.88)
+  for(let i=-3;i<=3;i++)halo(340+i*30,70,23,.3+.26*Math.cos(a+i))
+  movement(d,a)
+  for(const {x,y,from} of mounts){
+    rod(d,...from,x,y,5)
+    pin(...from,4);bearing(d,x,y,6)
+  }
+}
+
+function pictureHouse(d,t){
+  const {c,sprite,bar,pin,halo}=d,a=tau*t*2
+  const x=quartersX[0],y=43
+  postAt(d,420,123)
+  sprite('screen',434,181,191,176,0,.5,1)
+  // A film strip travels behind the screen aperture. No opaque background
+  // rectangle is needed for a transparent embed.
+  const lit=sweep(t,.21,.54)
+  c.save()
+  c.globalAlpha=lit
+  c.beginPath();c.rect(368,43,132,92);c.clip()
+  for(let i=0;i<2;i++){
+    const cx=307+260*t-i*160
+    sprite('pony',cx,94+7*Math.cos(2*a+i),82,71,.08*Math.sin(2*a+i))
+  }
+  c.restore()
+  halo(431,94,75,.25*lit)
+  c.save()
+  c.globalAlpha=.17*lit
+  c.fillStyle='#ffedaf'
+  c.beginPath();c.moveTo(301,91);c.lineTo(367,47);c.lineTo(367,132);c.lineTo(301,107);c.closePath();c.fill()
+  c.restore()
+  belt(d,x,198,x,y,10)
+  bar(181,176,280,176,10)
+  sprite('projector',237,174,124,124,0,.5,1)
+  belt(d,x,y,x+65,y,16)
+  for(const u of [x,x+65]){
+    sprite('spool',u,y,60,60,a)
+    pin(u,y,5,a)
+  }
+  halo(290,98,30,.68*lit)
+  movement(d,a)
+  balance(d,x,198,10,a)
+}
+
+// Short mechanical retellings. Dwell sections come from the cam position
+// rather than elapsed time so a half-finished performance can run backwards.
+function winterKindness(d,t){
+  const {bar,sprite,pin}=d,a=t*tau*1.5
+  sprite('snowpine',195,181,137,131,0,.5,1)
+  sprite('merchant',232,176,116,142,0,.5,1)
+  bar(285,174,514,174,10)
+  for(let i=0;i<3;i++){
+    const x=322+i*75, down=sweep(t,.24+.19*i,.58+.19*i)
+    const y=28+51*down
+    bar(x,182,x,y,5)
+    bar(x-7,84,x+7,84,7)
+    sprite('jizo',x,171,54,103,0,.5,1)
+    sprite('straw',x,y,72,37,0,.5,.83)
+  }
+  movement(d,a)
+  for(const i of [2,4,6]){
+    const x=quartersX[i], p=a-i*.9
+    const [u,v]=crank(x,198,13,p)
+    rod(d,x,198,u,v,6)
+    pin(u,v,4)
+  }
+}
+
+function sparrowGift(d,t){
+  const {sprite,bar,pin,halo}=d,a=tau*t*2
+  const x=242,y=85
+  const f=rocker(quartersX[0],198,x,y,a,13,25)
+  postAt(d,225,130)
+  bar(184,138,304,138,12)
+  sprite('sparrow',x,y,129,104,0,.36,.434)
+  sprite('sparwing',x,y,83,55,.15+f.tilt,.078,.40)
+  const lift=sweep(t,.24,.84)
+  const gold=sweep(t,.49,.95)
+  bar(339,174,515,174,11)
+  postAt(d,354,93)
+  sprite('lid',354,100,142,59,-.66*lift,.025,.86)
+  pin(354,100,6)
+  halo(422,99,66,.65*gold)
+  sprite('coins',439,132-gold*47,109,67)
+  sprite('basket',422,179,161,93,0,.5,1)
+  movement(d,a)
+  couple(d,f,4)
+  pin(x,y,6)
+}
+
+function northWind(d,t){
+  const {sprite,bar,pin,halo}=d, a=tau*t
+  postAt(d,212,58)
+  sprite('boreas',215,57,113,94,.16*Math.sin(3*a))
+  pin(232,57,5)
+  const sun=106-56*sweep(t,.36,.82)
+  postAt(d,461,sun)
+  halo(461,sun,72,.70*sweep(t,.4,.84))
+  sprite('sunface',461,sun,99,103)
+  const x=213+quartersR*a
+  const open=sweep(t,.54,.94)
+  bar(x,160,x,105,6)
+  sprite('traveler',x,157,75,102,0,.5,1)
+  const px=x-12-49*open,py=85+44*open
+  // The costume is hinged at the clasp. A follower slides the pin down
+  // and folds the mantle away from the traveller.
+  bar(x-12,155,px,py,4)
+  sprite('cape',px,py,72,64,.13*Math.sin(3*a)*(1-open)+.72*open,.68,.15)
+  pin(px,py,4)
+  quarterRunner(d,a,213)
+}
+
+function woodcutter(d,t){
+  const {sprite,bar,pin,halo,c}=d, a=t*tau*1.5
+  const f=sweep(t,.32,.51)+sweep(t,.62,.81)
+  const x=340, y=134
+  sprite('logger',201,180,130,130,0,.5,1)
+  sprite('spirit',483,183,157,153,0,.5,1)
+  postAt(d,x,101)
+  halo(x,92,62,.36)
+  // Three tools on one rotating carrier. The unused blades stay below
+  // the waterline, with a long dwell on the ordinary iron axe.
+  c.save()
+  c.beginPath();c.rect(217,0,246,154);c.clip()
+  const axes=['goldaxe','silveraxe','ironaxe']
+  for(let i=0;i<axes.length;i++){
+    const turn=(i-f)*tau/3
+    const end=crank(x,y,26,turn-Math.PI/2)
+    rod(d,x,y,...end,6)
+    sprite(axes[i],...end,47,91,turn,.78,.95)
+    pin(...end,4)
+  }
+  c.restore()
+  for(let i=0;i<2;i++)sprite('tidal',278+123*i,185,157,56,0,.5,1)
+  movement(d,a)
+  belt(d,quartersX[4],198,x,y,10)
+  balance(d,quartersX[4],198,10,a)
+  balance(d,x,y,10,a)
+}
+
 /* @part switch */
 function switchFiles(type,theme) {
   const rack=type==='rack'
@@ -2303,7 +2675,8 @@ const loaderArt = {
 function loaderFiles(name, theme, transparent = false) {
   const sky = {factory:'factory',spring:'bird',railway:'train',watch:'watch',
     planet:'watch',parade:'bird',postage:'factory',yoke:'train'}[name]
-  const backing=transparent?{}:sky?{sky:'sky-'+sky}:{grain:theme+'-grain'}
+  const stage={ferris:'fair',chimes:'town',regatta:'port',filmstrip:'sky',freight:'train',roastery:'cuckoo'}[name]
+  const backing=transparent?{}:stage?{sky:'backdrop-'+stage}:sky?{sky:'sky-'+sky}:{grain:theme+'-grain'}
   const hardware = ['screw','key','plinth','rim','driver','beam','crane']
   return { ...backing, ...Object.fromEntries(loaderArt[name].map(id =>
     [id, id.startsWith('cog') || (theme!=='gold' && hardware.includes(id)) ? theme+'-'+id : id])) }
@@ -2720,6 +3093,216 @@ function yokeLoader(d,p,done,loop){
 }
 Object.assign(scenes,{planet:orbitLoader,parade:waveLoader,postage:pressLoader,yoke:yokeLoader})
 
+/* @part carnival */
+// Large loading tableaux use the upper 320 pixels. The last 100 pixels
+// stay clear for text and the true progress bar. Angle is always a function
+// of work done, or a whole number of revolutions per indeterminate cycle.
+Object.assign(loaderArt,{
+  ferris:    ['screw','cog12','cog18','mini-gondola'],
+  regatta:   ['screw','cog18','mini-steamer','mini-paddlewheel','mini-tidal'],
+  filmstrip: ['screw','mini-spool','mini-pony','mini-kelpie','mini-tabby','mini-sparrow'],
+  chimes:    ['screw','cog18','mini-bronze','beam'],
+  freight:   ['screw','cog18','mini-crate','beam','mini-derrick'],
+  roastery:  ['screw','cog18','mini-roast','mini-grinder','mini-mug']
+})
+function midwayWheel(d,p,done,loop){
+  const {gear,bar,pin,sprite,c,halo,metal}=d
+  const a=tau*(loop==null?p+.125*done:loop*2)
+  const x=362,y=151,r=119
+  for(const side of [-1,1]){
+    const base=x+side*122
+    rod(d,x,y,base,300,19)
+    bar(base-25,302,base+27,302,13)
+  }
+  const s=1.12,u=181,v=247
+  belt(d,u,v,x,y,23,4)
+  const small=u-(pitchRadius(18)+pitchRadius(12))*s
+  const b=follower(a,18,12,Math.PI)
+  gear(12,small,v,b,s);pin(small,v,8,b)
+  gear(18,u,v,a,s)
+  // The visible belt uses equal sheaves so the arms follow the gear directly.
+  balance(d,u,v,23,a)
+  for(const radius of [r-20,r]){
+    c.beginPath();c.arc(x,y,radius,0,tau)
+    c.strokeStyle=metal(x-r,y-r,x+r,y+r);c.lineWidth=radius===r?9:5;c.stroke()
+  }
+  const chairs=[]
+  for(let i=0;i<8;i++){
+    const b=a+tau*i/8-Math.PI/2,hub=crank(x,y,r,b)
+    rod(d,x,y,...hub,7)
+    bar(...hub,...crank(x,y,r-20,b+tau/8),4)
+    chairs.push(hub)
+  }
+  balance(d,x,y,23,a)
+  for(const [i,[cx,cy]] of chairs.entries()){
+    // A free hanger stays vertical regardless of the carrier angle.
+    sprite('mini-gondola',cx,cy,51,53,0,.5,.08)
+    pin(cx,cy,5,a)
+    if(loop!=null||p*8>=i+1)halo(cx,cy+26,34,.43)
+  }
+}
+
+function wheelBoat(d,p,done,loop){
+  const {sprite,gear,pin,bar,halo}=d
+  const a=tau*(loop==null?2*p+.5*done:2*loop)
+  const x=298,y=177,v=267
+  for(let i=0;i<4;i++){
+    const phase=a+i*1.8
+    sprite('mini-tidal',133+151*i+17*Math.cos(phase),218+6*Math.sin(phase),187,75)
+  }
+  bar(153,221,546,221,15)
+  for(const u of [166,523])bar(u,220,u,294,16)
+  bar(136,297,552,297,14)
+  sprite('mini-steamer',360,210,355,208,0,.5,1)
+  sprite('mini-paddlewheel',x,y,115,115,a)
+  gear(18,x,v,a,.95)
+  const next=x+pitchRadius(18)*1.9,turn=follower(a,18,18)
+  gear(18,next,v,turn,.95)
+  for(const [h,r] of [[y,11],[v,8]])pin(x,h,r,a)
+  pin(next,v,8,turn)
+  const from=crank(x,v,27,a),to=crank(x,y,27,a)
+  rod(d,...from,...to,9)
+  pin(...from,6,a);pin(...to,6,a)
+  for(let i=0;i<5;i++){
+    const f=.5+.5*Math.sin(2*a-i)
+    if(loop!=null||p*5>=i+1)halo(212+i*63,138,41,.28+.22*f)
+  }
+}
+
+function stripTransport(d,p,done,loop){
+  const {c,sprite,bar,pin,metal,halo}=d
+  // Four frames travel exactly one roll circumference per lap.
+  const pitch=115,r=pitch*4/tau
+  const phase=loop==null?p*4:loop*4
+  const a=tau*phase/4
+  const film=['mini-pony','mini-kelpie','mini-tabby','mini-sparrow']
+  const bannerY=223
+  for(const u of [185,535]){
+    bar(u,86,u,297,11)
+    bar(u-46,297,u+46,297,11)
+  }
+  for(const y of [86-r,86+r])bar(185,y,535,y,5)
+  for(const u of [185,535]){
+    sprite('mini-spool',u,86,150,150,a)
+    pin(u,86,11,a)
+  }
+  c.save()
+  c.beginPath();c.rect(150,153,420,140);c.clip()
+  c.fillStyle='#25170f';c.fillRect(150,153,420,140)
+  const offset=phase%1
+  for(let j=-3;j<=3;j++){
+    const x=360+(j-offset)*pitch
+    const key=film[(j+Math.floor(phase)+4)%4]
+    c.fillStyle=metal(x,175,x+50,272,['#e3c997','#ffedcd','#ddbc8c'])
+    c.beginPath();c.roundRect(x-53,174,106,98,7);c.fill()
+    const w=key==='mini-kelpie'?70:87
+    sprite(key,x,bannerY,w,key==='mini-sparrow'?70:82)
+    for(const y of [159,279])for(let n=0;n<5;n++){
+      c.fillStyle='#d5b170';c.fillRect(x-pitch/2+n*pitch/5,y,11,7)
+    }
+  }
+  c.restore()
+  for(const x of [150,570])bar(x,157,x,293,14)
+  for(const y of [156,292])bar(149,y,571,y,7)
+  for(const x of [304,416])bar(x,171,x,275,5)
+  halo(360,bannerY,79,.25+.35*done)
+}
+
+function bellWorks(d,p,done,loop){
+  const {sprite,bar,gear,pin,halo}=d
+  const scale=1.05,y=252,a=tau*(loop==null?p*2+done*.25:2*loop)
+  const xs=trainCentres([18,18,18,18,18],360-4*pitchRadius(18)*scale,scale)
+  const angles=trainAngles([18,18,18,18,18],a)
+  sprite('beam',360,38,611,78)
+  for(const x of [96,624]){
+    bar(x,43,x,294,18)
+    bar(x-23,300,x+23,300,16)
+    pin(x,44,12)
+  }
+  for(const [i,x] of xs.entries()){
+    bar(x,252,x,303,15)
+    gear(18,x,y,angles[i],scale)
+    pin(x,y,9,angles[i])
+    if(i%2)continue
+    const phase=a-i*tau/6
+    const f=rocker(x,y,x,58,phase,19,47,1)
+    const end=crank(x,58,113,Math.PI/2+.41*Math.sin(phase-.75))
+    bar(x,58,...end,7);bearing(d,...end,12)
+    sprite('mini-bronze',x,58,119,121,f.tilt,.5,.105)
+    couple(d,f,6)
+    halo(...end,63,.34*Math.abs(f.tilt))
+  }
+  bar(xs[0]-32,304,xs[4]+32,304,11)
+}
+
+function ropeLift(d,p,done,loop){
+  const {sprite,bar,gear,pin}=d
+  const travel=loop==null?p:(1-Math.cos(tau*loop))/2
+  const rise=115*travel,r=25
+  const a=-rise/r
+  const x=320,b=498,y=79
+  sprite('mini-derrick',x,305,167,265,0,.5,1)
+  sprite('beam',379,40,435,53)
+  for(const u of [x,b])bar(u,40,u,y,13)
+  // A single rope links the winding drum, the two pulleys and the load.
+  const drumY=248
+  bar(x-r,drumY,x-r,y,5)
+  bar(x,y-r,b,y-r,5)
+  bar(b+r,y,b+r,211-rise,5)
+  for(const u of [x,b])balance(d,u,y,r,a)
+  sprite('mini-crate',b+r,211-rise,50,97,0,.5,.053)
+  pin(b+r,211-rise,6)
+  const step=pitchRadius(18)*2*1.09
+  bar(x-step,drumY,x,drumY,13)
+  const driven=follower(a,18,18,Math.PI)
+  gear(18,x-step,drumY,driven,1.09)
+  pin(x-step,drumY,9,driven)
+  gear(18,x,drumY,a,1.09)
+  balance(d,x,drumY,r,a)
+  bar(151,309,568,309,12)
+}
+
+function roastLine(d,p,done,loop){
+  const {c,gear,sprite,bar,pin,halo}=d
+  const phase=loop==null?4*p:loop*4
+  const x=362,y=96,step=78,r=step*2/tau
+  const a=-phase*step/r
+  bar(162,303,611,303,15)
+  for(const u of [x,590]){
+    bar(u,y,u,298,14)
+    bar(u-18,298,u+18,298,12)
+  }
+  belt(d,x,y,590,y,r,6)
+  for(const u of [x,590])balance(d,u,y,r,a)
+  // The beans sit on the upper flight. One leaves behind the hopper's
+  // rim for each pitch of belt travel and another enters at the right.
+  c.save();c.beginPath();c.rect(304,7,306,127);c.clip()
+  for(let i=-1;i<=4;i++){
+    const pos=x+(i-phase%1)*step
+    const fall=Math.max(0,x-pos)
+    sprite('mini-roast',pos,48+fall*fall*.02,49,42,-fall/17)
+  }
+  c.restore()
+  sprite('mini-grinder',252,307,185,229,0,.5,1)
+  const hx=252+73*Math.cos(a)
+  bar(252,83,252,63,10)
+  rod(d,252,63,hx,63+8*Math.sin(a),7)
+  bar(hx,63+8*Math.sin(a),hx,39+8*Math.sin(a),13)
+  pin(252,63,7,a)
+  const v=208
+  belt(d,x,y,x,v,r,4)
+  gear(18,x,v,a,1.02)
+  balance(d,x,v,r,a)
+  const tray=514+27*done
+  sprite('mini-mug',tray,294,127,110,0,.5,1)
+  halo(tray-12,194,58,done*.5)
+}
+
+Object.assign(scenes,{
+  ferris:midwayWheel,regatta:wheelBoat,filmstrip:stripTransport,
+  chimes:bellWorks,freight:ropeLift,roastery:roastLine
+})
+
 /* @part progress */
 class KarakuriLoader extends HTMLElement {
   static observedAttributes = ['scene','theme','transparent','label','value','max','paused','complete-label']
@@ -2987,6 +3570,78 @@ function lightLantern(d,t){
   d.pin(114,22,6)
 }
 
+// The rest pose at each end is identical. The visible artwork stays to
+// the left of the button label, even while the mechanism is in flight.
+Object.assign(actions,{
+  gift:     ['Open',920,['lid','basket','coins'],openPannier],
+  imprint:  ['Print',890,['headstock','printcard'],printButterfly],
+  pounce:   ['Like',740,['catpaw','yarn'],playCatch],
+  sunrise:  ['Wake up',860,['sunface','cloud'],dayBreak],
+  screening:['Preview',860,['spool'],threadFilm],
+  liftbox:  ['Upload',950,['crate'],liftParcel]
+})
+function openPannier(d,t){
+  const lift=sweep(t,.03,.36)*(1-sweep(t,.65,1))
+  const spill=sweep(t,.23,.50)*(1-sweep(t,.55,.87))
+  d.sprite('lid',74,66,82,33,-.58*lift,.03,.83)
+  d.sprite('coins',118,86-spill*32,66,41)
+  d.sprite('basket',114,90,96,55)
+  d.pin(74,66,4)
+  d.halo(117,61,47,.56*spill)
+}
+function printButterfly(d,t){
+  const {c,sprite,bar,pin}=d
+  const p=sweep(t,.01,.26)*(1-sweep(t,.34,.61))
+  const slide=sweep(t,.29,.69)*(1-sweep(t,.77,1))
+  for(const x of [66,161]){
+    bar(x,27,x,110,7)
+    pin(x,28,5)
+  }
+  bar(66,28,161,28,8)
+  bar(64,102,165,102,10)
+  sprite('headstock',114,82+p*17,75,58,0,.5,1)
+  c.save()
+  c.beginPath();c.rect(70,46,87,57);c.clip()
+  sprite('printcard',114,131-57*slide,82,54)
+  c.restore()
+}
+function playCatch(d,t){
+  const {sprite,bar,pin}=d
+  const a=sweep(t,0,.28)*(1-sweep(t,.31,.69))
+  const s=sweep(t,.23,.55)*(1-sweep(t,.65,1))
+  bar(78,109,170,109,6)
+  sprite('catpaw',71,38,69,66,-.48*a,.16,.20)
+  pin(71,38,5)
+  sprite('yarn',132+20*s,82,48,48,20*s/24)
+}
+function dayBreak(d,t){
+  const f=sweep(t,0,.46)*(1-sweep(t,.61,1))
+  d.bar(114,99,114,38,6)
+  d.sprite('sunface',114,68-13*f,72,74,.16*Math.sin(tau*t))
+  d.halo(114,63,54,.57*f)
+  for(const k of [-1,1])d.sprite('cloud',114+k*(18+16*f),83+12*f,65,36)
+  d.bar(71,108,156,108,7)
+  d.pin(114,108,5)
+}
+function threadFilm(d,t){
+  const {sprite,bar,pin}=d, a=ease(t)*tau*2
+  for(const y of [44,96])bar(83,y,145,y,4)
+  for(const x of [83,145]){
+    sprite('spool',x,70,60,60,a)
+    pin(x,70,5,a)
+  }
+}
+function liftParcel(d,t){
+  const {sprite,bar,pin,dot,metal}=d
+  const f=sweep(t,0,.45)*(1-sweep(t,.60,1))
+  bar(75,28,145,28,9)
+  dot(114,31,13,metal(102,20,128,42))
+  bar(114,31,...crank(114,31,10,-18*f/13),4)
+  bar(127,31,127,59-18*f,4)
+  pin(114,31,5,-18*f/13)
+  sprite('crate',127,59-18*f,35,56,0,.5,.05)
+}
+
 /* @part button */
 // Momentary actions. The host application owns the actual action and its result.
 function buttonFiles(scene, theme) {
@@ -3172,25 +3827,32 @@ define('karakuri-button',KarakuriButton)
 // descendants and native focus behavior, including form reset and field values.
 const instrumentScenes = {
   contact: ['lever','rocker','rotary','pull'],
-  check: ['bolt','flag','shutters','semaphore'],
-  choice: ['bank','selector','signalbox','belt'],
-  slider: ['fader','dial','aperture','jack'],
-  stepper: ['drum','vernier','maltese','abacus'],
-  disclosure: ['lock','hinge','scrollwork','doors'],
-  tabs: ['rail','keybank'],
-  pager: ['roller','folio'],
-  rating: ['wheels','gems','filament','rosette'],
-  meter: ['boiler','fulcrum','column'],
-  counter: ['miles','flaps','punch'],
-  select: ['telegraph','shuttle','sign'],
-  search: ['keys','loupe'],
-  playback: ['reels','record','cylinder'],
-  color: ['prism','bulb'],
-  date: ['calendar','stampdate'],
-  time: ['regulator','fliptime']
+  check: ['bolt','flag','shutters','semaphore','clasp','porthole'],
+  choice: ['bank','selector','signalbox','belt','compass','pistons'],
+  slider: ['fader','dial','aperture','jack','crank','telescope'],
+  stepper: ['drum','vernier','maltese','abacus','ratchet','stack'],
+  disclosure: ['lock','hinge','scrollwork','doors','fan','drawer'],
+  tabs: ['rail','keybank','gantry','folders'],
+  pager: ['roller','folio','splice','waypoint'],
+  rating: ['wheels','gems','filament','rosette','stars','pearls'],
+  meter: ['boiler','fulcrum','column','altitude','pulley'],
+  counter: ['miles','flaps','punch','needles','studs'],
+  select: ['telegraph','shuttle','sign','junction','liftgate'],
+  search: ['keys','loupe','radar','typebar'],
+  playback: ['reels','record','cylinder','flywheel','metronome'],
+  color: ['prism','bulb','vial','kaleido'],
+  date: ['calendar','stampdate','weekday','months'],
+  time: ['regulator','fliptime','dayarc','timebars']
 }
 function controlFiles(kind, scene, theme) {
   const names = {
+    clasp:[],porthole:[],compass:['knob'],pistons:[],stars:[],
+    pearls:['ruby'],fan:[],drawer:[],crank:[],telescope:[],
+    ratchet:[],stack:[],altitude:['mini-zeppelin'],pulley:[],needles:[],
+    studs:[],gantry:[],folders:[],splice:[],waypoint:[],
+    flywheel:['cog18'],metronome:[],junction:[],liftgate:[],radar:[],
+    typebar:[],vial:[],kaleido:[],weekday:[],months:[],
+    dayarc:[],timebars:[],
     lever:['ruby','emerald'],rocker:['ruby','emerald'],rotary:['knob'],pull:['emerald'],
     bolt:[],flag:[],bank:[],selector:['knob'],fader:[],dial:['knob'],
     aperture:[],jack:[],maltese:[],abacus:[],shutters:[],semaphore:[],signalbox:['emerald'],belt:[],
@@ -3203,9 +3865,9 @@ function controlFiles(kind, scene, theme) {
   }
   const files = {screw:theme==='gold'?'screw':theme+'-screw'}
   const id=instrumentScenes[kind].includes(scene)?scene:instrumentScenes[kind][0]
-  for(const n of names[id])files[n]=n
+  for(const n of names[id])files[n]=n.startsWith('cog')?theme+'-'+n:n
   files.grain=theme+'-grain'
-  if(['pull','flag','fader','vernier','lock','rail','roller','wheels','shuttle','miles','cylinder','stampdate'].includes(id))files.pinion=theme+'-cog12'
+  if(['crank','ratchet','gantry','flywheel','months','pull','flag','fader','vernier','lock','rail','roller','wheels','shuttle','miles','cylinder','stampdate'].includes(id))files.pinion=theme+'-cog12'
   return files
 }
 const hardwareCSS=`
@@ -3350,6 +4012,476 @@ class Instrument extends HTMLElement {
     if(this.container)this.sync()
   }
 }
+
+/* @part fasteners */
+// Small mechanical controls share their native keyboard and form semantics
+// with the original faces. Decorative parts never intercept the pointer.
+function catchPlate(scene){
+  const lid=scene==='porthole'
+  return {label:'Select',view:`<label class="target"><input type="checkbox" class="under">
+    <span class="face" aria-hidden="true"><i class="well">
+      ${lid?'<b class="cover metal"><i class="pin"></i></b>':'<b class="claw metal"></b><b class="claw metal"></b>'}
+      <b class="tick"></b></i></span><span data-label></span></label>`,css:`
+    .target{display:flex;align-items:center;gap:12px;min-height:58px;position:relative;border-radius:14px;text-align:start}
+    [data-label]{min-width:0;overflow-wrap:anywhere}
+    .face{padding:6px;border-radius:14px;flex:none}
+    .well{position:relative;display:block;width:49px;height:44px;overflow:hidden;border-radius:10px}
+    .tick{position:absolute;top:12px;left:14px;width:21px;height:12px;border:solid #fff8dc;border-width:0 0 5px 5px;
+      transition:opacity .18s,transform .28s;opacity:0;transform:rotate(-45deg) scale(.4);filter:drop-shadow(0 1px 1px #1f1005)}
+    .active .tick{opacity:1;transform:rotate(-45deg) scale(1)}
+    .active .well{background:#126552}
+    .porthole :is(.face,.well,.cover){border-radius:50%}.porthole .well{width:44px}.porthole .tick{left:11px}
+    .cover{position:absolute;inset:4px;box-shadow:0 2px 4px #070401, inset 0 0 0 2px #fffc;transition:transform .37s;transform-origin:5px 50%}
+    .cover:before{content:"";position:absolute;inset:6px;box-shadow:0 -1px #fff7,inset 0 1px 2px #381900c7;border-radius:50%}
+    .pin{position:absolute;top:13px;left:0}
+    .active .cover{transform:rotate(-145deg)}
+    .claw{position:absolute;top:4px;left:0;border-radius:3px;height:36px;width:12px;transition:transform .32s;transform:translateX(-8px)}
+    .claw:before,.claw:after{position:absolute;content:"";left:100%;width:15px;height:6px;background:var(--finish)}
+    .claw:before{top:0}.claw:after{bottom:0}
+    .claw:nth-child(2){right:0;left:auto;transform:rotate(180deg) translateX(-8px)}
+    .claw:nth-child(2):before,.claw:nth-child(2):after{width:10px}
+    .active .claw:first-child{transform:translateX(0)}.active .claw:nth-child(2){transform:rotate(180deg)}
+    @media(forced-colors:active){.face{forced-color-adjust:none}.active [data-label]{text-decoration:underline}}
+  `}
+}
+function shiftPlate(scene){
+  const dial=scene==='compass'
+  const art=dial?'<div class="well dialbox" aria-hidden="true"><div class="arc"></div><i class="pointer"><b class="knob"></b></i></div>':''
+  const keys=Array.from({length:3},()=>`<label class="target"><input type="radio" class="under" name="shift">
+    <span class="cut"></span>${dial?'':'<i class="well tube" aria-hidden="true"><b class="ram metal"></b></i>'}</label>`).join('')
+  return {label:'Mode',view:`<div role="radiogroup" class="face">${art}<div class="well bank">${keys}</div></div>`,css:`
+    :host{--size:282px}.face{padding:8px;border-radius:18px}
+    .bank{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-radius:11px}
+    .target{min-height:46px;position:relative;border-radius:10px;display:flex;align-items:center;flex-direction:column;justify-content:center;
+      gap:6px;padding:5px 2px;text-align:center;transition:background-color .2s}
+    .cut{max-width:100%;font-size:14px;line-height:1.7}
+    .target:has(:checked){color:#fffeda;background:#185d54;box-shadow:inset 0 2px 4px #0008}
+    .target:has(:checked) .cut{text-decoration:underline;text-underline-offset:4px}
+    .dialbox{margin-bottom:6px;border-radius:11px;position:relative;height:76px;overflow:hidden}
+    .arc{position:absolute;top:9px;width:120px;height:120px;left:50%;margin-left:-60px;border-radius:50%;
+      background:repeating-conic-gradient(from -56deg,#ffeeca 0deg 1.5deg,transparent 1.6deg 11deg);
+      mask:radial-gradient(transparent 62%,#000 63%)}
+    .pointer{display:block;position:absolute;bottom:7px;left:50%;height:50px;width:4px;margin-left:-2px;background:#f89d55;
+      transform-origin:center bottom;transform:rotate(var(--angle));border-radius:4px;transition:transform .38s cubic-bezier(.23,.8,.38,1)}
+    .knob{width:35px;height:35px;inset:auto auto -17px -16px}
+    .tube{position:relative;display:block;order:-1;width:32px;height:39px;border-radius:6px;overflow:hidden;background:linear-gradient(90deg,#090503,#4b4138,#090503)}
+    .ram{position:absolute;left:10px;top:8px;bottom:-4px;width:12px;transition:transform .29s cubic-bezier(.3,.75,.24,1)}
+    .ram:before{content:"";position:absolute;height:12px;width:28px;left:-8px;top:-5px;background:var(--finish);border-radius:5px;box-shadow:0 2px 2px #150906,inset 0 1px 1px white}
+    .target:has(:checked) .ram{transform:translateY(20px)}
+    @media(forced-colors:active){.dialbox,.tube{forced-color-adjust:none}.target:has(:checked){outline:2px solid Highlight}}
+  `}
+}
+
+function scorePlate(scene){
+  const jewel=scene==='pearls'
+  const cells=Array.from({length:5},(_,i)=>`<label class="target">
+    <input class="under" type="radio" name="score" value="${i+1}">
+    <i aria-hidden="true" class="stand"><b></b></i></label>`).join('')
+  return {label:'Rating',view:`<div class="face"><div class="well" role="radiogroup">${cells}</div></div>
+    <span class="read"><span data-label></span><output aria-hidden="true"></output></span>`,css:`
+    :host{--size:288px}.face{padding:8px;border-radius:17px}
+    .well{border-radius:10px;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));padding:4px 0}
+    .target{display:grid;place-items:center;position:relative;min-height:51px;min-width:0;border-radius:6px}
+    .stand{position:relative;display:grid;place-items:center;width:min(40px,90%);perspective:85px}
+    .stand:before{content:"";background:var(--finish);position:absolute;border-radius:3px;box-shadow:0 2px 1px #10080090}
+    .stand b{display:block;position:relative;transition:transform .44s ease,filter .35s ease;filter:saturate(0) brightness(.53)}
+    .lit b{filter:none}
+    ${jewel?`.stand{height:53px}.stand:before{width:5px;top:1px;bottom:1px}
+    .stand b{width:min(26px,100%);aspect-ratio:1;background:var(--ruby) center/contain no-repeat;transform:translateY(12px) rotate(135deg)}
+    .lit b{transform:translateY(-12px) rotate(0deg)}`:`
+    .stand:before{width:100%;height:4px}.stand b{width:97%;aspect-ratio:1;background:linear-gradient(135deg,#efaa28,#fff1a0 45%,#b95b0c 70%,#ffdd63);
+      clip-path:polygon(50% 0,65% 33%,100% 37%,74% 62%,82% 98%,50% 80%,18% 98%,26% 62%,0 37%,35% 33%)}
+    .lit b{transform:rotateY(180deg)}`}
+    .read{display:flex;justify-content:space-between;align-items:center;gap:9px;padding:10px 3px 0}
+    [data-label]{min-width:0;overflow-wrap:anywhere}output{white-space:nowrap;font-variant-numeric:tabular-nums}
+    @media(forced-colors:active){.stand{forced-color-adjust:none}.lit{outline:2px solid Highlight}}
+  `}
+}
+function hingedPanel(scene){
+  const fan=scene==='fan'
+  const icon=fan?'<i class="leaf metal"></i>'.repeat(7)+'<b class="pin"></b>':
+    '<i class="box metal"><b class="pull"></b></i><i class="box metal"><b class="pull"></b></i>'
+  return {label:'Details',view:`<div class="face">
+    <button type="button" aria-controls="panel" class="well" part="control">
+      <span class="device" aria-hidden="true">${icon}</span><span data-label></span><i class="more" aria-hidden="true"></i>
+    </button><div id="panel" hidden part="panel"><slot></slot></div></div>`,css:`
+    :host{--size:315px}.face{padding:7px;border-radius:16px}
+    button{display:flex;gap:14px;align-items:center;text-align:left;width:100%;padding:10px 15px;min-height:56px;border-radius:11px}
+    [data-label]{flex:1;min-width:0;overflow-wrap:anywhere}.device{position:relative;flex:none;width:49px;height:36px}
+    .more{width:15px;height:2px;border-radius:2px;background:currentColor;flex:none}
+    .more:after{content:"";display:block;width:100%;height:100%;background:currentColor;transform:rotate(90deg);transition:transform .25s}
+    [aria-expanded=true] .more:after{transform:none}
+    .leaf{height:29px;width:8px;position:absolute;left:20px;bottom:4px;border-radius:3px 3px 6px 6px;transform-origin:50% 90%;
+      transform:rotate(calc(var(--leaf) * 3deg));transition:transform .41s cubic-bezier(.2,.75,.22,1)}
+    .leaf:before{content:"";background:#7a231d;position:absolute;inset:5px 0 19px}
+    ${Array.from({length:7},(_,i)=>`.leaf:nth-child(${i+1}){--leaf:${i-3}}`).join('')}
+    [aria-expanded=true] .leaf{transform:rotate(calc(var(--leaf) * 16deg))}
+    .device .pin{position:absolute;left:19px;bottom:1px}
+    .drawer .device{width:40px;border-radius:4px;box-shadow:inset 0 0 0 2px #aa8b58;background:#160f0b;perspective:90px}
+    .box{position:absolute;inset:3px 3px auto;height:14px;display:grid;place-items:center;border-radius:2px;transition:transform .31s}
+    .box+.box{top:19px}.pull{width:15px;height:4px;border-radius:4px;background:linear-gradient(#42240c,#fceed0,#493223);box-shadow:0 1px 2px #150900}
+    [aria-expanded=true] .box+.box{transform:translateZ(13px) translateY(2px) rotateX(-9deg)}
+    #panel{margin-top:7px;border-radius:9px;background:#fff9ed;color:#30241a;padding:16px;text-align:left;
+      font:400 14px/1.75 system-ui,sans-serif;overflow-wrap:anywhere}
+    @media(forced-colors:active){.device{forced-color-adjust:none}}
+  `}
+}
+Object.assign(registry.faces??={},{
+  clasp:catchPlate,porthole:catchPlate,compass:shiftPlate,pistons:shiftPlate,
+  stars:scorePlate,pearls:scorePlate,fan:hingedPanel,drawer:hingedPanel
+})
+
+/* @part gauges */
+// The piston pin travels on a fixed circle. Solve the crosshead position
+// analytically so its connecting rod has the same length across the stroke.
+function pistonPosition(p){
+  const a=Math.PI*(1+p)
+  const [x,y]=crank(51,49,25,a)
+  const u=x+Math.sqrt(89**2-(49-y)**2)
+  return {x,y,u,a,tilt:Math.atan2(49-y,u-x)}
+}
+function travelFace(scene){
+  const pump=scene==='crank'
+  const drawing=pump?`<div class="bore"><i class="piston metal"><b class="pin"></b></i></div>
+    <i class="wheel"><i class="axle"></i><i class="pin"></i></i>
+    <i class="rod metal"><b class="pin"></b><b class="pin"></b></i>`:`
+    <i class="extension small metal"><b class="glass"></b></i>
+    <i class="extension middle metal"></i><i class="extension outer metal"></i>
+    <i class="eyepiece"></i><i class="collar metal"><b class="pin"></b></i>`
+  return {label:pump?'Travel':'Length',view:`<div class="case face">
+    <div class="well box" aria-hidden="true"><div class="mechanism">${drawing}</div></div>
+    <label class="target well"><b class="rule" aria-hidden="true"><i class="thumb metal"><b class="pin"></b></i></b>
+      <input class="under" type="range"></label>
+    </div><div class="read"><span data-label></span><output aria-hidden="true"></output></div>`,css:`
+    :host{--size:266px}.case{padding:9px;border-radius:19px}.box{display:grid;place-items:center;overflow:hidden;border-radius:12px;
+      background:radial-gradient(ellipse at 37% 20%,#3a4244,#11171d)}
+    .mechanism{position:relative;width:min(216px,100%);aspect-ratio:216/98;container-type:inline-size}
+    .target{display:block;height:44px;position:relative;border-radius:24px;margin-top:7px}
+    .rule{position:absolute;top:21px;left:20px;right:20px;height:4px;background:linear-gradient(to right,var(--light) var(--at),#090807 var(--at));border-radius:4px}
+    .rule:before{content:"";position:absolute;bottom:9px;left:0;width:100%;height:4px;background:repeating-linear-gradient(90deg,#fff9 0 1px,transparent 1px 5%)}
+    .thumb{position:absolute;top:2px;left:var(--at);width:30px;height:30px;border-radius:50%;transform:translate(-50%,-50%);
+      border:1px solid #fffb;display:grid;place-items:center}
+    .under{inset-inline:12px;width:calc(100% - 24px);cursor:ew-resize;touch-action:pan-y}
+    .read{display:flex;justify-content:space-between;gap:10px;padding:10px 4px 0}
+    .read>*{min-width:0;overflow-wrap:anywhere}output{font-variant-numeric:tabular-nums}
+    .wheel{position:absolute;display:grid;place-items:center;left:23.611%;top:50%;width:70%;aspect-ratio:1;
+      transform:translate(-50%,-50%) rotate(var(--phase))}
+    .bore{position:absolute;width:43%;height:46%;left:47%;top:27%;background:#110c08a6;
+      border-block:6px solid #aa926c;box-shadow:0 1px #fff9,inset 0 2px 4px #0006}
+    .piston{height:33%;position:absolute;top:33.5%;width:17%;left:var(--end);display:grid;place-items:center;
+      border-radius:3px;transform:translateX(-50%);outline:1px solid #331e0a}
+    .piston:after{content:"";position:absolute;left:64%;width:90%;top:-78%;bottom:-78%;background:var(--finish);
+      box-shadow:0 0 0 1px #0009;border-radius:2px}
+    .rod{position:absolute;height:9%;width:41.2037%;left:var(--x);top:var(--y);transform-origin:0 50%;transform:translateY(-50%) rotate(var(--tilt))}
+    .rod .pin{position:absolute;top:50%;width:6cqw;height:6cqw;transform:translate(-50%,-50%);border-radius:50%;box-shadow:0 0 0 1px var(--edge)}
+    .rod .pin:last-child{left:100%}.rod .pin:first-child{left:0}
+    .extension,.eyepiece,.collar{position:absolute;top:50%;border-radius:4px;transform:translateY(-50%);box-shadow:0 2px 3px #090807}
+    .extension:before,.collar:before{content:"";position:absolute;inset:0;border-radius:inherit;
+      background:linear-gradient(#140c0770,#fff6 19%,transparent 40%,#11080387 84%,#fffa)}
+    .extension:after{content:"";position:absolute;inset:0 4px 0 auto;width:3px;border-inline:1px solid #2e11048c}
+    .small{width:26%;height:23%;left:calc(26% + 40% * var(--fraction))}
+    .middle{width:31%;height:30%;left:calc(21% + 20% * min(1,2 * var(--fraction)))}
+    .outer{width:35%;height:39%;left:12%}.eyepiece{width:6%;left:7%;height:27%;background:linear-gradient(#090706,#a89c82,#1d1714)}
+    .collar{width:6%;left:22%;height:52%;display:grid;place-items:center}
+    .glass{position:absolute;right:-5px;height:128%;width:16%;top:-14%;border-radius:40% 90% 90% 40%;
+      background:radial-gradient(ellipse at 65% 27%,#fff,#79dad6 23%,#126172 49%,#131b27 80%);border:2px solid var(--tint)}
+    @media(forced-colors:active){.target,.box{forced-color-adjust:none}}
+  `,draw(host){
+    if(!pump)return
+    const {x,y,u,a,tilt}=pistonPosition(host.fraction)
+    const style=host.container.style
+    style.setProperty('--x',x/216*100+'%')
+    style.setProperty('--y',y/98*100+'%')
+    style.setProperty('--end',(u/216-.47)/.43*100+'%')
+    style.setProperty('--phase',a+'rad')
+    style.setProperty('--tilt',tilt+'rad')
+  }}
+}
+
+function incrementFace(scene){
+  const wheel=scene==='ratchet'
+  const mechanism=wheel?
+    '<i class="ratchet-wheel"><b class="axle"></b><b class="pin"></b></i><i class="dog metal"><b class="pin"></b></i>':
+    '<i class="spindle metal"></i>'+Array.from({length:9},(_,i)=>`<i class="disc metal" style="--step:${i}"></i>`).join('')
+  return {label:'Count',view:`<span data-label></span><div class="face">
+    <div class="diagram well" aria-hidden="true">${mechanism}</div>
+    <div class="controls"><div class="well counter" role="status" aria-atomic="true"><span class="number"></span></div>
+    <button class="well" type="button">−</button><button class="well" type="button">+</button></div></div>`,css:`
+    :host{--size:251px}.face{display:grid;grid-template-columns:43% minmax(0,1fr);gap:8px;border-radius:17px;padding:9px}
+    [data-label]{display:block;margin-bottom:8px;text-align:center;overflow-wrap:anywhere}
+    .diagram{position:relative;overflow:hidden;border-radius:10px}
+    .controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+    button{min-height:44px;border-radius:9px;font-size:24px;line-height:1}
+    button:active:enabled{transform:translateY(2px)}button:disabled{opacity:.55}
+    .counter{grid-column:1/-1;display:grid;place-items:center;overflow:hidden;height:45px;border-radius:9px}
+    .number{font:700 23px/1.2 ui-monospace,monospace;letter-spacing:.04em}
+    .ratchet-wheel{position:absolute;width:116px;height:116px;top:50%;left:50%;
+      display:grid;place-items:center;transform:translate(-50%,-50%) rotate(var(--turn));transition:transform .27s ease-in-out}
+    .dog{position:absolute;width:40px;height:8px;top:9px;left:calc(50% - 34px);transform-origin:4px 50%;
+      border-radius:6px;transform:rotate(10deg)}
+    .dog:after{position:absolute;content:"";inset:7px 0 -5px auto;width:10px;background:var(--finish);clip-path:polygon(0 0,100% 0,90% 100%)}
+    .dog .pin{position:absolute;top:-2px;left:-2px}
+    .spindle{position:absolute;top:8px;bottom:7px;left:50%;width:7px;margin-left:-3.5px;border-radius:6px}
+    .disc{position:absolute;bottom:7px;left:18%;width:64%;height:12px;outline:1px solid #251309cf;
+      border-radius:50%;transition:transform .28s,opacity .2s;transform:translateY(-98px);opacity:0}
+    .disc.seated{opacity:1;transform:translateY(calc(var(--step) * -8px))}
+    .disc:before{content:"";position:absolute;inset:0 0 36%;border-radius:50%;background:#fff2cf36;border-bottom:1px solid #45220a9c}
+    @media(forced-colors:active){.diagram{forced-color-adjust:none}}
+  `,draw(host){
+    if(wheel){
+      if(host.lastTurn!==undefined&&host.lastTurn!==host.value){
+        const pawl=host.$('.dog')
+        pawl.getAnimations?.().forEach(a=>a.cancel())
+        host.animatePart(pawl,[{transform:'rotate(10deg)'},{transform:'rotate(-5deg)'},{transform:'rotate(10deg)'}],
+          {duration:270,easing:'ease-in-out'})
+      }
+      host.lastTurn=host.value
+    }else{
+      const n=Math.floor(Math.abs(host.value))%10
+      host.shadowRoot.querySelectorAll('.disc').forEach((el,i)=>el.classList.toggle('seated',i<n))
+    }
+  }}
+}
+
+function liftMeter(scene){
+  const flying=scene==='altitude'
+  const tool=flying?'<i class="craft"></i><i class="scale"></i>':
+    '<i class="cord"></i><i class="wheel metal"><b class="pin"></b></i><i class="weight metal"></i><i class="weight metal"></i>'
+  return {label:'Level',view:`<div class="well" role="meter"><div class="diagram" aria-hidden="true">${tool}</div>
+    <div class="read"><span class="cut" data-label></span><span class="val cut"></span></div></div>`,css:`
+    :host{--size:231px}.face{padding:9px;border-radius:21px}
+    .well{border-radius:12px;overflow:hidden}.diagram{height:131px;position:relative;margin:auto;width:min(164px,100%)}
+    .read{display:flex;gap:10px;justify-content:space-between;align-items:center;padding:12px;border-top:1px solid #f3c27b50}
+    .val{font:700 17px/1.3 ui-monospace,monospace;font-variant-numeric:tabular-nums;flex:none;max-width:65%}
+    .altitude .well{background:linear-gradient(#111927,#2a5264 78%,#0e2027 78%)}
+    .craft{position:absolute;width:84px;height:59px;top:66px;left:calc(50% - 54px);background:var(--mini-zeppelin) center/contain no-repeat;
+      transform:translateY(calc(-61px * var(--pos)));transition:transform .38s}
+    .scale{position:absolute;top:34px;left:calc(50% + 42px);height:62px;width:15px;border-left:1px solid #f6e7c7;
+      background:repeating-linear-gradient(#e7d9c5 0 1px,transparent 1px 6.1px)}
+    .scale:after{content:"";position:absolute;top:calc(100% - var(--at));left:-9px;width:27px;height:3px;background:#ffb356;border-radius:1px;transition:top .38s}
+    .cord{position:absolute;border:3px solid #ead6ac;border-bottom:0;inset:8px auto auto 50%;
+      transform:translateX(-50%);width:46px;height:25px;border-radius:24px 24px 0 0}
+    .wheel{position:absolute;left:50%;top:31px;display:grid;place-items:center;width:40px;height:40px;border-radius:50%;
+      transform:translate(-50%,-50%) rotate(calc(var(--pos) * 152.78deg));transition:transform .4s}
+    .wheel:before{content:"";position:absolute;inset:4px;border-radius:50%;background:repeating-conic-gradient(#160b0499 0 50deg,transparent 50deg 90deg)}
+    .pin{position:relative}
+    .weight{position:absolute;width:27px;height:21px;left:calc(50% - 35px);top:103px;border-radius:4px;
+      transform:translateY(calc(var(--pos) * -57px));transition:transform .4s}
+    .weight:before{content:"";position:absolute;left:12px;width:3px;height:calc(73px - var(--pos) * 57px);bottom:100%;background:#ead6ac;transition:height .4s}
+    .weight:after{content:"";position:absolute;inset:5px;background:#2e190e77;border-radius:2px}
+    .weight:last-child{left:calc(50% + 8px);top:46px;transform:translateY(calc(var(--pos) * 57px))}
+    .weight:last-child:before{height:calc(16px + var(--pos) * 57px)}
+    @media(forced-colors:active){.diagram{forced-color-adjust:none}}
+  `}
+}
+
+// Read digits from the same normalised value as the accessible output.
+// Fractions and out-of-range values keep the plain numeric fallback.
+function registerFace(scene){
+  const dials=scene==='needles'
+  const banks=Array.from({length:5},()=>dials?
+    '<i class="scale"><b class="pointer"></b></i>':'<i class="pins">'+'<b></b>'.repeat(9)+'</i>').join('')
+  return {label:'Count',view:`<div class="well"><div aria-hidden="true" class="banks">${banks}</div>
+    <output></output><span class="caption cut" data-label></span></div>`,css:`
+    :host{--size:275px}.face{padding:9px;border-radius:17px}
+    .well{border-radius:10px;padding:13px 11px 8px;text-align:center;overflow:hidden}
+    .banks,.wheels{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));align-items:center;gap:5px}
+    .banks{margin-bottom:7px}.caption{font-size:13px;margin-top:7px}
+    .window{display:block;height:33px;overflow:hidden;position:relative;border-radius:4px;box-shadow:inset 0 1px 4px #0008,0 1px #fff3}
+    .number{position:absolute;inset:0;display:grid;place-items:center;font:700 22px/1.1 ui-monospace,monospace;
+      background:linear-gradient(#bbae92,#fff4d9 43%,#e1d3ad 73%,#ac9f84);color:#27170d}
+    .text{font:700 21px/1.45 ui-monospace,monospace;overflow-wrap:anywhere}
+    .scale{display:grid;place-items:center;width:94%;max-width:39px;aspect-ratio:1;border-radius:50%;position:relative;
+      background:#171817;box-shadow:0 0 0 2px var(--tint),0 2px 1px 2px #080604;justify-self:center}
+    .scale:before{content:"";position:absolute;inset:1px;border-radius:50%;background:repeating-conic-gradient(from -3deg,#eee4d0 0deg 6deg,transparent 6deg 36deg);mask:radial-gradient(transparent 47%,black 49%)}
+    .pointer{position:absolute;top:7%;width:2px;height:43%;background:#ff9e63;transform-origin:bottom;
+      transform:rotate(var(--phase));transition:transform .35s}
+    .pointer:before{content:"";display:block;width:6px;height:6px;border-radius:50%;background:var(--light);position:absolute;bottom:-3px;left:-2px}
+    .pins{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px;padding:3px}
+    .pins b{justify-self:center;width:100%;max-width:8px;aspect-ratio:1;border-radius:50%;background:var(--finish);
+      transition:transform .24s,filter .24s;filter:brightness(.33);transform:scale(.73)}
+    .pins .up{filter:brightness(1.27);transform:scale(1);box-shadow:0 1px 2px #0a0400,inset 0 1px #fffa}
+    @media(forced-colors:active){.banks{forced-color-adjust:none}.number{color:CanvasText}}
+  `,draw(host){
+    const active=host.$('output').className==='wheels'
+    host.$('.banks').hidden=!active
+    if(!active)return
+    const digits=String(host.value).padStart(5,'0')
+    for(const [i,bank] of [...host.$('.banks').children].entries()){
+      const digit=Number(digits[i])
+      if(dials){
+        const previous=Number(bank.dataset.angle??digit)
+        const offset=((digit-previous)%10+15)%10-5
+        bank.dataset.angle=previous+offset
+        bank.style.setProperty('--phase',(previous+offset)*36+'deg')
+      }else{
+        [...bank.children].forEach((part,k)=>part.classList.toggle('up',k<digit))
+      }
+    }
+  }}
+}
+Object.assign(registry.faces??={},{
+  crank:travelFace,telescope:travelFace,ratchet:incrementFace,stack:incrementFace,
+  altitude:liftMeter,pulley:liftMeter,needles:registerFace,studs:registerFace
+})
+
+/* @part stationery */
+// Keep platform text, validity, labels, IME handling and picker dialogs.
+// The mechanical readout is decorative and excluded from the accessible name.
+function stationSelector(scene){
+  const junction=scene==='junction'
+  const art='<i class="notch"></i>'+(junction?
+    '<i class="entry"></i><i class="branch"></i><i class="branch upper"></i><i class="branch lower"></i><b class="tongue metal"><i class="pin"></i></b>':
+    '<i class="rails"></i><b class="floor mono"></b>')
+  return {art,label:'Choose',style:`
+    .junction .notch{border-radius:12px}
+    .entry,.branch{position:absolute;top:21px;left:4px;width:14px;height:7px;border-block:2px solid #c5af85}
+    .branch{left:35px;width:9px}.upper{top:9px;left:32px;transform:rotate(-31deg)}.lower{top:33px;left:32px;transform:rotate(31deg)}
+    .tongue{position:absolute;left:13px;top:21px;width:23px;height:7px;border-radius:4px;transform-origin:3px 50%;
+      transform:rotate(var(--route));transition:transform .32s}
+    .tongue .pin{position:absolute;top:-2px;left:-2px}
+    .liftgate .notch{border-radius:9px}
+    .rails{position:absolute;inset:4px 6px;border-inline:3px solid #ac9166;background:repeating-linear-gradient(#d7c9a8aa 0 1px,transparent 1px 5px)}
+    .floor{position:absolute;height:21px;width:27px;top:4px;left:10.5px;display:grid;place-items:center;
+      background:linear-gradient(#fff5d0,#c8a67a);color:#25190c;border-radius:4px;box-shadow:0 2px 3px #100805;
+      transform:translateY(var(--travel));transition:transform .32s;letter-spacing:0}
+  `,update(n){
+    const f=this.choices.length===1 ? .5 : n/(this.choices.length-1)
+    this.container.style.setProperty('--route',((f-.5)*62)+'deg')
+    this.container.style.setProperty('--travel',(19*f)+'px')
+    if(!junction){
+      const plate=this.$('.floor')
+      plate.textContent=String(n+1)
+      plate.style.fontSize=Math.min(14,33/plate.textContent.length)+'px'
+    }
+  }}
+}
+function stationSearch(scene){
+  const radar=scene==='radar'
+  const art=radar?
+    '<i class="notch"></i><i class="grid"></i><i class="scan"></i><i class="blip"></i>':
+    '<i class="notch"></i><i class="paper"></i><i class="roller metal"></i><i class="striker metal"><b class="pin"></b></i>'
+  return {art,label:'Search',style:`
+    .radar :is(.grid,.scan){position:absolute;inset:3px;border-radius:50%}
+    .radar .grid{background:linear-gradient(transparent 49%,#86dcc860 50%,transparent 52%),
+      linear-gradient(90deg,transparent 49%,#86dcc860 50%,transparent 52%),
+      repeating-radial-gradient(#133a32 0 5px,#659487 6px,#11372e 7px 9px)}
+    .scan{background:conic-gradient(from 65deg,transparent 0 270deg,#95fad493 357deg,#ccffdd 358deg)}
+    .blip{position:absolute;left:31px;top:14px;width:4px;height:4px;border-radius:50%;background:#e3ffb8;box-shadow:0 0 6px #98ffc6}
+    .typebar .notch{border-radius:10px}
+    .paper{position:absolute;top:5px;left:11px;right:11px;height:24px;background:#faeac0;overflow:hidden;border-radius:2px}
+    .paper:after{content:"";position:absolute;inset:3px;background:repeating-linear-gradient(#75573a 0 1px,transparent 1px 5px)}
+    .roller{display:block;position:absolute;left:5px;right:5px;height:7px;top:25px;border-radius:4px}
+    .striker{position:absolute;bottom:7px;left:11px;height:4px;width:23px;transform-origin:3px 50%;border-radius:3px}
+    .striker:before{content:"";position:absolute;right:0;top:-2px;width:8px;height:8px;border-radius:2px;background:var(--finish)}
+    .striker .pin{position:absolute;top:-3px;left:-2px}
+  `,update(value,old){
+    if(old===undefined||old===value)return
+    if(radar){
+      this.pulse(this.$('.scan'),[{transform:'rotate(-1turn)'},{transform:'rotate(0)'}],560)
+    }else{
+      this.pulse(this.$('.striker'),[{transform:'none'},{transform:'rotate(-56deg)'},{transform:'none'}],240)
+      this.pulse(this.$('.paper'),[{transform:'translateY(4px)'},{transform:'none'}],260)
+    }
+  }}
+}
+
+function stationPigment(scene){
+  const sample=scene==='vial'
+  const art='<i class="notch"></i>'+(sample?
+    '<b class="flask"><i class="ink"></i></b><i class="neck metal"></i>':
+    '<i class="roundel"><i class="glass"></i></i><i class="pin"></i>')
+  return {art,label:'Pick a colour',style:`
+    input{position:absolute;inset:0;opacity:0;height:100%;z-index:4}
+    .read{display:flex;align-items:center;justify-content:space-between;gap:7px;padding:7px 10px;flex-wrap:wrap}
+    .caption{font-size:13px;padding:0;overflow-wrap:anywhere;white-space:normal}
+    .code{display:inline-flex;align-items:center;gap:7px;color:#fff9ea}
+    .code:before{content:"";display:block;width:16px;height:16px;border-radius:4px;background:var(--ink);border:1px solid #fffa}
+    .vial .notch{border-radius:12px}
+    .flask{position:absolute;top:13px;left:10px;width:28px;height:30px;border-radius:9px 9px 7px 7px;overflow:hidden;
+      background:#c0e3e746;border:1px solid #fff9d9ce}
+    .ink{position:absolute;top:8px;bottom:-7px;left:-7px;right:-7px;border-top:1px solid #fff7fbd6;background:var(--ink)}
+    .flask:after{content:"";position:absolute;inset:0;border-radius:inherit;background:linear-gradient(95deg,#fff0,#fffc 18%,#fff0 30%,transparent 70%,#100d13a6)}
+    .neck{position:absolute;top:6px;left:16px;width:16px;height:11px;border-radius:3px}
+    .roundel,.glass{position:absolute;inset:4px;border-radius:50%;background:var(--ink);border:1px solid #fff8ca}
+    .glass{inset:0;border:none;background:repeating-conic-gradient(#fff5,#fff0 20deg,#0005 42deg,#f9d897 44deg 45deg);
+      box-shadow:inset 1px 2px 5px #fff9,inset -3px -4px 7px #2018008c;transform:rotate(var(--glass-angle,0deg));transition:transform .38s}
+    .roundel:after{content:"";position:absolute;inset:8px;transform:rotate(45deg);border:1px solid #fffcba9e}
+    .pin{position:absolute;left:19px;top:19px}
+  `,update(value,old){
+    this.update(value,old)
+    if(!old||value===old)return
+    if(sample)this.pulse(this.$('.ink'),['-15deg','9deg','-4deg','0deg'].map(a=>({transform:'rotate('+a+')'})),445)
+    else{
+      this.glassSteps=(this.glassSteps||0)+1
+      this.container.style.setProperty('--glass-angle',this.glassSteps*45+'deg')
+    }
+  }}
+}
+
+function stationDate(scene){
+  const week=scene==='weekday'
+  const art='<span class="notch"></span>'+(week?
+    '<span class="days">'+'<i></i>'.repeat(7)+'</span>':'<b class="axle"></b><i class="index"></i>')+
+    '<b class="window"></b>'
+  return {art,label:'Date',style:`
+    .days{position:absolute;inset:4px;border-radius:50%;transform:rotate(var(--turn));transition:transform .44s}
+    .days i{position:absolute;top:0;left:17px;width:6px;height:6px;transform-origin:3px 20px;background:var(--finish);border-radius:50%}
+    ${Array.from({length:7},(_,i)=>`.days i:nth-child(${i+1}){transform:rotate(${360*i/7}deg)}`).join('')}
+    .days i:first-child{background:#ff9662;box-shadow:0 0 4px #ff863f}
+    .axle{position:absolute;width:69px;height:69px;left:-10.5px;top:-10.5px;transform:rotate(var(--turn));transition:transform .41s}
+    .index{position:absolute;left:21px;top:2px;width:6px;height:6px;background:#ffc587;clip-path:polygon(0 0,100% 0,50% 100%)}
+    .window{position:absolute;inset:10px;color:#fff8e6;border-radius:50%;display:grid;place-items:center;
+      background:linear-gradient(#160f0c,#37302d);border:1px solid #d8af74;text-align:center;font:700 12px/1.1 system-ui,sans-serif}
+    .months .window{font-size:14px}.motif.empty .days,.motif.empty .index{opacity:.35}
+  `,update(value,old){
+    // valueAsDate is midnight UTC for a native calendar field. The weekday
+    // must not fall back to yesterday for a visitor west of Greenwich.
+    const date=this.$('input').valueAsDate
+    const ja=this.closest('[lang]')?.getAttribute('lang')?.toLowerCase().startsWith('ja')
+    const labels=ja?'日月火水木金土'.split(''):['Su','Mo','Tu','We','Th','Fr','Sa']
+    const n=date?(week?date.getUTCDay():date.getUTCMonth()):0
+    this.$('.motif').classList.toggle('empty',!date)
+    this.container.style.setProperty('--turn',n*360/(week?7:12)+'deg')
+    const cell=this.$('.window')
+    cell.textContent=date?(week?labels[n]:String(n+1)):'–'
+    if(old!==undefined&&value!==old)this.pulse(cell,[{transform:'rotateX(75deg)'},{transform:'none'}])
+  }}
+}
+function stationTime(scene){
+  const circle=scene==='dayarc'
+  const art='<span class="notch"></span>'+(circle?
+    '<i class="day"></i><i class="hand"></i><i class="pin"></i>':
+    '<b class="rod hour"><i class="pin"></i></b><b class="rod minute"><i class="pin"></i></b>')
+  return {art,label:'Time',style:`
+    .day{position:absolute;inset:4px;border-radius:50%;background:linear-gradient(#315c7e 0 49%,#0c192d 50%)}
+    .day:before{content:"";position:absolute;inset:0;border-radius:50%;
+      background:repeating-conic-gradient(from -1.5deg,#fff1c6 0deg 3deg,transparent 3deg 15deg);
+      mask:radial-gradient(transparent 52%,#000 54%)}
+    .day:after{content:"";position:absolute;top:5px;left:17px;width:6px;height:6px;border-radius:50%;background:#fbd15d;box-shadow:0 24px #f0f5ff}
+    .dayarc .pin{position:absolute;top:19px;left:19px}
+    .hand{position:absolute;bottom:50%;left:22px;width:4px;height:18px;background:#fff5dd;border-radius:4px;
+      transform:rotate(var(--clock));transform-origin:bottom;transition:transform .32s;box-shadow:0 0 1px #1a0805}
+    .timebars .notch{border-radius:9px}
+    .rod{position:absolute;left:9px;width:30px;height:4px;top:14px;background:linear-gradient(#d1b281,#695338);
+      box-shadow:0 2px 2px #090706;border-radius:3px}
+    .minute{top:30px}
+    .rod .pin{position:absolute;width:13px;height:13px;top:2px;transform:translate(-50%,-50%);transition:left .32s}
+    .hour .pin{left:var(--hours)}.minute .pin{left:var(--mins)}
+    .empty :is(.hand,.rod .pin){visibility:hidden}
+  `,update(value){
+    const [h,m]=value?value.split(':').map(Number):[0,0]
+    this.$('.motif').classList.toggle('empty',!value)
+    const css=this.container.style
+    css.setProperty('--clock',((h+m/60)*15-180)+'deg')
+    css.setProperty('--hours',h/23*100+'%')
+    css.setProperty('--mins',m/59*100+'%')
+  }}
+}
+Object.assign(registry.ornaments??={},{
+  junction:stationSelector,liftgate:stationSelector,radar:stationSearch,typebar:stationSearch,
+  vial:stationPigment,kaleido:stationPigment,weekday:stationDate,months:stationDate,dayarc:stationTime,timebars:stationTime
+})
 
 /* @part precision */
 // A face contains only the moving artwork. Sliders and steppers retain their
@@ -4217,7 +5349,8 @@ define('karakuri-counter',KarakuriCounter)
 class KarakuriField extends Instrument {
   design(){
     const kind=this.kind
-    const {art,style,label}=this.ornament()
+    const {art,style,label,update}=registry.ornaments?.[this.scene]?.(this.scene)??this.ornament()
+    this.readout=update??this.update
     const control=kind==='select'?'<select></select>':'<input type="'+kind+'">'
     const css=`
       :host{--size:284px}
@@ -4291,7 +5424,7 @@ class KarakuriField extends Instrument {
     }
     const n=this.value
     if(!this.reading&&input.value!==String(n))input.value=n
-    this.update(n,this.previous)
+    this.readout(n,this.previous)
     this.previous=n
     if(this.api?.setValidity){
       if(input.validity.valid||this.inactive)this.api.setValidity({})
@@ -4501,6 +5634,8 @@ define('karakuri-time',KarakuriTime)
 class KarakuriPlayback extends Instrument {
   design(){
     const art={
+      flywheel:'<span class="drive"><b><i class="pin"></i></b><b><i class="pin"></i></b></span>',
+      metronome:'<span class="beat"><i class="pendulum metal"></i><b class="pin"></b></span>',
       reels:'<span class="tape"></span><i class="reel metal"><i class="pin"></i></i><i class="reel metal"><i class="pin"></i></i>',
       record:'<i class="disc"><i class="pin"></i></i><i class="arm metal"><i class="pin"></i></i>',
       cylinder:'<span class="music"><i class="axle"></i><i class="barrel"></i><i class="teeth"></i></span>'
@@ -4545,6 +5680,22 @@ class KarakuriPlayback extends Instrument {
         animation:scroll 2s linear infinite;animation-play-state:var(--run)}
       .teeth{position:absolute;left:29%;width:58%;bottom:12%;height:25%;border-bottom:4px solid var(--light);
         background:repeating-linear-gradient(to right,#d3cbb8 0 3px,transparent 3px 5px)}
+      .drive{width:96px;height:60px;position:relative;display:block}
+      .drive b{position:absolute;width:64px;aspect-ratio:1;top:50%;translate:-50% -50%;
+        display:grid;place-items:center;animation:drive 3s linear infinite;animation-play-state:var(--run)}
+      .drive b:first-child{left:32px;background:var(--cog18) center/contain}
+      .drive b+b{left:74px;background:var(--pinion) center/contain;rotate:165deg;animation-duration:2s;animation-direction:reverse}
+      .beat{position:relative;display:block;width:50px;height:51px;overflow:visible}
+      .beat:before{content:"";position:absolute;inset:1px 1px 0;background:linear-gradient(90deg,#3a2011,#966140,#321b10);
+        clip-path:polygon(41% 0,59% 0,100% 100%,0 100%)}
+      .beat:after{content:"";position:absolute;inset:8px 21px 12px;background:repeating-linear-gradient(#f6dc99 0 1px,transparent 1px 4px)}
+      .beat .pin{position:absolute;bottom:2px;left:19px;z-index:2}
+      .pendulum{position:absolute;z-index:1;bottom:7px;width:4px;height:42px;left:22px;border-radius:3px;transform-origin:bottom;
+        animation:beat .63s ease-in-out infinite alternate;animation-play-state:var(--run)}
+      .pendulum:before{content:"";position:absolute;top:9px;left:-4px;border-radius:2px;width:12px;height:7px;
+        background:linear-gradient(#fffae1,#db9e38,#774319);box-shadow:0 1px 2px #1108029c}
+      @keyframes beat{from{transform:rotate(-36deg)}to{transform:rotate(36deg)}}
+      @media(prefers-reduced-motion:reduce){.drive b,.pendulum{animation:none}}
       @keyframes drive{to{transform:rotate(360deg)}}
       @keyframes scroll{to{background-position:0 0,0 54px,0 54px,0 0}}
       @container(max-width:264px){button{padding:8px;grid-template-columns:minmax(0,1fr) 41px;gap:6px}
@@ -4647,7 +5798,7 @@ class KarakuriTabs extends Instrument {
     const view=`<div class="face">
       <div class="well track" role="tablist">
         ${positions.map(i=>`<button part="tab" id="key${i}" type="button" role="tab" aria-controls="body${i}"><span class="cut"></span></button>`).join('')}
-        <div class="index" aria-hidden="true">${this.scene==='rail'?'<b class="axle"></b><i class="pin"></i>':''}</div>
+        <div class="index" aria-hidden="true">${['rail','gantry'].includes(this.scene)?'<b class="axle"></b><i class="pin"></i>':''}</div>
       </div>
       ${positions.map(i=>`<div id="body${i}" role="tabpanel" part="panel" aria-labelledby="key${i}" tabindex="0"><slot name="panel-${i}"></slot></div>`).join('')}
     </div>`
@@ -4668,6 +5819,23 @@ class KarakuriTabs extends Instrument {
       .pin{width:9px;height:9px;position:absolute}
       [role=tabpanel]{margin-top:8px;border-radius:10px;padding:14px 16px;overflow-wrap:anywhere;
         text-align:start;color:#352b22;background:#fffaf0;font:400 14px/1.7 system-ui}
+      .gantry .track{padding:44px 0 0}
+      .gantry .track:after{top:27px;bottom:auto;left:5%;right:5%;height:5px;background:var(--finish);border:0}
+      .gantry .index{top:16px;bottom:auto}
+      .gantry .index:before{content:"";position:absolute;top:0;left:50%;transform:translate(-50%,-50%);border-radius:50%;
+        width:27px;height:27px;background:#1d1b18}
+      .gantry .index:after{content:"";position:absolute;top:15px;left:calc(50% - 6px);
+        border:solid transparent;border-width:8px 6px 0;border-top-color:#f99144}
+      .gantry .axle{width:42px;height:42px}
+      .gantry button[aria-selected=true]{background:#1c594c;text-decoration:underline;text-underline-offset:4px}
+      .folders .track{padding:16px 3px 0;gap:3px;background:#1e1915;overflow:hidden}
+      .folders :is(.track:after,.index){display:none}
+      .folders button{background:linear-gradient(170deg,#d4bd95,#bda579);color:#21190f;
+        border-radius:8px 8px 0 0;position:relative;transform:translateY(8px);transition:transform .31s;padding-bottom:12px}
+      .folders button:before{content:"";position:absolute;top:-4px;left:9%;width:43%;height:7px;background:#d4bd95;border-radius:5px 8px 0 0}
+      .folders [aria-selected=true]{background:#fffaf0;color:#382715;transform:translateY(0);text-decoration:underline;text-underline-offset:5px}
+      .folders [aria-selected=true]:before{background:#fffaf0}
+      .folders [role=tabpanel]{margin-top:0;border-radius:0 0 11px 11px}
       .keybank .track{padding:3px 0}
       .keybank .track:after{display:none}
       .keybank button{color:#eee8df}
@@ -4687,7 +5855,7 @@ class KarakuriTabs extends Instrument {
   }
   bind(){
     const options=this.options
-    if(this.scene==='rail')this.rolling(this.$('.track'),width=>width/3)
+    if(['rail','gantry'].includes(this.scene))this.rolling(this.$('.track'),width=>width/3)
     this.keys=Array.from(this.shadowRoot.querySelectorAll('[role=tab]'))
     this.keys.forEach((button,i)=>{
       button.firstElementChild.textContent=options[i]
@@ -4731,6 +5899,7 @@ class KarakuriPager extends Instrument {
   design(){
     const view=`<nav class="face">
       <button type="button" class="well arrow" part="previous"><span aria-hidden="true">‹</span></button>
+      ${this.scene==='waypoint'?'<i class="well compass" aria-hidden="true"><b class="pointer"></b><b class="pin"></b></i>':''}
       <span class="well list">
         ${this.scene==='roller'?'<i class="axle" aria-hidden="true"></i>':''}
         ${Array.from({length:3},()=>'<button type="button" part="number"></button>').join('')}
@@ -4755,6 +5924,24 @@ class KarakuriPager extends Instrument {
       .folio .list button:not([aria-current]){background:linear-gradient(#f6eddb,#d0bda4);
         color:#2c211a;border:1px solid #433124;box-shadow:inset 0 -3px 2px #5f44274f}
       .folio .list button{border-radius:4px}
+      .splice .list{padding:11px 4px;background:#161410;gap:3px}
+      .splice .list:before,.splice .list:after{content:"";position:absolute;inset:3px 6px auto;
+        height:5px;background:repeating-linear-gradient(90deg,#f7e4b0 0 6px,transparent 6px 12px);border-radius:1px;
+        background-position:var(--feed) 0;transition:background-position .32s ease}
+      .splice .list:after{top:auto;bottom:3px}
+      .splice .list button{border-radius:3px;border:1px solid #a99b82}
+      .splice [aria-current]{background:#ffeed1;color:#36210a;box-shadow:inset 0 0 0 3px #df9955}
+      .waypoint .face{display:grid;grid-template-columns:auto minmax(0,1fr) auto;grid-template-rows:auto auto}
+      .waypoint .arrow{grid-row:1/3}.waypoint .arrow:last-child{grid-column:3}
+      .waypoint .list{grid-row:2;grid-column:2}
+      .compass{grid-row:1;grid-column:2;height:44px;overflow:hidden;position:relative;border-radius:45px 45px 2px 2px;
+        justify-self:center;width:100%;max-width:88px}
+      .compass:before{content:"";position:absolute;top:4px;left:4px;right:4px;aspect-ratio:1;border-radius:50%;
+        background:repeating-conic-gradient(from -1deg,#fceac9 0 2deg,transparent 2deg 15deg);
+        mask:radial-gradient(transparent 52%,#000 53%)}
+      .pointer{position:absolute;bottom:3px;left:50%;margin-left:-1.5px;border-radius:4px;
+        height:30px;width:3px;background:#faa35a;transform-origin:center bottom;transform:rotate(var(--heading));transition:transform .35s}
+      .compass .pin{position:absolute;bottom:-2px;left:calc(50% - 5px)}
       @container(max-width:269px){.roller .axle{display:none}.roller .list{padding-left:4px}
         .face{gap:4px;padding:7px}}
       @container(max-width:221px){.list button:not([aria-current]){display:none}}
@@ -4798,6 +5985,8 @@ class KarakuriPager extends Instrument {
       else button.removeAttribute('aria-current')
     })
     this.container.style.setProperty('--turn',((value-1)*60)+'deg')
+    if(this.scene==='waypoint')this.container.style.setProperty('--heading',(max===1?0:(value-1)/(max-1)*168-84)+'deg')
+    if(this.scene==='splice')this.container.style.setProperty('--feed',-(value-1)*36+'px')
   }
 }
 define('karakuri-pager',KarakuriPager)

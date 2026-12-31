@@ -2,32 +2,36 @@
 export type Finish = 'gold' | 'silver' | 'copper' | 'maple' | 'walnut'
 export type SwitchType = 'rack' | 'walnut' | 'signal' | 'turn'
 export type ContactScene = 'lever' | 'rocker' | 'rotary' | 'pull'
-export type LoaderScene = 'factory' | 'spring' | 'railway' | 'watch' | 'mesh' | 'gauge' | 'planet' | 'parade' | 'postage' | 'yoke'
+export type LoaderScene = 'factory' | 'spring' | 'railway' | 'watch' | 'mesh' | 'gauge' | 'planet' | 'parade' | 'postage' | 'yoke' |
+  'ferris' | 'regatta' | 'filmstrip' | 'chimes' | 'freight' | 'roastery'
 export type StageScene = 'town' | 'train' | 'mill' | 'cuckoo' | 'wind' | 'port' | 'air' |
   'garden' | 'fair' | 'sky' | 'riding' | 'bamboo' | 'peach' | 'coach' |
   'turtle' | 'bear' | 'bloom' | 'kettle' | 'race' | 'bremen' | 'bean' | 'frog' |
   'cave' | 'bridge' | 'pegasus' | 'solar' |
   'abyss' | 'luna' | 'ballet' | 'airfield' | 'belfry' | 'water' | 'koi' | 'matsuri' | 'forge' | 'acorn' |
-  'loom' | 'bowl' | 'grapes' | 'singer' | 'petal' | 'soldier' | 'icarus' | 'jade'
+  'loom' | 'bowl' | 'grapes' | 'singer' | 'petal' | 'soldier' | 'icarus' | 'jade' | 'tea' |
+  'cat' | 'hats' | 'steam' | 'treasure' | 'ink' | 'alpine' | 'coffee' | 'north' | 'ice' |
+  'roundabout' | 'axes' | 'blimp' | 'woodpecker' | 'hoist' | 'cinema'
 export type ButtonScene = 'camera' | 'letter' | 'press' | 'windup' |
-  'seal' | 'call' | 'turbine' | 'explore' | 'rewind' | 'light'
-export type CheckScene = 'bolt' | 'flag' | 'shutters' | 'semaphore'
-export type ChoiceScene = 'bank' | 'selector' | 'signalbox' | 'belt'
-export type SliderScene = 'fader' | 'dial' | 'aperture' | 'jack'
-export type StepperScene = 'drum' | 'vernier' | 'maltese' | 'abacus'
-export type TabsScene = 'rail' | 'keybank'
-export type PagerScene = 'roller' | 'folio'
-export type RatingScene = 'wheels' | 'gems' | 'filament' | 'rosette'
-export type MeterScene = 'boiler' | 'fulcrum' | 'column'
-export type CounterScene = 'miles' | 'flaps' | 'punch'
-export type SelectScene = 'telegraph' | 'shuttle' | 'sign'
-export type SearchScene = 'keys' | 'loupe'
-export type PlaybackScene = 'reels' | 'record' | 'cylinder'
-export type ColorScene = 'prism' | 'bulb'
-export type DateScene = 'calendar' | 'stampdate'
-export type TimeScene = 'regulator' | 'fliptime'
+  'seal' | 'call' | 'turbine' | 'explore' | 'rewind' | 'light' | 'gift' | 'imprint' | 'pounce' |
+  'sunrise' | 'screening' | 'liftbox'
+export type CheckScene = 'bolt' | 'flag' | 'shutters' | 'semaphore' | 'clasp' | 'porthole'
+export type ChoiceScene = 'bank' | 'selector' | 'signalbox' | 'belt' | 'compass' | 'pistons'
+export type SliderScene = 'fader' | 'dial' | 'aperture' | 'jack' | 'crank' | 'telescope'
+export type StepperScene = 'drum' | 'vernier' | 'maltese' | 'abacus' | 'ratchet' | 'stack'
+export type TabsScene = 'rail' | 'keybank' | 'gantry' | 'folders'
+export type PagerScene = 'roller' | 'folio' | 'splice' | 'waypoint'
+export type RatingScene = 'wheels' | 'gems' | 'filament' | 'rosette' | 'stars' | 'pearls'
+export type MeterScene = 'boiler' | 'fulcrum' | 'column' | 'altitude' | 'pulley'
+export type CounterScene = 'miles' | 'flaps' | 'punch' | 'needles' | 'studs'
+export type SelectScene = 'telegraph' | 'shuttle' | 'sign' | 'junction' | 'liftgate'
+export type SearchScene = 'keys' | 'loupe' | 'radar' | 'typebar'
+export type PlaybackScene = 'reels' | 'record' | 'cylinder' | 'flywheel' | 'metronome'
+export type ColorScene = 'prism' | 'bulb' | 'vial' | 'kaleido'
+export type DateScene = 'calendar' | 'stampdate' | 'weekday' | 'months'
+export type TimeScene = 'regulator' | 'fliptime' | 'dayarc' | 'timebars'
 export type DisclosureScene = 'lock' | 'hinge' | 'scrollwork' | 'doors'
-
+ | 'fan' | 'drawer'
 export interface KarakuriLoaderElement extends HTMLElement {
   /** Null means that the amount of work is unknown. */
   value: number | null

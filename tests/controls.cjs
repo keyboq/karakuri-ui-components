@@ -76,11 +76,11 @@ async function materials(p,width){
       window.events=[]
       return {issues:result,count:window.list.length,width:document.documentElement.scrollWidth}
     })
-    assert.equal(report.count,120)
+    assert.equal(report.count,180)
     assert.deepEqual(report.issues,[],theme+' '+width+' '+JSON.stringify(report.issues))
     assert(report.width<=width)
   }
-  console.log(width,'120 designs × 5 finishes, stage sweeps, decoded artwork, host grid bounds OK')
+  console.log(width,'180 designs × 5 finishes, stage sweeps, decoded artwork, host grid bounds OK')
 }
 async function actions(p,width){
   const touch=width<500
@@ -101,13 +101,13 @@ async function actions(p,width){
     await sw.press('Space')
     assert.equal(await sw.getAttribute('aria-checked'),'false',id+' after Space at '+width)
   }
-  for(const id of ['bolt','flag','semaphore','shutters']){
+  for(const id of ['bolt','flag','semaphore','shutters','clasp','porthole']){
     const checkbox=p.locator('#'+id).getByRole('checkbox')
     await press(checkbox)
     assert(await checkbox.isChecked())
     assert.equal((await field())[id],'on')
   }
-  for(const id of ['selector','bank','signalbox','belt','gems','wheels','filament','rosette']){
+  for(const id of ['selector','bank','signalbox','belt','gems','wheels','filament','rosette','stars','pearls','compass','pistons']){
     const group=p.locator('#'+id)
     const options=group.getByRole('radio')
     await press(options.last())
@@ -117,7 +117,7 @@ async function actions(p,width){
     assert(await options.nth(n-2).isChecked())
     assert.equal((await field())[id],String(n===5?4:1))
   }
-  for(const id of ['rail','keybank']){
+  for(const id of ['rail','keybank','folders','gantry']){
     const section=p.locator('#'+id), tabs=section.getByRole('tab')
     await press(tabs.nth(1))
     assert.equal(await section.getByRole('tabpanel').count(),1)
@@ -130,7 +130,7 @@ async function actions(p,width){
     await tabs.last().press('Home')
     assert(await tabs.first().evaluate(el=>el.matches(':focus')))
   }
-  for(const id of ['roller','folio']){
+  for(const id of ['roller','folio','splice','waypoint']){
     const section=p.locator('#'+id)
     const next=section.locator('[part=next]')
     for(let n=3;n<=5;n++){
@@ -141,14 +141,14 @@ async function actions(p,width){
     await press(section.locator('[part=previous]'))
     assert.equal(await get(id).evaluate(e=>e.value),4)
   }
-  for(const id of ['lock','hinge','doors','scrollwork']){
+  for(const id of ['lock','hinge','doors','scrollwork','fan','drawer']){
     const el=p.locator('#'+id).getByRole('button')
     await press(el)
     assert.equal(await el.getAttribute('aria-expanded'),'true')
     await el.press('Enter')
     assert.equal(await el.getAttribute('aria-expanded'),'false')
   }
-  for(const id of ['drum','vernier','maltese','abacus']){
+  for(const id of ['drum','vernier','maltese','abacus','ratchet','stack']){
     const keys=p.locator('#'+id).getByRole('button')
     await press(keys.last())
     assert.equal((await field())[id],'4')
@@ -159,7 +159,7 @@ async function actions(p,width){
     assert.equal((await field())[id],'0')
     await get(id).evaluate(x=>{for(const k of ['min','max','step'])x.removeAttribute(k)})
   }
-  for(const id of ['fader','dial','jack','aperture']){
+  for(const id of ['fader','dial','jack','aperture','crank','telescope']){
     const range=p.locator('#'+id).getByRole('slider')
     await range.press('Home')
     await range.press('ArrowRight')
@@ -175,7 +175,7 @@ async function actions(p,width){
     assert(id==='dial'?Math.abs(value-50)<2:value>28&&value<40,id+' pointer value '+value)
   }
   const events=await p.evaluate(()=>events.slice())
-  for(const [name,count] of Object.entries({lever:2,signal:2,flag:1,bolt:1,selector:2,bank:2,signalbox:2,belt:2,gems:2,wheels:2,filament:2,rosette:2,shutters:1,semaphore:1,roller:4,folio:4,rail:5,keybank:5})){
+  for(const [name,count] of Object.entries({lever:2,signal:2,flag:1,bolt:1,selector:2,bank:2,signalbox:2,belt:2,gems:2,wheels:2,filament:2,rosette:2,shutters:1,semaphore:1,roller:4,folio:4,rail:5,keybank:5,clasp:1,porthole:1,stars:2,pearls:2,compass:2,pistons:2,splice:4,waypoint:4,folders:5,gantry:5})){
     for(const event of ['input','change'])assert.equal(events.filter(([id,e])=>name===id&&e===event).length,count,name+' '+event)
   }
   await p.evaluate(()=>document.querySelector('fieldset').disabled=true)

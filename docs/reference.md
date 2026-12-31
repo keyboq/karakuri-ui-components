@@ -10,7 +10,9 @@ On sites with a Content Security Policy that blocks inline JavaScript or data im
 
 For the address bar, use **HTML → Copy preview URL**. The URL encodes the selected finish and optional initial settings. Do not include sensitive information in labels. A URL on `127.0.0.1` or a file URL is local to the current machine. To distribute a working demo, use **Save HTML**.
 
-The gallery exports all 120 designs on a transparent surround by default. Select **With background** to include scenery for a story, the sky or backing plate for a loader, or a pale panel for a plain control. **Settings and code** holds the initial state, label, timing where applicable, delivery format and markup.
+The gallery exports all 180 designs on a transparent surround by default. Select **With background** to include scenery for a story, the sky or backing plate for a loader, or a pale panel for a plain control. **Settings and code** holds the initial state, label, timing where applicable, delivery format and markup.
+
+[All 60 additions in 0.5.0, with working examples in English and Japanese](workshop.md)
 
 ## Common settings
 
@@ -46,6 +48,12 @@ karakuri-slider, karakuri-check { --karakuri-text: #302722; }
 | `parade` | Seven cranks lift a row of lanterns in a travelling wave. | The lanterns settle at their respective heights. |
 | `postage` | A press seals a letter while its feed is stationary. | A sealed letter leaves the press. |
 | `yoke` | A pin in a slot drives a reciprocating crossbar. | The pin completes its circuit. |
+| `ferris` | Eight cabins hang from a belt-driven wheel. | All eight cabins are lit. |
+| `regatta` | A rod joins two equal cranks and drives a paddle wheel. | The paddle makes a final half turn. |
+| `filmstrip` | A pair of reels carries a strip of animal portraits past a window. | The final frame is held in place. |
+| `chimes` | A train of five gears rocks three bells in sequence. | The bells settle silently. |
+| `freight` | The hoist raises a crate in proportion to the work done. | The crate reaches the upper station. |
+| `roastery` | Beans ride a conveyor to a coffee mill. | A cup slides forward. |
 
 | Loader property | Default | Behaviour |
 | --- | --- | --- |
@@ -92,6 +100,8 @@ For a story, put exactly one `karakuri-switch` directly inside a `karakuri-stage
 | `air`, `garden`, `sky` | `walnut` |
 | `abyss`, `luna`, `ballet`, `airfield`, `belfry`, `water`, `koi`, `matsuri`, `forge`, `acorn` | `rack` |
 | `loom`, `bowl`, `grapes`, `singer`, `petal`, `soldier`, `icarus`, `jade` | `rack` |
+| `tea`, `cat`, `hats`, `steam`, `treasure`, `ink`, `alpine`, `coffee` | `rack` |
+| `north`, `ice`, `roundabout`, `axes`, `blimp`, `woodpecker`, `hoist`, `cinema` | `rack` |
 
 ```html
 <karakuri-stage scene="bamboo" transparent>
@@ -107,11 +117,11 @@ The gallery previews stories with scenery. When exporting, **Transparent** is th
 
 In a hand-written stage, `transparent` is a boolean attribute. Its presence enables transparency. Remove it to show the scenery, or assign `stage.transparent = false`. The default for an unmarked stage preserves existing pages. Switching from transparent to painted at runtime requires the full assets directory or an export made with scenery. The minimal transparent export deliberately omits that image. Older inline snippets bundle their own runtime. Re-export them together if a page contains multiple switches.
 
-The horizontal switch accepts `duration` in milliseconds for a full trip. Positive values are rounded and clamped to 100–10000. Other values restore the default. Default travel times are 1350 ms for the 18 new stages in 0.4.0, 1180 ms for the 16 earlier [theatre scenes](sources.md), 1060 for Gear Town, 820 for other stories, 640 for the bare gear and 500 for other bare switches. A mid-travel reversal starts at the current position and takes less time. A duration change applies to the next movement. Reduced motion takes priority. In the [puppet theatre](../examples/theatre.html), slow down a story and switch between **Transparent** and **Scenery**. An explicit background choice carries over to **Use this switch** and its HTML export.
+The horizontal switch accepts `duration` in milliseconds for a full trip. Positive values are rounded and clamped to 100–10000. Other values restore the default. Default travel times are 1350 ms for the 34 stages added in 0.4.0 and 0.5.0, 1180 ms for the 16 earlier [theatre scenes](sources.md), 1060 for Gear Town, 820 for other stories, 640 for the bare gear and 500 for other bare switches. A mid-travel reversal starts at the current position and takes less time. A duration change applies to the next movement. Reduced motion takes priority. In the [puppet theatre](../examples/theatre.html), slow down a story and switch between **Transparent** and **Scenery**. An explicit background choice carries over to **Use this switch** and its HTML export.
 
 ## Push buttons
 
-`karakuri-button` uses a native `button type="button"`. Set `disabled` or listen for `click`. Choose `scene="press"` for a plunger, `windup` for a pair of gears, `camera` for an iris or `letter` for envelope rollers. Other scenes include `seal` for a wax stamp, `call` for a silent service bell, `turbine` for a rotor, `explore` for a telescope, `rewind` for a clock and `light` for a lantern. There is no automatic form submission, camera request or messaging service. Connect real actions and report their results in the host page.
+`karakuri-button` uses a native `button type="button"`. Set `disabled` or listen for `click`. Choose `scene="press"` for a plunger, `windup` for a pair of gears, `camera` for an iris or `letter` for envelope rollers. Other scenes include `seal` for a wax stamp, `call` for a silent service bell, `turbine` for a rotor, `explore` for a telescope, `rewind` for a clock and `light` for a lantern. Use `gift` to open a basket, `imprint` to stamp a butterfly, `pounce` to bat a yarn ball, `sunrise` to part the clouds, `screening` to turn film reels or `liftbox` to hoist a crate. There is no automatic form submission, camera request or messaging service. Connect real actions and report their results in the host page.
 
 ## Form fields
 
@@ -120,11 +130,11 @@ Use distinct `name` attributes if you need form values. The following fields use
 | Element | Available designs | Data and controls |
 | --- | --- | --- |
 | `karakuri-switch`, `karakuri-contact` | See above | A checked switch submits the supplied string `value` or `on`. Unchecked switches are omitted. |
-| `karakuri-check` | `bolt`, `flag`, `shutters`, `semaphore` | Boolean `checked`. Same submission rules as a switch. Space toggles the native checkbox. |
-| `karakuri-choice` | `bank`, `selector`, `signalbox`, `belt` | Three radios. Set three short labels with `options="Low\|Mid\|High"`. Numeric `value` is 0, 1 or 2, default 0. Arrow keys change selection. |
-| `karakuri-slider` | `fader`, `dial`, `aperture`, `jack` | Native range with numeric `min`, `max`, `step` and `value`. Use arrows, Home or End. The dial also accepts a circular drag. |
-| `karakuri-stepper` | `drum`, `vernier`, `maltese`, `abacus` | Two native buttons, one step per press. Same numeric attributes as the slider. |
-| `karakuri-rating` | `wheels`, `gems`, `filament`, `rosette` | Five radios. Integer scores 1–5. A zero value means unrated and is omitted. |
+| `karakuri-check` | `bolt`, `flag`, `shutters`, `semaphore`, `clasp`, `porthole` | Boolean `checked`. Same submission rules as a switch. Space toggles the native checkbox. |
+| `karakuri-choice` | `bank`, `selector`, `signalbox`, `belt`, `compass`, `pistons` | Three radios. Set three short labels with `options="Low\|Mid\|High"`. Numeric `value` is 0, 1 or 2, default 0. Arrow keys change selection. |
+| `karakuri-slider` | `fader`, `dial`, `aperture`, `jack`, `crank`, `telescope` | Native range with numeric `min`, `max`, `step` and `value`. Use arrows, Home or End. The dial also accepts a circular drag. |
+| `karakuri-stepper` | `drum`, `vernier`, `maltese`, `abacus`, `ratchet`, `stack` | Two native buttons, one step per press. Same numeric attributes as the slider. |
+| `karakuri-rating` | `wheels`, `gems`, `filament`, `rosette`, `stars`, `pearls` | Five radios. Integer scores 1–5. A zero value means unrated and is omitted. |
 
 Slider and stepper default to a range of 0 to 100 with step 1 and start at the minimum. A nonpositive step becomes 1. If the maximum is missing or no greater than the minimum, the range spans 100 units. Values snap to the step grid starting at the minimum and stop at the last valid step. Use finite numbers that fit the visible counter. Prefer short labels, especially inside compact controls.
 
@@ -166,14 +176,14 @@ Use a meter or counter when the host page owns the reading. Both are read-only, 
 
 | Element | Scene IDs | How to use it |
 | --- | --- | --- |
-| `karakuri-meter` | `boiler`, `fulcrum`, `column` | Set `min`, `max` and `step` to match the scale. The default range is 0–100. |
-| `karakuri-counter` | `miles`, `flaps`, `punch` | Supply a whole number between 0 and 99999. |
-| `karakuri-playback` | `reels`, `record`, `cylinder` | Read `checked` on `change`. The switch is silent. Connect your own media and reset the state if playback stops. |
-| `karakuri-select` | `telegraph`, `shuttle`, `sign` | Separate short labels with `\|` in `options`. The value is a zero-based index. |
-| `karakuri-search` | `keys`, `loupe` | Read the string on `input`. Pressing Enter outside IME composition emits `search`. The component makes no requests. |
-| `karakuri-color` | `prism`, `bulb` | Choose a color with the system picker. Use an HTML color such as `#dc663b`. |
-| `karakuri-date` | `calendar`, `stampdate` | ISO date, for example `2027-01-15`. |
-| `karakuri-time` | `regulator`, `fliptime` | Local time, for example `10:08`. |
+| `karakuri-meter` | `boiler`, `fulcrum`, `column`, `altitude`, `pulley` | Set `min`, `max` and `step` to match the scale. The default range is 0–100. |
+| `karakuri-counter` | `miles`, `flaps`, `punch`, `needles`, `studs` | Supply a whole number between 0 and 99999. |
+| `karakuri-playback` | `reels`, `record`, `cylinder`, `flywheel`, `metronome` | Read `checked` on `change`. The switch is silent. Connect your own media and reset the state if playback stops. |
+| `karakuri-select` | `telegraph`, `shuttle`, `sign`, `junction`, `liftgate` | Separate short labels with `\|` in `options`. The value is a zero-based index. |
+| `karakuri-search` | `keys`, `loupe`, `radar`, `typebar` | Read the string on `input`. Pressing Enter outside IME composition emits `search`. The component makes no requests. |
+| `karakuri-color` | `prism`, `bulb`, `vial`, `kaleido` | Choose a color with the system picker. Use an HTML color such as `#dc663b`. |
+| `karakuri-date` | `calendar`, `stampdate`, `weekday`, `months` | ISO date, for example `2027-01-15`. |
+| `karakuri-time` | `regulator`, `fliptime`, `dayarc`, `timebars` | Local time, for example `10:08`. |
 
 The date and time fields use the device’s native input. The displayed order and picker controls depend on the browser and locale. Set `min`, `max` and `step` on the element for native range and step constraints. The gallery leaves search text out of exported snippets and shareable settings. When using the component in your own form, omit `name` if the input should stay out of form submissions.
 
@@ -194,9 +204,9 @@ The date and time fields use the device’s native input. The displayed order an
 
 | Element | Available designs | Settings |
 | --- | --- | --- |
-| `karakuri-tabs` | `rail`, `keybank` | Three labels in `options`, three named slots. `value` is 0–2, default 0. Left and Right wrap, Home and End select the first and last tab. |
-| `karakuri-pager` | `roller`, `folio` | Current page `value` starts at 1. Set `max` for the number of pages (default 5, at most 9999). Listen for `change` to update your own content. Set `lang="ja"` on the page or an ancestor for Japanese navigation labels. |
-| `karakuri-disclosure` | `lock`, `hinge`, `scrollwork`, `doors` | Boolean `open`, default closed. Put your content inside the element. The toggle button exposes `aria-expanded`. |
+| `karakuri-tabs` | `rail`, `keybank`, `gantry`, `folders` | Three labels in `options`, three named slots. `value` is 0–2, default 0. Left and Right wrap, Home and End select the first and last tab. |
+| `karakuri-pager` | `roller`, `folio`, `splice`, `waypoint` | Current page `value` starts at 1. Set `max` for the number of pages (default 5, at most 9999). Listen for `change` to update your own content. Set `lang="ja"` on the page or an ancestor for Japanese navigation labels. |
+| `karakuri-disclosure` | `lock`, `hinge`, `scrollwork`, `doors`, `fan`, `drawer` | Boolean `open`, default closed. Put your content inside the element. The toggle button exposes `aria-expanded`. |
 
 ```html
 <karakuri-tabs scene="rail" label="Instructions" options="Cut|Fit|Test">
@@ -234,8 +244,9 @@ These are illustrated kinematic models for UI feedback. Clearances, forces, wear
 - `node build.mjs` creates the classic script from `src/` without installing dependencies.
 - `node build.mjs --portable` also creates a local asset cache for the gallery's file-based export. This generated file is never loaded on a hosted page.
 - `node tools/onefile.mjs` builds the full offline gallery and both examples into `preview/Karakuri-UI.html`. `npm run test:onefile` checks that it can run by itself after renaming. The bundled gallery is for browsing. Embed just the exported component on your website.
+- `node tools/studio.mjs` creates `preview/Karakuri-Studio.html`, a frame-by-frame inspector for all 60 stage switches. Pass `?scene=tea&lang=en` to choose the first scene and language. Run `npm run test:studio` for offline playback and keyboard tests.
 - `node tools/stage.mjs` builds a separate preview below `preview/products/karakuri-ui/`. No deployment is performed. The preview carries a noindex directive.
 - `node --test tests/contract.test.mjs` checks the distribution, material inventory, kinematics and progress inputs.
-- `node tests/transparency.cjs` checks the export choices and the 44 stories with and without scenery, including offline embeds. It is included in `npm run test:browser`.
-- `node tests/fields.cjs` checks the 20 new instruments and fields, form behaviour, reduced motion and keyboard operation. `node tests/standalone.cjs` tests the 600 combinations of design and finish in standalone HTML.
+- `node tests/transparency.cjs` checks the export choices and the 60 animated stages with and without scenery, including offline embeds. It is included in `npm run test:browser`.
+- `node tests/fields.cjs` checks 36 instruments and fields, form behaviour, reduced motion and keyboard operation. `node tests/standalone.cjs` tests the 900 combinations of design and finish in standalone HTML.
 - Browser checks use Playwright and local Chrome, supplied separately. Once available, run `npm run test:browser`, `node tools/stage.mjs` and `node tests/integration.cjs`. The browser test uses a test clipboard and an isolated local directory. Set `KARAKURI_PREVIEW` to the extracted project root for an independent check. To recheck the component downloads, pass the temporary directory printed by the browser suite as the first argument to `node tests/integration.cjs`.

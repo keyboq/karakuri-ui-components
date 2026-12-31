@@ -1,7 +1,7 @@
 {
   "name": "karakuri-ui-components",
   "description": "Animated mechanical Web Components with an English and Japanese gallery",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "private": true,
   "license": "MIT",
   "author": "KEYBOQ",
@@ -18,6 +18,8 @@
     "portable": "node build.mjs --portable",
     "preview": "node tools/stage.mjs",
     "onefile": "node tools/onefile.mjs",
+    "studio": "node tools/studio.mjs",
+    "test:studio": "node tools/studio.mjs && node tests/studio.cjs",
     "test:onefile": "node tools/onefile.mjs && node tests/onefile.cjs",
     "test": "node --test tests/contract.test.mjs",
     "test:embed": "node build.mjs --portable && node tests/standalone.cjs",

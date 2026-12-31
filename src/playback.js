@@ -3,6 +3,8 @@
 class KarakuriPlayback extends Instrument {
   design(){
     const art={
+      flywheel:'<span class="drive"><b><i class="pin"></i></b><b><i class="pin"></i></b></span>',
+      metronome:'<span class="beat"><i class="pendulum metal"></i><b class="pin"></b></span>',
       reels:'<span class="tape"></span><i class="reel metal"><i class="pin"></i></i><i class="reel metal"><i class="pin"></i></i>',
       record:'<i class="disc"><i class="pin"></i></i><i class="arm metal"><i class="pin"></i></i>',
       cylinder:'<span class="music"><i class="axle"></i><i class="barrel"></i><i class="teeth"></i></span>'
@@ -47,6 +49,22 @@ class KarakuriPlayback extends Instrument {
         animation:scroll 2s linear infinite;animation-play-state:var(--run)}
       .teeth{position:absolute;left:29%;width:58%;bottom:12%;height:25%;border-bottom:4px solid var(--light);
         background:repeating-linear-gradient(to right,#d3cbb8 0 3px,transparent 3px 5px)}
+      .drive{width:96px;height:60px;position:relative;display:block}
+      .drive b{position:absolute;width:64px;aspect-ratio:1;top:50%;translate:-50% -50%;
+        display:grid;place-items:center;animation:drive 3s linear infinite;animation-play-state:var(--run)}
+      .drive b:first-child{left:32px;background:var(--cog18) center/contain}
+      .drive b+b{left:74px;background:var(--pinion) center/contain;rotate:165deg;animation-duration:2s;animation-direction:reverse}
+      .beat{position:relative;display:block;width:50px;height:51px;overflow:visible}
+      .beat:before{content:"";position:absolute;inset:1px 1px 0;background:linear-gradient(90deg,#3a2011,#966140,#321b10);
+        clip-path:polygon(41% 0,59% 0,100% 100%,0 100%)}
+      .beat:after{content:"";position:absolute;inset:8px 21px 12px;background:repeating-linear-gradient(#f6dc99 0 1px,transparent 1px 4px)}
+      .beat .pin{position:absolute;bottom:2px;left:19px;z-index:2}
+      .pendulum{position:absolute;z-index:1;bottom:7px;width:4px;height:42px;left:22px;border-radius:3px;transform-origin:bottom;
+        animation:beat .63s ease-in-out infinite alternate;animation-play-state:var(--run)}
+      .pendulum:before{content:"";position:absolute;top:9px;left:-4px;border-radius:2px;width:12px;height:7px;
+        background:linear-gradient(#fffae1,#db9e38,#774319);box-shadow:0 1px 2px #1108029c}
+      @keyframes beat{from{transform:rotate(-36deg)}to{transform:rotate(36deg)}}
+      @media(prefers-reduced-motion:reduce){.drive b,.pendulum{animation:none}}
       @keyframes drive{to{transform:rotate(360deg)}}
       @keyframes scroll{to{background-position:0 0,0 54px,0 54px,0 0}}
       @container(max-width:264px){button{padding:8px;grid-template-columns:minmax(0,1fr) 41px;gap:6px}

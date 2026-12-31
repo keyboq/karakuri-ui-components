@@ -87,6 +87,13 @@ const root=process.env.KARAKURI_PREVIEW||path.resolve(__dirname,'..')
               if(d.querySelector('[data-error]')||performance.now()-start>12000)throw Error(item.id+' '+theme+' did not become ready')
               await new Promise(r=>setTimeout(r,24))
             }
+            const custom={clasp:'.claw',porthole:'.cover',stars:'.stand',pearls:'.stand',fan:'.leaf',drawer:'.box',
+              crank:'.piston',telescope:'.glass',ratchet:'.dog',stack:'.spindle',altitude:'.craft',pulley:'.cord',needles:'.scale',studs:'.pins',
+              compass:'.pointer',pistons:'.ram',flywheel:'.drive',metronome:'.beat',waypoint:'.compass',gantry:'.axle',
+              junction:'.tongue',liftgate:'.floor',radar:'.scan',typebar:'.striker',vial:'.flask',kaleido:'.roundel',
+              weekday:'.days',months:'.window',dayarc:'.day',timebars:'.hour'}
+            if(custom[item.id]&&!host.shadowRoot.querySelector(custom[item.id]))throw Error(item.id+' missing artwork')
+            if(item.kind==='loader'&&host.scene!==item.id)throw Error(item.id+' wrong animation')
             const over=d.documentElement.scrollWidth>d.documentElement.clientWidth
             if(!host.getBoundingClientRect().width||!host.getBoundingClientRect().height)throw Error(item.id+' no bounds')
             if(['switch','contact'].includes(item.kind)&&!host.checked)throw Error(item.id+' not switched on')
@@ -106,7 +113,7 @@ const root=process.env.KARAKURI_PREVIEW||path.resolve(__dirname,'..')
       const {items,finishes}=window.KarakuriCatalogue(ja=>ja)
       const ids=['rack','town','aperture','maltese','planet','shutters','signalbox',
         'boiler','flaps','telegraph','loupe','reels','prism','calendar','fliptime',
-        'rosette','seal','scrollwork','loom','loom']
+        'rosette','seal','scrollwork','loom','loom','tea','crank','porthole','radar','regatta','chimes','weekday','flywheel','liftbox','fan']
       const parts=await Promise.all(ids.map(async(id,i)=>{
         const item=items.find(row=>row.id===id)
         const theme=finishes[i%finishes.length][0]
@@ -138,15 +145,18 @@ const root=process.env.KARAKURI_PREVIEW||path.resolve(__dirname,'..')
               await new Promise(resolve=>setTimeout(resolve,20))
             }
           }
+          for(const el of doc.querySelectorAll('karakuri-loader')){
+            if(el.scene!==el.getAttribute('scene'))throw Error('A mixed loader fell back to the wrong scene')
+          }
           const switches=Array.from(doc.querySelectorAll('karakuri-switch'))
           const before=switches.map(el=>el.checked)
           switches[0].checked=!before[0]
-          if(switches.length!==4||switches.some((el,i)=>el.checked!==(i?before[i]:!before[i])))throw Error('Coupled switch states')
+          if(switches.length!==5||switches.some((el,i)=>el.checked!==(i?before[i]:!before[i])))throw Error('Coupled switch states')
           if(doc.documentElement.scrollWidth>doc.documentElement.clientWidth)throw Error('Mixed layout overflow')
         }finally{frame.remove()}
       }
     })
-    console.log('20 mixed snippets, both orders, independent controls OK')
+    console.log('30 mixed snippets, both orders, independent controls OK')
     assert(count>0 && materials.length>0)
     assert.equal(results.length,count*materials.length)
     assert.deepEqual(errors,[])

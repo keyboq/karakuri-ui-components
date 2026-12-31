@@ -39,6 +39,44 @@ window.KarakuriCatalogue = function catalogue(tr) {
     ['pull','引き鎖','Pull chain','引きひも 紐 引く チェーン cord string pull']
   ]
   const labels = {
+    gift:['開ける','Open'],
+    imprint:['印刷する','Print'],
+    pounce:['いいね','Like'],
+    sunrise:['起こす','Wake up'],
+    screening:['試写する','Preview'],
+    liftbox:['アップロード','Upload'],
+    clasp:['留める','Secure'],
+    porthole:['確認しました','Confirmed'],
+    compass:['指針で速度を選ぶ','Pointer speed selector'],
+    pistons:['押し棒で速度を選ぶ','Piston speed selector'],
+    stars:['星の数','Star rating'],
+    pearls:['おすすめ度','Recommendation'],
+    fan:['解説を読む','Read the notes'],
+    drawer:['中身を見る','Look inside'],
+    crank:['クランクの位置','Crank position'],
+    telescope:['筒の長さ','Tube extension'],
+    ratchet:['送り位置','Index position'],
+    stack:['円板の数','Disc count'],
+    altitude:['高度','Altitude'],
+    pulley:['巻き上げ量','Lift'],
+    needles:['回転数の記録','Revolution count'],
+    studs:['通過した個数','Items counted'],
+    gantry:['台車で切り替える解説','Gantry sections'],
+    folders:['仕切りで切り替える資料','File lift sections'],
+    splice:['コマ番号','Film frame'],
+    waypoint:['目盛り付きのページ番号','Page position'],
+    flywheel:['再生・一時停止','Play / pause'],
+    metronome:['再生・一時停止','Play / pause'],
+    junction:['分岐を選ぶ','Route selector'],
+    liftgate:['位置を選ぶ','Choose a stop'],
+    radar:['作品を探す','Find a project'],
+    typebar:['キーワードを入力','Enter a keyword'],
+    vial:['インクの色','Ink colour'],
+    kaleido:['ガラスの色','Glass colour'],
+    weekday:['日付を選ぶ','Select date'],
+    months:['予定日','Event date'],
+    dayarc:['時刻を選ぶ','Choose time'],
+    timebars:['開始時刻','Starting time'],
     boiler:['圧力','Pressure'],
     aperture:['絞りの開き','Aperture'],
     jack:['台の高さ','Lift height'],
@@ -81,10 +119,70 @@ window.KarakuriCatalogue = function catalogue(tr) {
     bank:['ボタンで速度を選ぶ','Speed buttons'],selector:['つまみで速度を選ぶ','Speed selector'],fader:['明るさ','Brightness'],dial:['音量','Volume'],
     drum:['個数','Quantity'],vernier:['枚数','Copies'],lock:['仕組みを見る','How it works'],hinge:['使い方を見る','Instructions']
   }
-  const tales=['loom','bowl','grapes','singer','petal','soldier','riding','bamboo','peach','coach','turtle','bear','bloom','kettle','race','bremen','bean','frog']
+  const tales=['hats','treasure','north','axes','loom','bowl','grapes','singer','petal','soldier','riding','bamboo','peach','coach','turtle','bear','bloom','kettle','race','bremen','bean','frog']
   const myths=['icarus','jade','cave','bridge','pegasus','solar']
-  const latest=new Set('loom bowl grapes singer petal soldier icarus jade abyss luna ballet airfield belfry water koi matsuri forge acorn seal call turbine explore rewind light planet parade postage yoke aperture jack shutters semaphore signalbox belt maltese abacus filament rosette scrollwork doors boiler fulcrum column miles flaps punch telegraph shuttle sign keys loupe reels record cylinder prism bulb calendar stampdate regulator fliptime'.split(' '))
+  const latest=new Set('tea cat hats steam treasure ink alpine coffee north ice roundabout axes blimp woodpecker hoist cinema gift imprint pounce sunrise screening liftbox ferris regatta filmstrip chimes freight roastery clasp porthole compass pistons stars pearls fan drawer crank telescope ratchet stack altitude pulley needles studs gantry folders splice waypoint flywheel metronome junction liftgate radar typebar vial kaleido weekday months dayarc timebars'.split(' '))
   const entries=[
+    ['switch','tea','茶運び人形','Tea-Serving Doll','歯車が歯ざおを送ると、人形がお盆の茶碗を盆栽のそばまで運びます。','A rack and pinion carries a doll and a tea bowl towards a miniature pine.','rack'],
+    ['switch','cat','猫と毛糸玉','Cat and Yarn','連結棒が前足を動かすと、赤い毛糸玉がころころと転がります。','A connecting rod swings the cat’s paw and a red ball of yarn rolls away.','rack'],
+    ['switch','hats','笠地蔵','Hats for the Jizō','雪の中を歩く笠売りの前で、お地蔵さまの頭に一つずつ笠が下ります。','A hat seller arrives in the snow. Straw hats settle on the three statues, one by one.','rack'],
+    ['switch','steam','川を渡る蒸気船','Paddle Steamer','歯車と水車を一本の棒でつなぎ、赤い羽根で波をかきます。','A rod links the drive wheel to the red paddles of a river steamer.','rack'],
+    ['switch','treasure','舌切りすずめ','The Sparrow’s Gift','すずめが羽ばたくと、小さなつづらのふたが開いて宝がこぼれそうになります。','A sparrow flaps its wing and a little wicker basket opens to reveal a heap of gold.','rack'],
+    ['switch','ink','蝶の印刷機','Butterfly Press','押し板が下りて戻ると、赤い蝶を刷ったカードが右に出てきます。','A crank lowers the platen. As it lifts, a card printed with a red butterfly slides out.','rack'],
+    ['switch','alpine','雪山のロープウェイ','Alpine Cable Car','二つの滑車にかけたロープが、赤いゴンドラを山小屋まで運びます。','A loop of cable carries a red gondola towards a chalet in the snow.','rack'],
+    ['switch','coffee','朝のコーヒーミル','Morning Coffee Mill','ハンドルが豆をひく間に、カップを載せた台がすっと前に出ます。','Beans tumble towards the hand mill as a coffee cup slides out on a tray.','rack'],
+    ['switch','north','北風と太陽','The North Wind and the Sun','風に耐えた旅人が、太陽の光を浴びて緑の上着を脱ぎます。','The traveller keeps his cloak on in the wind, then takes it off as the sun rises.','rack'],
+    ['switch','ice','氷上のペンギン','Penguin on Ice','台車のクランクで羽を振りながら、ペンギンが氷の門を通り抜けます。','A crank on the carriage waves a flipper as a penguin skates past an arch of ice.','rack'],
+    ['switch','roundabout','木馬と海の馬','Carousel Duet','向かい合わせのクランクが、木馬とタツノオトシゴを交互に持ち上げます。','Opposing crank pins take turns lifting a carousel horse and a seahorse.','rack'],
+    ['switch','axes','金の斧、銀の斧','The Honest Woodcutter','水辺で斧が順番に入れ替わります。木こりが選ぶのは使い慣れた鉄の斧です。','A wheel presents three axes by the water. The woodcutter chooses his familiar iron axe.','rack'],
+    ['switch','blimp','飛行船の出発','Airship Departure','後ろのプロペラを回しながら、飛行船が塔を離れて雲の高さまで上がります。','A turning propeller sends an airship away from its mooring mast and up towards the clouds.','rack'],
+    ['switch','woodpecker','森のキツツキ','Woodpecker','車輪の回転が首の振りに変わり、キツツキが幹をたたきます。','A four-bar linkage turns a wheel’s rotation into a woodpecker’s tapping motion.','rack'],
+    ['switch','hoist','港の巻き上げ機','Harbour Crane','ドラムがロープを巻き取った分だけ、滑車の下の木箱が持ち上がります。','A hoist lifts a crate by the length of rope wound onto its drum.','rack'],
+    ['switch','cinema','小さな映写室','Pocket Cinema','二つのリールが回ると、スクリーンの中を小さな馬が駆け抜けます。','Two reels turn in step as a tiny horse gallops across the screen.','rack'],
+    ['button','gift','つづらの宝物','Treasure Basket','ふたが跳ね上がり、かごの中の宝がきらりと光ります。','The lid swings up and the treasure inside catches the light.'],
+    ['button','imprint','蝶のカード印刷','Card Printer','印を押すと赤い蝶のカードが手前の窓からせり上がります。','A press stamps a card. A red butterfly rises into the display window.'],
+    ['button','pounce','猫のひと押し','Playful Paw','前足を振って赤い毛糸玉を打つと、毛糸玉が転がって戻ります。','A hinged paw bats a ball of yarn across the rail and back.'],
+    ['button','sunrise','雲から出る太陽','Sunrise','左右の雲が分かれると、奥から太陽が顔を出します。','Two clouds slide apart to reveal a little golden sun.'],
+    ['button','screening','試写のリール','Film Reels','フィルムでつながった二つのリールが同じ速さで回ります。','A loop of film turns a pair of reels at the same speed.'],
+    ['button','liftbox','小さな荷上げ機','Parcel Lift','ロープを巻き取って木箱を持ち上げ、そっと元の高さに戻します。','A small drum winds in the rope, lifts a crate and lowers it gently.'],
+    ['loader','ferris','夜の観覧車','Fairground Wheel','八つのゴンドラは下を向いたまま、進み具合に合わせて明かりがともります。','Eight cabins hang upright from a belt-driven wheel, lighting up as the work advances.'],
+    ['loader','regatta','外輪船の機関室','Paddle Engine','軸を結ぶ棒が平行を保ちながら回り、波の中で外輪が水をかきます。','A coupling rod stays parallel to itself as it drives a paddle wheel over rolling waves.'],
+    ['loader','filmstrip','フィルムの行進','Film Parade','二つのリールがフィルムを巻き送り、動物たちが中央の窓を順番に通ります。','Two reels feed a film strip. Each animal takes a turn in the centre of the frame.'],
+    ['loader','chimes','三つの鐘','Bell Foundry','一列に並んだ五つの歯車で、三つの鐘が少しずつずれて揺れます。音は出ません。','Five meshed gears swing three bells in sequence. The mechanism is silent.'],
+    ['loader','freight','荷揚げの進み具合','Cargo Hoist','読み込みが進んだ分だけ、木箱が下の台から上の滑車に近づきます。','A crate rises towards the top pulley in proportion to the work completed.'],
+    ['loader','roastery','豆を運ぶ焙煎所','Coffee Conveyor','ベルトが豆をミルに運び、最後にコーヒーカップが手前に出ます。','A conveyor feeds the coffee mill. When the work is done, a cup slides out.'],
+    ['check','clasp','両開きの留め金','Twin Catches','左右のつめがかみ合い、中央にチェックが入ります。','Two catches slide into the centre and lock around a check mark.'],
+    ['check','porthole','丸窓のチェック','Porthole Check','片側のねじを軸にふたが開き、奥にチェックが現れます。','The cover swings away on a hinge to reveal a check mark.'],
+    ['choice','compass','三方の指針','Three-Way Pointer','つまみの針が選んだ方向を指し、該当する文字が点灯します。','The needle points to one of three stops and its label lights up.'],
+    ['choice','pistons','三つの押し棒','Three Pistons','押した棒が沈むと、さっき選んだ棒が押し戻されます。','Pressing one piston releases the previous one.'],
+    ['rating','stars','裏返る星','Turning Stars','小さな軸の上で星が裏返り、選んだ数だけ金色になります。','Stars flip on their spindles from a dark face to a gold one.'],
+    ['rating','pearls','五つの宝玉','Five Jewels','軸の下から上へ、選んだ数だけ赤い宝玉が上がります。','Ruby beads slide up five rails to mark the score.'],
+    ['disclosure','fan','扇の見出し','Folding Fan','扇子の骨が要を中心に広がり、説明が開きます。','The ribs spread out from a single pivot as the panel opens.'],
+    ['disclosure','drawer','道具箱の引き出し','Tool Drawer','取っ手が手前に出て、引き出しの中身が読めます。','Pull the handle forward to see inside the little tool chest.'],
+    ['slider','crank','クランクとピストン','Crank and Piston','つまみで車輪を半回転させると、長さの変わらない棒がピストンを押し出します。','Half a turn of the crank pushes the piston along a guide on a rigid connecting rod.'],
+    ['slider','telescope','伸びる望遠鏡','Telescopic Slide','調整つまみに合わせて大小の筒が順番に伸び、先端のレンズが進みます。','Two nested tubes extend in sequence, carrying a blue lens along the scale.'],
+    ['stepper','ratchet','爪車の送り','Pawl and Index Wheel','一段送るたびに、爪が歯の山を越えて次の谷に収まります。','A spring catch rides over one tooth and settles into the next notch.'],
+    ['stepper','stack','円板を重ねる','Stacking Discs','一の位を円板の枚数で示します。十枚になると数字が繰り上がります。','The discs count the units digit. At ten the stack clears and the number carries.'],
+    ['meter','altitude','飛行船の高度計','Airship Altimeter','指示値に合わせて、小さな飛行船が目盛りの横を昇り降りします。','A miniature airship rises and falls beside a graduated scale.'],
+    ['meter','pulley','滑車のメーター','Pulley Gauge','片方の重りが上がると、もう片方が同じ距離だけ下がります。','Two weights on one cord move equal distances in opposite directions.'],
+    ['counter','needles','五連の指針','Five Register Dials','各桁の数字に合わせて、小さな針が十目盛りの文字盤を指します。','A pointer on each ten-division dial follows the digit below it.'],
+    ['counter','studs','ピンの数え板','Pin Register','数字の上に、その桁の数だけ小さなピンが並びます。','A bank of tiny raised pins mirrors the number in each digit window.'],
+    ['tabs','gantry','天井レールのタブ','Gantry Tabs','上のレールを台車が走り、選択した見出しの上で止まります。','A trolley rolls along a rail and stops over the selected heading.'],
+    ['tabs','folders','引き上げ式のタブ','File Lift Tabs','選んだ仕切りが持ち上がり、対応する資料が手前に出ます。','The chosen divider rises from the file and reveals its notes.'],
+    ['pager','splice','フィルム送り','Film Gate','穴の並んだフィルムを送り、今のページを明るい窓に映します。','A perforated strip advances to frame the current page.'],
+    ['pager','waypoint','道しるべのページ送り','Waypoint Dial','ページを送ると、小さな半円の針が最終ページまでの位置を示します。','A semicircular pointer follows your position from the first to the last page.'],
+    ['playback','flywheel','はずみ車の再生ボタン','Flywheel Player','再生すると大小の歯車がかみ合って回り、停止するとその場で止まります。','Start a pair of meshed gears and pause them at any angle.'],
+    ['playback','metronome','拍子を刻む振り子','Pendulum Player','小さな振り子が左右に拍子を刻みます。音は出ません。','A small pendulum keeps a silent beat while playback is active.'],
+    ['select','junction','切り替え線路','Rail Junction','選択した項目に応じて、分岐器のレールが向きを変えます。','A hinged rail turns towards the selected route.'],
+    ['select','liftgate','昇降窓の選択盤','Lift Indicator','項目を選ぶと、番号を示す小窓が縦のガイドに沿って動きます。','A numbered carriage runs up a vertical guide to the chosen stop.'],
+    ['search','radar','回転アンテナの検索欄','Radar Search','文字を入力すると、丸い画面を光の帯が掃くように回ります。','Typing sweeps a beam across a circular radar screen.'],
+    ['search','typebar','活字の検索欄','Typewriter Search','入力のたびに活字の腕が持ち上がり、紙が少しずつ進みます。','A type bar strikes the page and the paper feeds as you type.'],
+    ['color','vial','色の小瓶','Ink Vial','選んだ色が小瓶を満たし、中の液面が揺れて落ち着きます。','The sample fills a glass vial and the surface settles after each change.'],
+    ['color','kaleido','万華鏡の色見本','Kaleidoscope','色を変えると、色ガラスを組んだ円盤が一目盛り回ります。','A disc of coloured glass turns one notch as the sample changes.'],
+    ['date','weekday','曜日の回転盤','Weekday Dial','選んだ日付の曜日を、七つの目盛りと中央の小窓に示します。','A seven-position dial shows the weekday of the selected date in its centre window.'],
+    ['date','months','十二か月の暦','Month Register','小窓の中で選んだ月まで歯車が回り、月の数字を示します。','A wheel indexes to the selected month and a window shows the month number.'],
+    ['time','dayarc','一日の文字盤','Day and Night Dial','選んだ時刻に応じて針が一日で一周し、朝と夜の位置を示します。','A hand makes one turn in 24 hours, marking morning and night on the dial.'],
+    ['time','timebars','時と分の送り棒','Hour and Minute Slides','上の棒で時、下の棒で分を示します。二つの小さなつまみが別々に動きます。','Two independent sliders show the hour on top and the minutes below.'],
     ['slider','aperture','八枚羽根の絞り','Eight-Blade Iris','つまみに合わせて八枚の羽根が同時に開き、レンズに光が入ります。','Eight overlapping blades pivot together to let more light through the lens.'],
     ['slider','jack','パンタジャッキ','Scissor Lift','ねじを締めると、交差した二本の腕が起きて台を持ち上げます。','Drawing the feet together raises the platform on two crossed arms.'],
     ['check','shutters','よろい戸のチェック','Venetian Check','細い羽根が一斉に回り、奥に隠れたチェックが見えます。','Four hinged slats turn edge-on to reveal a check mark.'],
@@ -206,17 +304,23 @@ window.KarakuriCatalogue = function catalogue(tr) {
     ['button','camera','小さな暗箱','Pocket Camera','押すとレンズの絞りが閉じ、光がひとすじ差し込みます。','Press to close the iris, then catch a glint of light as it opens.'],
     ['button','letter','封蝋のポスト','The Letterpress','封をした手紙がローラーに吸い込まれ、次の一通が届きます。','The rollers draw in a sealed envelope and a new one slides into place.']
   ]
-  const order='riding town loom bowl abyss jade luna grapes airfield petal ballet singer forge soldier koi icarus belfry water matsuri acorn seal call turbine explore rewind light planet parade postage yoke aperture jack shutters semaphore signalbox belt maltese abacus filament rosette scrollwork doors boiler fulcrum column miles flaps punch telegraph shuttle sign keys loupe reels record cylinder prism bulb calendar stampdate regulator fliptime bamboo bridge rack walnut lever rocker rotary pull signal turn garden pegasus spring factory bear turtle windup press peach coach bloom kettle bremen race cave solar frog bean port train wind mill cuckoo fair air sky railway watch mesh gauge letter camera flag bolt bank selector dial fader drum vernier rail keybank roller folio wheels gems lock hinge'.split(' ')
+  const order='riding town tea cat hats steam treasure ink alpine coffee north ice roundabout axes blimp woodpecker hoist cinema gift imprint pounce sunrise screening liftbox ferris regatta filmstrip chimes freight roastery clasp porthole compass pistons stars pearls fan drawer crank telescope ratchet stack altitude pulley needles studs gantry folders splice waypoint flywheel metronome junction liftgate radar typebar vial kaleido weekday months dayarc timebars loom bowl abyss jade luna grapes airfield petal ballet singer forge soldier koi icarus belfry water matsuri acorn seal call turbine explore rewind light planet parade postage yoke aperture jack shutters semaphore signalbox belt maltese abacus filament rosette scrollwork doors boiler fulcrum column miles flaps punch telegraph shuttle sign keys loupe reels record cylinder prism bulb calendar stampdate regulator fliptime bamboo bridge rack walnut lever rocker rotary pull signal turn garden pegasus spring factory bear turtle windup press peach coach bloom kettle bremen race cave solar frog bean port train wind mill cuckoo fair air sky railway watch mesh gauge letter camera flag bolt bank selector dial fader drum vernier rail keybank roller folio wheels gems lock hinge'.split(' ')
   const items=entries.map(([kind,scene,ja,en,detailJa,detailEn,type])=>{
     const id=scene||type
     const category=kind==='contact'?'switch':kind
     const subtype=kind==='contact'?id:kind==='switch'?'slide':''
     const style=tales.includes(id)?'tale':myths.includes(id)?'myth':
-      (kind==='switch'&&scene)||['spring','factory','watch','railway','camera','letter','planet','parade','postage','yoke','seal','call','explore','light','rewind','turbine'].includes(id)?'story':'simple'
+      (kind==='switch'&&scene)||['gift','imprint','pounce','sunrise','screening','liftbox','ferris','regatta','filmstrip','chimes','freight','roastery','spring','factory','watch','railway','camera','letter','planet','parade','postage','yoke','seal','call','explore','light','rewind','turbine'].includes(id)?'story':'simple'
     const family=kinds.find(row=>row[0]===category)
     const sub=switches.find(row=>row[0]===subtype)
     const group=styles.find(row=>row[0]===style)
     const extra={
+      hats:'かさじぞう かさ地蔵 笠じぞう 雪 日本 昔話 kasa jizo japan snow',
+      treasure:'したきりすずめ 舌切り雀 日本 昔話 箱 葛籠 shita kiri suzume tongue cut sparrow japan',
+      axes:'金の斧と銀の斧 正直な木こり ヘルメス イソップ 寓話 aesop mercury hermes woodman golden axe fable',
+      north:'きたかぜとたいよう イソップ 寓話 aesop fable traveler',
+      tea:'お茶 ちゃはこび からくり人形 茶運び人形 江戸 日本 automaton karakuri ningyo japan',
+      steam:'船 外輪船 じょうきせん steamship steamboat',roundabout:'回転木馬 メリーゴーランド merry go round',
       loom:'つる おんがえし 織物 日本 昔話 tsuru loom weaving',
       bowl:'いっすんぼうし 日本 昔話 おわん 小舟 issun boshi',
       grapes:'狐 きつね 葡萄 イソップ 寓話 aesop',
@@ -248,7 +352,9 @@ window.KarakuriCatalogue = function catalogue(tr) {
       family:()=>tr(family[1],family[2]),
       sub:()=>sub?tr(sub[1],sub[2]):tr(family[1],family[2]),
       label:()=>kind==='loader'?tr('読み込み中','Loading'):labels[id]?tr(...labels[id]):tr(ja,en),
-      body:()=>id==='doors'?tr('左右の扉は中央で合わさります。もう一度押すと閉じます。','The doors meet in the centre. Press again to close them.'):
+      body:()=>id==='fan'?tr('もう一度押すと、扇が閉じて説明を折りたたみます。','Press again to fold the fan and hide the notes.'):
+        id==='drawer'?tr('もう一度押すと、引き出しが閉じます。','Press again to slide the drawer closed.'):
+        id==='doors'?tr('左右の扉は中央で合わさります。もう一度押すと閉じます。','The doors meet in the centre. Press again to close them.'):
         id==='scrollwork'?tr('読み終えたら、見出しを押すと紙を巻き取れます。','Press the heading again to wind the paper back in.'):
         id==='lock'?tr('留め具が回ると、パネルに隠れていた説明が読めます。','The turning latch reveals a panel with these details.'):
         tr('もう一度押すと、ふたが閉じます。','Press the button again to close the lid.'),

@@ -63,3 +63,75 @@ function lightLantern(d,t){
   c.restore()
   d.pin(114,22,6)
 }
+
+// The rest pose at each end is identical. The visible artwork stays to
+// the left of the button label, even while the mechanism is in flight.
+Object.assign(actions,{
+  gift:     ['Open',920,['lid','basket','coins'],openPannier],
+  imprint:  ['Print',890,['headstock','printcard'],printButterfly],
+  pounce:   ['Like',740,['catpaw','yarn'],playCatch],
+  sunrise:  ['Wake up',860,['sunface','cloud'],dayBreak],
+  screening:['Preview',860,['spool'],threadFilm],
+  liftbox:  ['Upload',950,['crate'],liftParcel]
+})
+function openPannier(d,t){
+  const lift=sweep(t,.03,.36)*(1-sweep(t,.65,1))
+  const spill=sweep(t,.23,.50)*(1-sweep(t,.55,.87))
+  d.sprite('lid',74,66,82,33,-.58*lift,.03,.83)
+  d.sprite('coins',118,86-spill*32,66,41)
+  d.sprite('basket',114,90,96,55)
+  d.pin(74,66,4)
+  d.halo(117,61,47,.56*spill)
+}
+function printButterfly(d,t){
+  const {c,sprite,bar,pin}=d
+  const p=sweep(t,.01,.26)*(1-sweep(t,.34,.61))
+  const slide=sweep(t,.29,.69)*(1-sweep(t,.77,1))
+  for(const x of [66,161]){
+    bar(x,27,x,110,7)
+    pin(x,28,5)
+  }
+  bar(66,28,161,28,8)
+  bar(64,102,165,102,10)
+  sprite('headstock',114,82+p*17,75,58,0,.5,1)
+  c.save()
+  c.beginPath();c.rect(70,46,87,57);c.clip()
+  sprite('printcard',114,131-57*slide,82,54)
+  c.restore()
+}
+function playCatch(d,t){
+  const {sprite,bar,pin}=d
+  const a=sweep(t,0,.28)*(1-sweep(t,.31,.69))
+  const s=sweep(t,.23,.55)*(1-sweep(t,.65,1))
+  bar(78,109,170,109,6)
+  sprite('catpaw',71,38,69,66,-.48*a,.16,.20)
+  pin(71,38,5)
+  sprite('yarn',132+20*s,82,48,48,20*s/24)
+}
+function dayBreak(d,t){
+  const f=sweep(t,0,.46)*(1-sweep(t,.61,1))
+  d.bar(114,99,114,38,6)
+  d.sprite('sunface',114,68-13*f,72,74,.16*Math.sin(tau*t))
+  d.halo(114,63,54,.57*f)
+  for(const k of [-1,1])d.sprite('cloud',114+k*(18+16*f),83+12*f,65,36)
+  d.bar(71,108,156,108,7)
+  d.pin(114,108,5)
+}
+function threadFilm(d,t){
+  const {sprite,bar,pin}=d, a=ease(t)*tau*2
+  for(const y of [44,96])bar(83,y,145,y,4)
+  for(const x of [83,145]){
+    sprite('spool',x,70,60,60,a)
+    pin(x,70,5,a)
+  }
+}
+function liftParcel(d,t){
+  const {sprite,bar,pin,dot,metal}=d
+  const f=sweep(t,0,.45)*(1-sweep(t,.60,1))
+  bar(75,28,145,28,9)
+  dot(114,31,13,metal(102,20,128,42))
+  bar(114,31,...crank(114,31,10,-18*f/13),4)
+  bar(127,31,127,59-18*f,4)
+  pin(114,31,5,-18*f/13)
+  sprite('crate',127,59-18*f,35,56,0,.5,.05)
+}

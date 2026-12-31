@@ -137,8 +137,9 @@ window.KarakuriExport = (() => {
     const groups = code.split(/^\/\* @part ([a-z]+) \*\/\r?\n/m)
     if(groups.length<3 || groups.at(-2)!=='end')return code
     const needs = {
-      loader:['mechanics','loaders','machines','progress'],
-      switch:entry.scene?['mechanics','automata','tales','folk','world','myths','quarter','plays','switch','stage']:['switch'],
+      // The first registered loader must understand later embeds on the same page.
+      loader:['mechanics','automata','loaders','machines','carnival','progress'],
+      switch:entry.scene?['mechanics','automata','tales','folk','world','myths','quarter','plays','workshop','switch','stage']:['switch'],
       button:['mechanics','actions','button'],
       contact:['mechanics','instrument','contact'],
       check:['mechanics','instrument','choose'],
@@ -162,6 +163,9 @@ window.KarakuriExport = (() => {
     if(['aperture','jack','maltese','abacus'].includes(entry.id))enabled.add('precision')
     if(['shutters','semaphore','signalbox','belt'].includes(entry.id))enabled.add('signals')
     if(['filament','rosette','scrollwork','doors'].includes(entry.id))enabled.add('cabinet')
+    if(['clasp','porthole','compass','pistons','stars','pearls','fan','drawer'].includes(entry.id))enabled.add('fasteners')
+    if(['crank','telescope','ratchet','stack','altitude','pulley','needles','studs'].includes(entry.id))enabled.add('gauges')
+    if(['junction','liftgate','radar','typebar','vial','kaleido','weekday','months','dayarc','timebars'].includes(entry.id))enabled.add('stationery')
     let result=groups[0]
     for(let i=1;i<groups.length;i+=2) if(enabled.has(groups[i]))result+=groups[i+1]
     return result

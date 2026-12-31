@@ -5,8 +5,8 @@ import { fileURLToPath } from 'node:url'
 
 process.chdir(fileURLToPath(new URL('.', import.meta.url)))
 const read = name => readFileSync(name, 'utf8').replaceAll('\r\n','\n').trim()
-const source = ['core', 'mechanics', 'automata', 'tales', 'folk', 'world', 'myths', 'quarter', 'plays', 'switch', 'stage', 'loaders', 'machines', 'progress', 'actions', 'button',
-  'instrument', 'precision', 'signals', 'cabinet', 'contact', 'choose', 'numeric', 'adjust', 'readouts', 'fields', 'selection', 'tint', 'pickers', 'playback', 'disclosure', 'navigation', 'rating', 'manifest']
+const source = ['core', 'mechanics', 'automata', 'tales', 'folk', 'world', 'myths', 'quarter', 'plays', 'workshop', 'switch', 'stage', 'loaders', 'machines', 'carnival', 'progress', 'actions', 'button',
+  'instrument', 'fasteners', 'gauges', 'stationery', 'precision', 'signals', 'cabinet', 'contact', 'choose', 'numeric', 'adjust', 'readouts', 'fields', 'selection', 'tint', 'pickers', 'playback', 'disclosure', 'navigation', 'rating', 'manifest']
 const banner = '/*! Karakuri UI · KEYBOQ\n' + read('LICENSE') + '\n*/'
 const code = banner + '\n;(() => {\n"use strict"\n' +
   source.map(name => '/* @part ' + name + ' */\n' + read('src/' + name + '.js')).join('\n\n') +
